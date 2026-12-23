@@ -1,0 +1,12 @@
+width [1366, 1366]
+{'id': 'havana-0', 'from': 'havana', 'to': 'port-au-prince', 'good': 'sugar', 'qty': 24, 'reward': 2158, 'deadline': 30, 'availableAt': 1, 'featured': False, 'reputationBonus': 5}
+[] 2458 {'sugar': 0} [{'day': 3, 'text': 'Достижение открыто: Слово купца (+150 кр., +1 реп.)'}, {'day': 3, 'text': 'Достижение открыто: Известность (+150 кр., +1 реп.)'}, {'day': 3, 'text': 'Контракт выполнен в Порт-о-Пренс: +2\xa0158 кр., репутация +5.'}, {'day': 3, 'text': 'Получен титул: Ученик купца (+300 кр., +2 реп.)'}]
+delivery PASS 3 2458
+width [390, 390]
+{'id': 'havana-0', 'from': 'havana', 'to': 'port-au-prince', 'good': 'sugar', 'qty': 24, 'reward': 2158, 'deadline': 30, 'availableAt': 1, 'featured': False, 'reputationBonus': 5}
+expiry PASS
+tactical widths [1366, 1366, 938]
+battle True 18 292 56144 1 [{'day': 107, 'text': 'Город освобождён, производство восстановлено: Гавана · Награда +3\xa0500 кр..'}, {'day': 107, 'text': 'Восстановлен · Гавана'}]
+income 51 74
+tactical widths [390, 390, 378]
+battle False 14 40 46821 0 [{'day': 107, 'text': 'Поражение. Корабль отбуксирован в исходный порт. 4\xa0071 кр.'}, {'day': 107, 'text': 'День ожидания в порту Гавана.'}]

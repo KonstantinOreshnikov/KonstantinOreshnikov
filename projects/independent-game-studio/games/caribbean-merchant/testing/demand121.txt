@@ -1,0 +1,6 @@
+releases/CaribbeanMerchant_v1.2.html {'interval': 45, 'raids': 3, 'days': 691, 'max': 3, 'min': 0, 'warn': 383, 'gold': 98175, 'revenue': 3215, 'sold': 181, 'outposts': 4}
+releases/CaribbeanMerchant_v1.2.html {'interval': 120, 'raids': 3, 'days': 691, 'max': 3, 'min': 0, 'warn': 593, 'gold': 152896, 'revenue': 57936, 'sold': 5315, 'outposts': 4}
+releases/CaribbeanMerchant_v1.2.html {'interval': 0, 'raids': 3, 'days': 691, 'max': 3, 'min': 0, 'warn': 699, 'gold': 163032, 'revenue': 68072, 'sold': 7006, 'outposts': 4}
+play/CaribbeanMerchant_v1.2.1-RC.html {'interval': 45, 'raids': 0, 'days': 0, 'max': 0, 'min': 100, 'warn': 0, 'gold': 98175, 'revenue': 3215, 'sold': 181, 'outposts': 4}
+play/CaribbeanMerchant_v1.2.1-RC.html {'interval': 120, 'raids': 6, 'days': 212, 'max': 1, 'min': 52, 'warn': 120, 'gold': 213568, 'revenue': 118608, 'sold': 5315, 'outposts': 4}
+play/CaribbeanMerchant_v1.2.1-RC.html {'interval': 0, 'raids': 7, 'days': 252, 'max': 1, 'min': 52, 'warn': 140, 'gold': 278606, 'revenue': 183646, 'sold': 7006, 'outposts': 4}
