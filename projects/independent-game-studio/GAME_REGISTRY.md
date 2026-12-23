@@ -61,3 +61,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 
 ## Genesis of Worlds — owner playtest / release readiness HOLD
 [14 pre-v1.0 work packages and future ideas](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). v0.9 Mars Beginner owner completion verified by screenshot; ×5 freezes reported; UX/acceptance open. Main v0.9; separate PR #42 automated CI PASS, not merged. Documentation only; no implementation until owner command.
+
+## Iron Bastion 1.0 • 2026-12-24 Baku
+
+[Offline development build](games/iron-bastion/README.md) for concept 01 on this branch. Earlier project counts are historical. [Chromium QA PASS](games/iron-bastion/STATUS.md). No deployment or formal release. SHA-256 b5e72b87cf3f53131436cbaf454a6c9f64f2693f9c448bbdec1a36bf19df0850

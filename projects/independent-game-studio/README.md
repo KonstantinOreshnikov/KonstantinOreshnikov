@@ -45,3 +45,7 @@ Each game README has a **How the project changed** section with linked milestone
 **Before starting work in a new chat:** read [GAME_REGISTRY.md](GAME_REGISTRY.md), the selected game's `STATUS.md`, its technical authority and QA. Check current branch HEAD and actual artifact. Log discrepancies rather than guessing the latest version. On a significant release update registry and status together, verify file and hash, then read back. GitHub does not automatically synchronize chat context.
 
 [Migration provenance and conflicts](MIGRATION_REPORT.md) · [History](CHANGELOG.md) · [Machine-readable registry](games.json).
+
+## Iron Bastion 1.0 • 2026-12-24 Baku
+
+[Offline development build](games/iron-bastion/README.md) for concept 01 on this branch. Earlier project counts are historical. [Chromium QA PASS](games/iron-bastion/STATUS.md). No deployment or formal release. SHA-256 b5e72b87cf3f53131436cbaf454a6c9f64f2693f9c448bbdec1a36bf19df0850

@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Iron Bastion 1.0 • 2026-12-24 Baku
+
+[Offline development build](games/iron-bastion/README.md) for concept 01 on this branch. Earlier project counts are historical. [Chromium QA PASS](games/iron-bastion/STATUS.md). No deployment or formal release. SHA-256 b5e72b87cf3f53131436cbaf454a6c9f64f2693f9c448bbdec1a36bf19df0850

@@ -1,0 +1,327 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Bastion · Рубеж 15</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 28% 40%,#233332,#0b1217 75%);margin:0;color:#f2f3e7;font:16px system-ui;min-height:100vh}
+main{margin:auto;width:min(100%,1020px);padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:6px}header{grid-column:1/-1}h1{font:bold clamp(20px,4vw,32px) monospace;margin:0;letter-spacing:-1px}i{color:#ffc25e;font-style:normal}small,p{color:#bccac6;font-size:14px;line-height:1.48}
+button,select{touch-action:none;user-select:none;background:#25363c;border:1px solid #456067;color:#fff;border-radius:9px;font:bold 15px system-ui;padding:9px;min-height:44px;cursor:pointer}
+button:active,.held{background:#567371}button:disabled{opacity:.55}#go,#fire{background:#ffc25e;color:#1c221e;border:0}#fire.held{background:#ff864a}
+canvas{width:100%;display:block;image-rendering:pixelated;border:2px solid #5b736d;border-radius:12px}
+aside{display:flex;flex-direction:column;gap:12px}#hud{display:grid;grid-template-columns:1fr 1fr;gap:7px}#hud div{background:#142329;border-radius:8px;padding:9px;border-left:3px solid #486166}b{display:block;color:#70e6d4;font:700 21px monospace}
+#pad{display:grid;grid-template-columns:repeat(3,1fr) 1.7fr;gap:5px}#pad button{font-size:20px;min-height:49px}#fire{grid-area:1/4/3/5}#up{grid-column:2}#west{grid-column:1}#go{width:100%}#buy{display:flex;gap:4px}#buy button{flex:1;font-size:13px;padding:5px}
+[hidden]{display:none!important}p{margin:0}#status{color:#ffcf81;font-weight:bold;min-height:22px}
+@media(max-width:740px) and (orientation:portrait){main{display:flex;flex-direction:column;gap:6px;padding:7px}aside{gap:6px;display:contents}#hud{order:-1;grid-template-columns:repeat(4,1fr);gap:3px}header{order:-2}#hud div{padding:4px;font-size:12px}b{font-size:16px}canvas{width:min(100%,51svh);align-self:center}#status{font-size:14px}button,select{padding:5px;font-size:14px}h1{font-size:18px}#pad button{min-height:44px}}
+@media(orientation:landscape) and (max-height:660px){main{grid-template-columns:min(81vh,52vw) 1fr;gap:6px;padding:4px}aside{gap:5px}#hud{grid-template-columns:repeat(4,1fr)}#hud div{padding:3px;font-size:12px}b{font-size:16px}#pad button{min-height:44px}#status{font-size:13px}}
+</style>
+<main>
+<header><h1>IRON <i>BASTION</i></h1><nav><select id=arena aria-label="Арена"><option>01 Доки</option><option>02 Карьер</option><option>03 Шлюзы</option></select><button id=reset>↻ Новая</button></nav></header>
+<canvas width=720 height=720 aria-label="Защитите генератор внизу поля"></canvas>
+<aside>
+<div id=hud><div>Волна<b id=wave></b></div><div>Враги<b id=count></b></div><div>Генератор<b id=hp></b></div><div>Броня<b id=life></b></div></div>
+<div id=status role=status></div>
+<div id=buy hidden><button id=l>1 · Лево</button><button id=r>2 · Право</button><button id=fix>3 · Ремонт</button></div>
+<button id=go>Начать оборону</button>
+<div id=pad><button id=up data-k=0>▲</button><button id=west data-k=3>◀</button><button data-k=2>▼</button><button data-k=1>▶</button><button id=fire data-k=4>Огонь</button></div>
+<p>Удерживайте рубеж три волны. Ваш танк бирюзовый. Для поворота на месте зажмите «Огонь», затем направление. Бежевые стены пробиваются, сталь держит удар.</p>
+<p><i>＋</i> Ремонт брони · <i>◇</i> Щит на 6 с<br>Красный разведчик быстр, фиолетовый тяжёлый танк выдержит три попадания.</p>
+<small>WASD или стрелки · пробел — огонь · P — пауза · Enter — старт<br><span id=save></span></small>
+</aside></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
+const base=217,delta=[-15,1,15,-1],key='ironBastion.v1',held=new Set(),X=i=>i%15,Y=i=>Math.floor(i/15)
+let s,fx=[],paused=true,stamp=0,acc=0,warning=''
+function near(i,d){
+ let n=i+delta[d]
+ return n>=0&&n<225&&Math.abs(X(n)-X(i))<=1?n:-1
+}
+function fresh(map,seed){
+ let cells=Array(225).fill(0)
+ const layouts=[
+ ['...##.....##...','..b..bb.bb..b..','...b..#.#..b...','.#.bb.....bb.#.','.....#...#.....'],
+ ['.bb...b.b...bb.','...#..#.#..#...','bb..bb...bb..bb','..#....b....#..','....#b...b#....'],
+ ['.##..b...b..##.','....b.#.#.b....','.bb..b...b..bb.','...#..bbb..#...','.#..b.....b..#.']
+ ]
+ layouts[map].forEach((row,j)=>[j+2,12-j].forEach(y=>[...row].forEach((ch,x)=>cells[y*15+x]=ch==='#'?2:ch==='b'?1:0)))
+ for(let i=170;i<=174;i++)cells[i]=0
+ for(let i of [201,202,203,216,218])cells[i]=1
+ return {v:1,map,seed,mode:'start',tick:0,wave:1,hp:6,p:{i:172,d:0,hp:5,shield:0,fire:0,move:0},cells,en:[],shots:[],loot:[],queue:3,delay:1,kills:0,scrap:0}
+}
+function rnd(n){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;return Math.floor(s.seed/4294967296*n)}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.0'}
+ catch{$('save').textContent='Хранилище недоступно'}
+}
+function valid(a){
+ const num=(n,m=225)=>Number.isInteger(n)&&n>=0&&n<=m,cell=i=>num(i,224)
+ if(!a||a.v!==1||!num(a.map,2)||!num(a.seed,4294967295)||!num(a.tick,1e9)||!['start','play','shop','win','lose'].includes(a.mode))return false
+ if(!Array.isArray(a.cells)||a.cells.length!==225||!a.cells.every(n=>num(n,2)))return false
+ let orig=fresh(a.map,0)
+ if(a.cells.some((v,i)=>(v===2)!==(orig.cells[i]===2))||a.cells[base])return false
+ if(!num(a.hp,6)||!num(a.wave,3)||!a.wave||!num(a.queue,5)||!num(a.delay,80)||!num(a.kills,12)||!num(a.scrap,12))return false
+ const tank=o=>o&&cell(o.i)&&o.i!==base&&!a.cells[o.i]&&num(o.d,3)&&num(o.move,30)&&num(o.fire,60)
+ if(!tank(a.p)||!num(a.p.hp,5)||!num(a.p.shield,120)||(!a.hp||!a.p.hp)!==(a.mode==='lose'))return false
+ if(![a.en,a.loot,a.shots].every(l=>Array.isArray(l)&&l.length<50)||!a.en.every(e=>tank(e)&&num(e.hp,3)&&e.hp&&typeof e.heavy==='boolean'))return false
+ if(new Set([a.p,...a.en].map(o=>o.i)).size!==1+a.en.length)return false
+ if(!a.loot.every(o=>o&&cell(o.i)&&num(o.type,1))||!a.shots.every(o=>o&&cell(o.i)&&num(o.d,3)&&typeof o.mine==='boolean'))return false
+ if(a.mode==='shop'&&a.scrap<3||a.mode==='start'&&(a.kills||a.tick||a.en.length))return false
+ let left=a.queue+a.en.length
+ return left+a.kills===[0,3,7,12][a.wave]&&(a.mode==='lose'||(a.mode==='shop'?a.wave<3&&!left:a.mode==='win'?a.wave===3&&!left:left>0))
+}
+try{
+ let raw=localStorage.getItem(key)
+ s=raw?JSON.parse(raw):fresh(0,42)
+ if(!valid(s))throw Error()
+}catch{s=fresh(0,42);warning='Сохранение недоступно · новая игра'}
+function burst(i,color){fx.push({i,color,t:7})}
+function blocked(i){return i<0||s.cells[i]||i===base||s.en.some(e=>e.i===i)||s.p.i===i}
+function move(d){
+ let p=s.p;p.d=d
+ if(p.move||held.has(4))return
+ let i=near(p.i,d)
+ if(blocked(i))return
+ p.i=i;p.move=3
+ s.loot=s.loot.filter(o=>{
+ if(o.i!==i)return true
+ if(o.type)p.shield=120
+ else p.hp=Math.min(5,p.hp+2)
+ burst(i,'#58ffdc');return false})
+}
+function shoot(o){
+ if(o.fire)return
+ let mine=o===s.p
+ s.shots.push({i:o.i,d:o.d,mine})
+ o.fire=mine?5:o.heavy?26:32
+}
+function spawn(){
+ if(!s.queue||s.delay||s.en.length>=4)return
+ let open=[1,7,13].filter(i=>!blocked(i))
+ if(!open.length)open=Array.from({length:15},(_,i)=>i).filter(i=>!blocked(i))
+ if(!open.length)return
+ let heavy=s.queue===1||(s.wave===3&&s.queue===3)
+ s.en.push({i:open[rnd(open.length)],d:2,heavy,hp:heavy?3:1,move:8,fire:14})
+ s.queue--;s.delay=48-5*s.wave
+}
+// Weighted search prefers open lanes but can breach a sealed brick line.
+function route(e){
+ let cost=Array(225).fill(Infinity),q=[e.i],first=[],offset=rnd(4)
+ cost[e.i]=0
+ while(q.length){
+ q.sort((a,b)=>cost[b]-cost[a])
+ let i=q.pop()
+ if(i===base)return first[i]
+ for(let k=0;k<4;k++){
+ let d=(offset+k)%4,n=near(i,d)
+ if(n<0||s.cells[n]===2)continue
+ let c=cost[i]+1+(s.cells[n]?4:0)+(s.en.some(t=>t.i===n)?6:0)
+ if(c>=cost[n])continue
+ cost[n]=c;first[n]=i===e.i?d:first[i]
+ if(!q.includes(n))q.push(n)
+ }
+ }
+ return 2
+}
+function sight(e,target){
+ for(let d=0;d<4;d++){
+ for(let i=near(e.i,d);i>=0;i=near(i,d)){
+ if(i===target)return d
+ if(s.cells[i]||i===base||s.en.some(o=>o.i===i))break
+ }
+ }
+ return -1
+}
+function think(e){
+ let d=sight(e,s.p.i)
+ if(d<0)d=sight(e,base)
+ if(d>=0&&!e.fire){e.d=d;shoot(e);return}
+ if(e.move)return
+ e.d=route(e)
+ let i=near(e.i,e.d)
+ if(!blocked(i))e.i=i
+ else if(i===base||s.cells[i]===1||i===s.p.i)shoot(e)
+ e.move=e.heavy?13:8
+}
+function volley(){
+ let all=s.shots,dead=new Set()
+ for(let a of all){
+ // Resolve contact if a tank just stepped onto an incoming projectile.
+ a.n=(a.mine?s.en.some(e=>e.i===a.i):s.p.i===a.i)?a.i:near(a.i,a.d)
+ }
+ for(let a of all)for(let b of all)if(a.mine!==b.mine&&!dead.has(a)&&!dead.has(b)&&a.n>=0&&
+ (a.n===b.i&&b.n===a.i||a.n===b.n&&!s.cells[a.n])){
+ dead.add(a);dead.add(b);burst(a.n,'#fff')
+ }
+ s.shots=[]
+ for(let a of all){
+ if(dead.has(a)||a.n<0)continue
+ let i=a.n
+ if(s.cells[i]){if(s.cells[i]===1)s.cells[i]=0;burst(i,'#f2b16d');continue}
+ if(i===base){if(!a.mine)s.hp=Math.max(0,s.hp-1);burst(i,'#ffc850');continue}
+ if(!a.mine&&s.p.i===i){
+ if(!s.p.shield){s.p.hp--;s.p.shield=22}
+ burst(i,'#54eeda');continue
+ }
+ let e=s.en.find(o=>o.i===i)
+ if(a.mine&&e){
+ burst(i,'#ff7852')
+ if(!--e.hp){
+ s.en.splice(s.en.indexOf(e),1);s.scrap++;s.kills++
+ if(s.kills%2===1)s.loot.push({i,type:s.kills%4===1?1:0})
+ }
+ continue
+ }
+ s.shots.push({i,d:a.d,mine:a.mine})
+ }
+}
+function tick(){
+ if(s.mode!=='play')return
+ s.tick++
+ for(let o of [s.p,...s.en])for(let k of ['move','fire'])if(o[k])o[k]--
+ if(s.p.shield)s.p.shield--
+ if(s.delay)s.delay--
+ fx=fx.filter(o=>--o.t)
+ let d=[...held].filter(i=>i<4).pop()
+ if(d!==undefined)move(d)
+ if(held.has(4))shoot(s.p)
+ spawn();for(let e of s.en)think(e)
+ volley()
+ if(!s.hp||!s.p.hp)s.mode='lose'
+ else if(!s.queue&&!s.en.length)s.mode=s.wave===3?'win':'shop'
+ if(s.mode!=='play'){
+ clear();s.shots=[];save()
+ }else if(s.tick%10===0)save()
+}
+function slots(which){
+ return (which?[203,204,205,218,219]:[199,200,201,215,216]).filter(i=>!blocked(i))
+}
+function prepare(which){
+ if(s.mode!=='shop'||s.scrap<3)return
+ if(which===2){if(s.hp===6)return;s.hp=Math.min(6,s.hp+3)}
+ else{
+ let free=slots(which)
+ if(!free.length)return
+ for(let i of free){s.cells[i]=1;s.loot=s.loot.filter(o=>o.i!==i)}
+ }
+ s.scrap-=3;advance()
+}
+function advance(){
+ warning=''
+ if(s.mode==='win'||s.mode==='lose')s=fresh(s.map,Date.now()>>>0)
+ if(s.mode==='shop'){s.wave++;s.queue=s.wave+2;s.delay=10}
+ else if(s.mode==='play'){paused=!paused;held.clear();save();return}
+ s.mode='play';paused=false;held.clear();fx=[];save()
+}
+function clear(){held.clear();document.querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}
+function pause(){clear();paused=true;save()}
+function restart(map){
+ if(['shop','play'].includes(s.mode)&&!confirm('Начать новую оборону?')){$('arena').selectedIndex=s.map;return}
+ clear();s=fresh(map,Date.now()>>>0);fx=[];paused=true;warning='';save()
+}
+$('arena').selectedIndex=s.map
+$('arena').onchange=e=>{restart(e.target.selectedIndex);e.target.blur()}
+$('reset').onclick=()=>restart(s.map)
+$('go').onclick=advance
+;['l','r','fix'].forEach((id,i)=>$(id).onclick=()=>prepare(i))
+function press(k){
+ if(paused||s.mode!=='play')return
+ held.add(k)
+ if(k===4)shoot(s.p)
+ else move(k)
+}
+for(let b of document.querySelectorAll('[data-k]')){
+ let k=+b.dataset.k
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('held');press(k)}
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>{held.delete(k);b.classList.remove('held')}
+ b.oncontextmenu=e=>e.preventDefault()
+}
+let keys={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,KeyW:0,KeyD:1,KeyS:2,KeyA:3,Space:4}
+onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.code==='Enter'&&e.target.tagName==='BUTTON'&&e.target.id!=='go'&&!e.target.dataset.k)return
+ if(e.code in keys){e.preventDefault();if(!e.repeat)press(keys[e.code]);return}
+ if(e.repeat)return
+ if(e.code==='Enter'||e.code==='KeyP'){e.preventDefault();advance()}
+ if(/^Digit[123]$/.test(e.code))prepare(+e.code.at(-1)-1)
+}
+onkeyup=e=>held.delete(keys[e.code])
+onblur=pause;onpagehide=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function disk(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function text(t,x,y,size,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y)}
+function at(i,fn){ctx.save();ctx.translate(X(i)*48+24,Y(i)*48+24);fn();ctx.restore()}
+function tank(o){
+ let mine=o===s.p,col=mine?'#51e8c9':o.heavy?'#d191ff':'#ff715e'
+ at(o.i,()=>{
+ disk(2,4,22,'#050b12a0')
+ if(o.shield){disk(0,0,24,'#56ead144');ctx.strokeStyle='#8affe7';ctx.lineWidth=2;ctx.stroke()}
+ ctx.rotate(o.d*Math.PI/2)
+ for(let k of [-1,1]){
+ rect(k*14-5,-18,10,37,'#090f18')
+ for(let j=-16;j<18;j+=7)rect(k*14-4,j,8,4,'#526275')
+ rect(k*14-4,-15,8,6,col)
+ rect(k*14-3,12,6,4,'#ffac4d')
+ }
+ rect(-11,-16,22,32,col);rect(-9,-13,18,26,'#243343')
+ rect(-4,-25,8,22,'#0c161d');rect(-3,-24,6,19,col)
+ if(o.heavy){rect(-13,-10,26,21,col);rect(-7,-26,14,6,col)}
+ else disk(0,0,10,col)
+ disk(0,1,6,'#13202b');rect(-3,-3,6,3,'#e8ffff')
+ })
+ if(o.heavy)at(o.i,()=>{for(let j=0;j<o.hp;j++)rect(-12+9*j,19,7,3,col)})
+}
+function field(){
+ let floor=['#20323c','#3b302e','#203b36'][s.map]
+ rect(0,0,720,720,'#101a23')
+ s.cells.forEach((v,i)=>at(i,()=>{
+ rect(-23,-23,47,47,floor)
+ rect(-21,-21,3,3,'#ffffff22')
+ if(!v){
+ if(X(i)===7||Y(i)===11){rect(-18,-3,10,4,'#ffcd761f');rect(8,-3,10,4,'#ffcd761f')}
+ if([1,7,13].includes(i))text('▼',0,5,24,'#ff826b')
+ return
+ }
+ rect(-23,-22,46,46,'#101820')
+ if(v===2){
+ rect(-21,-22,42,40,'#81929d');rect(-18,-18,36,34,'#526473')
+ for(let k of [-15,12])for(let j of [-14,10])rect(k,j,4,4,'#a7c3ca')
+ rect(-8,-5,16,8,'#354856')
+ }else for(let j=0;j<3;j++)for(let x=j%2?-22:-33;x<22;x+=23){
+ let l=Math.max(-22,x),w=Math.min(x+21,22)-l
+ rect(l,j*15-22,w,13,(j+i)%2?'#b47851':'#c18c63');rect(l,j*15-22,w,3,'#e4af7b')
+ }
+ }))
+ at(base,()=>{
+ rect(-21,-21,42,42,'#a9712c');rect(-18,-18,36,36,'#362e27')
+ disk(0,0,15,s.hp?'#f4b949':'#51382c');text('ϟ',0,10,30,'#291f1d')
+ })
+ for(let o of s.loot)at(o.i,()=>{disk(0,0,16,'#092529');text(o.type?'◇':'+',0,10,29,'#9affbd')})
+ for(let o of s.en)tank(o)
+ tank(s.p)
+ for(let a of s.shots)at(a.i,()=>{disk(0,0,10,a.mine?'#54eccc66':'#ff554488');disk(0,0,6,a.mine?'#aafff1':'#ff8b54');disk(0,0,3,'white')})
+ for(let o of fx)at(o.i,()=>{for(let j=0;j<9;j++){let r=(8-o.t)*4;rect(Math.cos(j*7)*r,Math.sin(j*7)*r,o.t,o.t,o.color)}})
+ let title={start:'Защитите генератор',shop:'Волна отражена',win:'Рубеж удержан',lose:s.hp?'Танк потерян':'Генератор разрушен',play:paused?'Пауза':''}[s.mode]
+ if(title){
+ rect(0,282,720,148,'#071016ed');rect(0,282,720,4,'#f9bd5c')
+ text(title,360,349,42,'#ffe5af')
+ text(({start:'Три волны  /  12 танков',shop:'Укрепите фланг или почините базу',play:'Продолжите, когда будете готовы'})[s.mode]||'Уничтожено '+s.kills+' из 12',360,395,25)
+ }
+}
+let lastHUD=''
+function hud(){
+ let sig=[s.mode,s.wave,s.hp,s.p.hp,s.en.length,s.queue,s.kills,s.scrap,s.p.shield,paused,s.map,warning].join('/')
+ if(sig===lastHUD)return
+ lastHUD=sig
+ $('l').disabled=!slots(0).length;$('r').disabled=!slots(1).length
+ $('hp').textContent=s.hp+' / 6';$('life').textContent=s.p.hp+' / 5'
+ $('count').textContent=s.en.length+s.queue;$('wave').textContent=s.wave+' / 3'
+ $('go').textContent={start:'Начать оборону',play:paused?'Продолжить':'Ⅱ Пауза',shop:'Дальше без покупки',win:'Ещё раз',lose:'Повторить'}[s.mode]
+ $('buy').hidden=s.mode!=='shop';$('fix').disabled=s.hp===6
+ $('status').textContent=warning||(s.mode==='shop'?'Обломки '+s.scrap+' · цена 3 за один выбор':s.p.shield?'Щит · '+(s.p.shield/20).toFixed(1)+' с':'Сбито '+s.kills+' / 12  ·  Обломки '+s.scrap)
+}
+function frame(t){
+ acc+=Math.min(150,t-stamp);stamp=t
+ while(acc>=50){if(!paused)tick();acc-=50}
+ field();hud();requestAnimationFrame(frame)
+}
+save();requestAnimationFrame(frame)
+</script></html>
