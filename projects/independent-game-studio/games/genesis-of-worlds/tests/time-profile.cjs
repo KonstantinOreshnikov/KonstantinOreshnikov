@@ -84,6 +84,17 @@ const { chromium } = require('playwright'), path=require('node:path'), assert=re
   console.log("budget",n,result.p95<=67&&result.max<=150&&result.input<=250?"PASS":"FAIL");
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(()=>current().planet.year),result.year);
+  // A decision may arrive between the final polling turn and the pause click.
+  // Confirm the real blocker and resolve it outside the timed sample.
+  if(await page.isDisabled('#step')){
+   assert.ok(await page.evaluate(()=>!!(current().progress.event||current().civil.crisis)));
+   await page.click('#time-reason');
+   if(await page.evaluate(()=>!!current().progress.event))await page.click('[data-event=decline]');
+   if(await page.evaluate(()=>!!current().civil.crisis))await page.click('[data-crisis=defer]');
+   assert.ok(await page.isEnabled('#step'));
+   await page.click('[data-tab=overview]');
+   console.log('PASS decision at sample boundary',result.year);
+  }
  }
  await page.click('#save');
  const saved=await page.evaluate(()=>JSON.stringify(current()));
