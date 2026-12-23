@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>Янтарный рубеж · 0.1</title>
+  <title>Янтарный рубеж · 0.1.1</title>
   <style>
     * {
       box-sizing: border-box;
@@ -197,6 +197,23 @@
         overflow: visible;
       }
     }
+    aside button {
+      margin: 1px;
+      padding: 5px;
+    }
+    .cell span {
+      font-size: 11px;
+    }
+    small {
+      font-size: 12px;
+    }
+    #left,
+    #right {
+      scrollbar-color: #957140 #dbc599;
+    }
+    #msg {
+      max-width: 50vw;
+    }
   </style>
   <header id="hud"></header>
   <nav id="nav"></nav>
@@ -211,6 +228,15 @@
     <aside id="right"></aside>
   </main>
   <footer>
+    <select
+      aria-label="Language"
+      onchange="setLanguage(this.value)"
+      class="language"
+    >
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+      <option value="az">AZ</option>
+    </select>
     <button onclick="setup.showModal();speed=0">Новая игра</button
     ><button onclick="backup()">Экспорт JSON</button
     ><label
@@ -222,6 +248,15 @@
     ><span id="msg"></span>
   </footer>
   <dialog id="setup">
+    <select
+      aria-label="Language"
+      onchange="setLanguage(this.value)"
+      class="language"
+    >
+      <option value="ru">RU</option>
+      <option value="en">EN</option>
+      <option value="az">AZ</option>
+    </select>
     <h2>Янтарный рубеж</h2>
     Две столицы на границе осенних лесов. Оснуйте второе поселение и удержите
     столицу соперника в осаде три часа.
@@ -349,7 +384,7 @@
         (l *
           (100 + 40 * nodes + (nodes ? 10 : 0) + 15 * homes + 5 * fertile) *
           (100 + 25 * mill)) /
-          100,
+          250,
       );
     }
     function rates(c) {
@@ -620,7 +655,14 @@
         recruit(c, 3, 1);
         return;
       }
-      if (world.mode && h >= (world.mode === 2 ? 52 : 90)) send(c, 22, 4, a);
+      // The public map reveals rival colonies, never their defending force.
+      const rival = cities(0).find((d) => d.id !== 22);
+      if (world.mode && rival && p.probed !== rival.id && a[0] >= 8) {
+        if (!send(c, rival.id, 2, [6, 0, 0, 0, 0])) p.probed = rival.id;
+        return;
+      }
+      const deadline = (world.mode === 2 ? 52 : 90) - (rival ? 8 : 0);
+      if (world.mode && h >= deadline) send(c, 22, 4, a);
       else if (a[1] < 8) recruit(c, 1, 1);
     }
     function tick() {
@@ -812,6 +854,7 @@
             ? " · альтернатива " + details(forecast(c, i, -c.cells[risk].t))
             : "");
       }
+      localize($("preview"));
     }
     function draw(c, picks) {
       let n = view ? 10 : 21,
@@ -934,7 +977,7 @@
         j = c.q[i];
       if (
         j.price.some((x, i) => i < 4 && x + c.r[i] > cap(c)) &&
-        !confirm("Часть возврата превысит склад. Отменить?")
+        !ask("Часть возврата превысит склад. Отменить?")
       )
         return;
       c.q.splice(i, 1);
@@ -964,7 +1007,7 @@
     }
     function propose() {
       let c = here(),
-        goal = Number(prompt("Цель по железу в час", 5000));
+        goal = Number(prompt(tr("Цель по железу в час"), 5000));
       if (!Number.isSafeInteger(goal) || goal <= 0) return;
       let p = plan(c, goal);
       let summary =
@@ -987,11 +1030,17 @@
       if (p.finish < goal)
         summary += "\nЭто первый этап. Повторите расчёт после стройки.";
       if (!p.jobs.length || lack(c, p.price))
-        return alert(summary + "\n" + (lack(c, p.price) || "Нет новых шагов"));
-      if (confirm(summary + "\nДобавить перечисленные постройки в очередь?")) {
+        return inform(summary + "\n" + (lack(c, p.price) || "Нет новых шагов"));
+      if (ask(summary + "\nДобавить перечисленные постройки в очередь?")) {
         for (let j of p.jobs) enqueue(c, j.i, j.t);
         render();
       }
+    }
+    function chooseBuilding(t) {
+      type = t;
+      if (here().cells[tile] || here().q.some((j) => j.i === tile))
+        tile = options(here(), t)[0]?.i ?? tile;
+      render();
     }
     function building(c, picks) {
       let b = c.cells[tile],
@@ -1002,7 +1051,7 @@
         names
           .slice(1)
           .map((s, i) =>
-            btn(s, "type=" + (i + 1) + ";render()", type === i + 1),
+            btn(s, "chooseBuilding(" + (i + 1) + ")", type === i + 1),
           )
           .join("") +
         "<h3>Советник · " +
@@ -1062,6 +1111,7 @@
               btn("+", "adjust(" + i + ",1)") +
               btn("Все", "adjust(" + i + ",999)") +
               "<br>" +
+              btn("+5", "act(recruit(here()," + i + ",5))") +
               btn("Нанять", "act(recruit(here()," + i + ",1))") +
               " " +
               details(costs[i]) +
@@ -1169,6 +1219,7 @@
               (v[i] >= 0 ? "+" : "") +
               v[i] +
               "/ч " +
+              (i < 4 && x === cap(c) ? " · Полон" : "") +
               (i === 3 ? " · расход " + upkeep(c) : i === 4 ? " · казна" : "") +
               "</small></div>",
           )
@@ -1249,6 +1300,8 @@
       } catch {
         $("msg").textContent = "Сохраните JSON вручную";
       }
+      for (const id of ["hud", "nav", "left", "right", "msg", "grid"])
+        localize($(id));
     }
     function validate(w) {
       const nat = (x) => Number.isSafeInteger(x) && x >= 0 && x < 1e9;
@@ -1336,6 +1389,11 @@
         throw Error();
       let old = world;
       world = w;
+      type = 1;
+      tile = 177;
+      target = 24;
+      order = 0;
+      zoom = 1;
       elapsed = 0;
       cityId = 22;
       speed = view = 0;
@@ -1371,13 +1429,232 @@
       speed = 0;
       try {
         let w = JSON.parse(await input.files[0].text());
-        if (confirm("Заменить кампанию?")) load(w);
+        if (ask("Заменить кампанию?")) load(w);
       } catch {
-        alert("Некорректное сохранение");
+        inform("Некорректное сохранение");
       }
       input.value = "";
     }
+
+    // Save records stay in the original language. Translate only text nodes,
+    // so language changes cannot alter command arguments or serialized state.
+    const dictionary = new Map(
+      `Янтарный рубеж|Amber Frontier|Kəhrəba sərhədi
+Янтарск|Amberford|Kəhrəba
+Базальт|Basalt|Bazalt
+Новая игра|New game|Yeni oyun
+Экспорт JSON|Export JSON|JSON ixracı
+Импорт|Import|İdxal
+Две столицы на границе осенних лесов. Оснуйте второе поселение и удержите столицу соперника в осаде три часа.|Two capitals on the edge of the autumn woods. Found an outpost and besiege the rival capital for three hours.|Payız meşələrinin kənarında iki paytaxt. Yeni qəsəbə salın və rəqibin paytaxtını üç saat mühasirədə saxlayın.
+Название|Name|Ad
+Зерно|Seed|Xəritə kodu
+Соперник|Opponent|Rəqib
+Мирный|Peaceful|Dinc
+Равный|Balanced|Tarazlı
+Воинственный|Aggressive|Döyüşkən
+Начать на паузе|Start paused|Fasilədə başla
+Вернуться|Back|Geri
+Ратуша|Town Hall|Bələdiyyə
+Лесоруб|Woodcutter|Odunçu
+Каменоломня|Quarry|Daş karxanası
+Рудник|Iron mine|Dəmir mədəni
+Ферма|Farm|Ferma
+Дом|Cottage|Ev
+Лесопилка|Sawmill|Taxta sexi
+Камнерез|Stoneworks|Daş sexi
+Литейная|Foundry|Tökmə sexi
+Мельница|Mill|Dəyirman
+Склад|Warehouse|Anbar
+Особняк|Manor|Malikanə
+Казарма|Barracks|Kazarma
+Башня|Tower|Qüllə
+Академия|Academy|Akademiya
+Лес|Wood|Odun
+Камень|Stone|Daş
+Железо|Iron|Dəmir
+Еда|Food|Ərzaq
+Золото|Gold|Qızıl
+Пехота|Infantry|Piyada
+Лучники|Archers|Oxçular
+Конница|Cavalry|Süvari
+Таран|Ram|Qoçbaşı
+Барон|Baron|Baron
+Набег|Raid|Basqın
+Разведка|Scout|Kəşfiyyat
+Грабёж|Plunder|Qarət
+Штурм|Assault|Hücum
+Осада|Siege|Mühasirə
+Основание|Settle|Qəsəbə sal
+Нужно ещё|Still needed|Əlavə lazımdır
+Место занято или достигнут предел|Occupied or at maximum level|Yer tutulub və ya son səviyyəyə çatıb
+Шесть мест занято|Queue full|Növbə doludur
+Нет отряда|No unit|Dəstə yoxdur
+Нужна казарма|Build barracks first|Kazarma lazımdır
+Нужны академия и 20 славы|Requires Academy and 20 renown|Akademiya və 20 şöhrət lazımdır
+От 1 до 100|From 1 to 100|1-dən 100-ə qədər
+Нет приказа|No order|Əmr yoxdur
+Отряд недоступен|Unit unavailable|Dəstə əlçatan deyil
+Выберите действующее логово|Select an active den|Aktiv yuva seçin
+Выберите свободный участок|Select a vacant site|Boş sahə seçin
+Нужен вражеский город|Select a rival city|Düşmən şəhərini seçin
+Нужен всадник|Requires cavalry|Süvari lazımdır
+Нужен барон|Requires a baron|Baron lazımdır
+Для осады нужен таран|Siege requires a ram|Mühasirə üçün qoçbaşı lazımdır
+Нужен боевой эскорт|Requires armed escort|Hərbi müşayiət lazımdır
+доставлено|delivered|çatdırıldı
+Занято, груз возвращается|Occupied, cargo returning|Yer tutulub, yük qayıdır
+Форт|Fort|Qala
+основал|founded|salıb
+Цель уже недоступна|Target unavailable|Hədəf əlçatan deyil
+Гарнизон|Garrison|Qarnizon
+защита|defense|müdafiə
+Было|Sent|Göndərildi
+потери|losses|itkilər
+Поражение|Defeat|Məğlubiyyət
+добыча|loot|qənimət
+повреждено|damaged|zədələndi
+осада|siege|mühasirə
+Взят город|Captured|Şəhər alındı
+его походы расформированы|its expeditions disbanded|yürüşlər dayandırıldı
+Победа|Victory|Qələbə
+Успех|Success|Uğur
+нет еды, через 3 ч сила атаки −30%|out of food, attack −30% in 3 h|ərzaq bitdi, 3 saat sonra hücum gücü −30%
+Участок|Site|Sahə
+Логово|Den|Yuva
+Руины|Ruins|Xarabalıq
+Святилище|Shrine|Ziyarətgah
+Земля|Land|Torpaq
+клеток|tiles|xana
+природный узел|resource node|resurs yatağı
+Предел|Max|Hədd
+Полон|Full|Dolu
+альтернатива|alternative|alternativ
+Враг|Rival|Rəqib
+Наш|Ours|Bizim
+Храм|Shrine|Məbəd
+Стройка|Queue|Tikinti
+Часть возврата превысит склад. Отменить?|Some refunded stock will overflow. Cancel?|Anbarda geri qaytarılan ehtiyatlara yer çatmayacaq. Ləğv edilsin?
+Цель по железу в час|Target iron per hour|Saatlıq dəmir hədəfi
+в час. С учётом очереди|per hour. Including queue|saatda. Növbə ilə birlikdə
+Это первый этап. Повторите расчёт после стройки.|First stage only. Recalculate after construction.|İlk mərhələ. Tikintidən sonra yenidən hesablayın.
+Нет новых шагов|No new steps|Yeni addım yoxdur
+Добавить перечисленные постройки в очередь?|Queue these buildings?|Bunlar növbəyə əlavə edilsin?
+Мастерская|Workshop|Emalatxana
+Советник|Advisor|Müşavir
+Доход|Output|Gəlir
+Баланс|Balance|Tarazlıq
+Простор|Space|Yer
+План добычи железа|Iron production plan|Dəmir hasilatı planı
+Соседние узлы +50% / +40%, дом +15% за уровень. Лучший цех +25% за уровень. Ферма +5% за пустого соседа.|Adjacent nodes +50% / +40%, cottages +15% per level. Best processor +25% per level. Farms +5% per empty neighbor.|Qonşu yataqlar +50% / +40%, ev hər səviyyədə +15%. Ən yaxşı sex hər səviyyədə +25%. Fermaya hər boş qonşu üçün +5%.
+Природный узел|Resource node|Resurs yatağı
+Стройте рядом с узлом.|Build next to this node.|Yatağın yanında tikin.
+Предел уровня|Maximum level|Son səviyyə
+Ул.|Level|Səviyyə
+Новая постройка|New building|Yeni tikili
+Улучшить|Upgrade|Təkmilləşdir
+Построить|Build|Tik
+Путь к осаде|Road to siege|Mühasirəyə hazırlıq
+Добудьте лес, руду и еду. Стройте казарму и наймите 8 пехотинцев.|Produce wood, iron and food. Build barracks and recruit 8 infantry.|Odun, dəmir və ərzaq toplayın. Kazarma tikib 8 piyada tutun.
+На карте выберите логово и отправьте отряд. Академия и 20 славы откроют барона.|Choose a den and send troops. An academy and 20 renown unlock a baron.|Xəritədə yuva seçib dəstə göndərin. Akademiya və 20 şöhrət baron açır.
+Основать форт можно с бароном и эскортом. Для победы осадите столицу с бароном, тараном и войском.|Found a fort with a baron and escort. Besiege the capital with a baron, ram and army to win.|Baron və mühafizə dəstəsi ilə qala salın. Qələbə üçün paytaxtı baron, qoçbaşı və ordu ilə mühasirəyə alın.
+в поход|dispatch|yürüşə
+Все|All|Hamısı
+Нанять|Recruit|İşə götür
+Вся армия|All troops|Bütün ordu
+Сброс|Clear|Sıfırla
+Сила|Power|Güc
+груз|cargo|yük
+путь|travel|yol
+С собой|Supplies|Ehtiyatlar
+Шансы высоки|Likely win|Şans yüksəkdir
+Опасно|Risky|Təhlükəli
+Отправить|Send|Göndər
+Земли · бонус|Sites · bonus|Sahələr · bonus
+до врага|to rival|rəqibə qədər
+Походы|Expeditions|Yürüşlər
+Приказ принят|Order accepted|Əmr qəbul edildi
+расход|upkeep|xərc
+казна|treasury|xəzinə
+Час|Hour|Saat
+Карта и армия|Map and army|Xəritə və ordu
+Летопись|Chronicle|Salnamə
+Пауза|Pause|Fasilə
+Слава|Renown|Şöhrət
+Очки командования|Command points|Komanda xalları
+Очищено логов на карте|Dens cleared|Təmizlənmiş yuvalar
+городов|cities|şəhər
+Мастер открыт|Builder unlocked|Usta açıldı
+Включить|Enable|Aktiv et
+Выключить|Disable|Söndür
+Мастер · 5 очков|Builder · 5 points|Usta · 5 xal
+Автоулучшение новых добывающих зданий до III уровня при наличии средств.|Automatically upgrades new producers to level III when affordable.|İmkan olduqda yeni istehsal binalarını avtomatik III səviyyəyə qaldırır.
+События|Events|Hadisələr
+Столица захвачена|Capital captured|Paytaxt alındı
+слава|renown|şöhrət
+Сыграть снова|Play again|Yenidən oyna
+Кампания завершена.|Campaign complete.|Kampaniya bitdi.
+Дефицит еды|Food deficit|Ərzaq çatışmazlığı
+Автосохранение · 1 ч = 10 с|Autosave · 1 h = 10 s|Avtomatik yaddaş · 1 saat = 10 san
+Сохраните JSON вручную|Export JSON manually|JSON faylını əl ilə saxlayın
+Заменить кампанию?|Replace campaign?|Kampaniya dəyişdirilsin?
+Некорректное сохранение|Invalid save|Yanlış yaddaş faylı
+ч|h|saat`
+        .split("\n")
+        .map((line) => {
+          const [ru, en, az] = line.split("|");
+          return [ru, { en, az }];
+        }),
+    );
+    const pattern = new RegExp(
+      [...dictionary.keys()]
+        .sort((a, b) => b.length - a.length)
+        .map((key) => key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("|"),
+      "gu",
+    );
+    let language = "ru";
+    function tr(text) {
+      if (language === "ru") return text;
+      return text
+        .replace(/\s+/g, " ")
+        .replace(pattern, (key) => dictionary.get(key)[language]);
+    }
+    const ask = (s) => confirm(tr(s)),
+      inform = (s) => alert(tr(s));
+    const originals = new WeakMap();
+    function localize(root, permanent = false) {
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (permanent && !originals.has(node)) originals.set(node, node.data);
+        const source = permanent ? originals.get(node) : node.data;
+        if (!/[А-яЁё]/.test(source)) continue;
+        const value = tr(source);
+        if (node.data !== value) node.data = value;
+      }
+    }
+    function setLanguage(code) {
+      language = ["ru", "az", "en"].includes(code) ? code : "ru";
+      document.documentElement.lang = language;
+      document.title = tr("Янтарный рубеж · 0.1.1");
+      document
+        .querySelectorAll(".language")
+        .forEach((s) => (s.value = language));
+      if (["Янтарск", "Amberford", "Kəhrəba"].includes($("town").value))
+        $("town").value = tr("Янтарск");
+      localize($("setup"), true);
+      localize(document.querySelector("footer"), true);
+      try {
+        localStorage.setItem("amber-language", language);
+      } catch {}
+      if (world) render();
+    }
     let elapsed = 0;
+    try {
+      setLanguage(localStorage.getItem("amber-language"));
+    } catch {
+      setLanguage("ru");
+    }
     setInterval(() => {
       if (speed && !document.hidden && !world.end && (elapsed += speed) >= 40) {
         elapsed -= 40;

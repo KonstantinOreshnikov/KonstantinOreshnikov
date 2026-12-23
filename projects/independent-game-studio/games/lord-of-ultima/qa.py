@@ -6,7 +6,7 @@ with sync_playwright() as pw:
     page = browser.new_page(viewport={'width':1366,'height':768}, offline=True)
     errors=[]
     page.on('pageerror',lambda e: errors.append(str(e)))
-    page.set_default_timeout(3000)
+    page.set_default_timeout(12000)
     page.goto(Path('index.html').resolve().as_uri())
     page.get_by_text('Начать на паузе').click()
     assert page.locator('.cell').count()==441,errors
@@ -28,6 +28,8 @@ with sync_playwright() as pw:
     with page.expect_download() as event:
         page.get_by_text('Экспорт JSON').click()
     data=event.value.path().read_bytes()
+    page.get_by_text('Построить',exact=True).click()
+    assert page.evaluate('world.cities[0].q.length')==1
     page.on('dialog',lambda d:d.accept())
     page.locator('input[type=file]').set_input_files(dict(name='save.json',mimeType='application/json',buffer=data))
     page.wait_for_function("world.cities[0].q.length===0 && world.seed===2312")

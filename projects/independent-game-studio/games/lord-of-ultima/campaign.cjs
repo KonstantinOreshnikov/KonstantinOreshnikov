@@ -5,8 +5,8 @@ const source = fs
   .split("<script>")[1]
   .split("let elapsed")[0];
 function campaigns() {
-  function run(seed, reload) {
-    world = fresh(seed, 1, "Amber");
+  function run(seed, reload, mode) {
+    world = fresh(seed, mode, "Amber");
     const home = () => at(22);
     const wait = (n) => {
       for (let i = 0; i < n && !world.end; i++) {
@@ -79,19 +79,21 @@ function campaigns() {
     assert.equal(send(home(), 77, 4, home().army), "");
     wait(15);
     assert.equal(world.end, "Победа");
+    assert.equal(world.players[1].probed, mode ? 31 : undefined);
     return JSON.stringify(world);
   }
-  for (let i = 1; i <= 10; i++) {
-    assert.equal(run(i, false), run(i, true));
-    let win = world.h;
-    world = fresh(i, 1, "Amber");
-    while (world.h < 150 && !world.end) {
-      tick();
-      validate(world);
+  for (const mode of [0, 1, 2])
+    for (let i = 1; i <= 10; i++) {
+      assert.equal(run(i, false, mode), run(i, true, mode));
+      let win = world.h;
+      world = fresh(i, mode, "Amber");
+      while (world.h < 150 && !world.end) {
+        tick();
+        validate(world);
+      }
+      assert.equal(world.end, mode ? "Поражение" : "");
+      assert(world.players[1].expanded);
+      console.log(mode, "seed", i, "win", win, mode ? "loss" : "still peaceful at", world.h);
     }
-    assert.equal(world.end, "Поражение");
-    assert(world.players[1].expanded);
-    console.log("seed", i, "win", win, "loss", world.h);
-  }
 }
 eval(source + ";(" + campaigns.toString() + ")()");
