@@ -18,6 +18,8 @@ Download `dist/KingdomsOfEmber_v1.1.html` and open it in a modern desktop browse
 The v1.1 QA report refers to a downloadable v1.1 source archive containing tests and screenshots; that archive was not available in the inspected GitHub branch or Library. The original v1.0 archive is preserved in `history/v1.0/`.
 
 ## Quality gate
+See [current offline QA](docs/OFFLINE_QA.md) for the rebuilt candidate and restart results. The following figures and blockers refer to the original November build.
+
 **41/41 automated browser/logic checks PASS**, **0 FAIL**, **12/12 complete AI-vs-AI matches** across four scenarios and three difficulties. Exact SHA-256 of the HTML: `7fb760eafdc23c5ce21eb80fb1fea529822e25bc66b3d6f90fc586aaeb33887e`.
 
 **BLOCKED:** sandbox Chromium prohibited direct `file://` and localhost navigation, so Playwright used `page.set_content` and test-only in-memory storage. Do not treat real offline first-launch/browser-restart persistent-save E2E as verified. The original v1.0 sources ZIP is now available and passed ZIP integrity checking during this migration. That does not retroactively complete v1.1 offline-browser QA.

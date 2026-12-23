@@ -1,3 +1,5 @@
+Current candidate and verified restart results are in [offline QA](docs/OFFLINE_QA.md). Historical status follows.
+
 # Kingdoms of Ember — status (2026-11-21 16:57 Asia/Baku cutoff)
 
 - Last verified playable HTML: [v1.1 candidate](dist/KingdomsOfEmber_v1.1.html), SHA-256 `7fb760eafdc23c5ce21eb80fb1fea529822e25bc66b3d6f90fc586aaeb33887e`, source branch `game/kingdoms-of-ember-v1.1-20261120` at `ba3a6adcece3951a2ee406f9360be21636f4832e`.
