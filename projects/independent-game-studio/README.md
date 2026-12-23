@@ -45,3 +45,7 @@ Each game README has a **How the project changed** section with linked milestone
 **Before starting work in a new chat:** read [GAME_REGISTRY.md](GAME_REGISTRY.md), the selected game's `STATUS.md`, its technical authority and QA. Check current branch HEAD and actual artifact. Log discrepancies rather than guessing the latest version. On a significant release update registry and status together, verify file and hash, then read back. GitHub does not automatically synchronize chat context.
 
 [Migration provenance and conflicts](MIGRATION_REPORT.md) · [History](CHANGELOG.md) · [Machine-readable registry](games.json).
+
+## Local development • 2026-12-24 Baku
+
+[Ten concepts](TEN-SPECS.md) · [Дуга прилива 0.1](games/tidal-arc/README.md) begins development for item 02. Earlier five-project counts are historical. [Chromium offline PASS](games/tidal-arc/results.txt), device UAT open. No release. SHA-256 fbca7aaeb9f0a823deaa1aaf08543c919ba86a66205b637f68643741393ad4b9

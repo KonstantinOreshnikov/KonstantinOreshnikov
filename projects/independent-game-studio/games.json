@@ -139,7 +139,8 @@
       "release_readiness": "NOT_READY",
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
-    }
+    },
+    {"id": "tidal-arc", "canonical_path": "projects/independent-game-studio/games/tidal-arc", "current_verified_release": null, "latest_development_candidate": "0.1.1", "source_path": "projects/independent-game-studio/games/tidal-arc/TidalArc.html", "sha256": "fbca7aaeb9f0a823deaa1aaf08543c919ba86a66205b637f68643741393ad4b9", "qa_status": "Local Chromium offline PASS, device UAT open"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }

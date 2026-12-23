@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Local development • 2026-12-24 Baku
+
+[Ten concepts](TEN-SPECS.md) · [Дуга прилива 0.1](games/tidal-arc/README.md) begins development for item 02. Earlier five-project counts are historical. [Chromium offline PASS](games/tidal-arc/results.txt), device UAT open. No release. SHA-256 fbca7aaeb9f0a823deaa1aaf08543c919ba86a66205b637f68643741393ad4b9

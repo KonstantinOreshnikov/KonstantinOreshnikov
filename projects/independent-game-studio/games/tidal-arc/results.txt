@@ -1,0 +1,14 @@
+2026-12-23 23:45:37.557946+00:00 138.0.7204.0
+aim 53 90
+False 0 [[100, 100, 75, 100], 'ИИ • мимо', '']
+aim 44 66
+False 1 [[100, 50, 0, 100], 'ИИ −50', '']
+aim 53 77
+False 2 [[0, 50, 0, 75], 'ИИ −23 · затонуло 1', '']
+aim 53 58
+False 3 [[0, 50, 0, 0], 'Вы −25 · затонуло 1', 'Победа']
+aim 75 25
+True 0 [[66, 80, 100, 100], 'ИИ −20', '']
+aim 75 25
+True 1 [[0, 0, 100, 100], 'ИИ −43 · затонуло 1', 'Поражение']
+PASS offline keyboard victory, touch loss, terrain, reset, save, AI resume, terminal lock, width, zero page errors

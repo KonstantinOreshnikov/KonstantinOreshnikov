@@ -61,3 +61,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 
 ## Genesis of Worlds — owner playtest / release readiness HOLD
 [14 pre-v1.0 work packages and future ideas](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). v0.9 Mars Beginner owner completion verified by screenshot; ×5 freezes reported; UX/acceptance open. Main v0.9; separate PR #42 automated CI PASS, not merged. Documentation only; no implementation until owner command.
+
+## Local development • 2026-12-24 Baku
+
+[Ten concepts](TEN-SPECS.md) · [Дуга прилива 0.1](games/tidal-arc/README.md) begins development for item 02. Earlier five-project counts are historical. [Chromium offline PASS](games/tidal-arc/results.txt), device UAT open. No release. SHA-256 fbca7aaeb9f0a823deaa1aaf08543c919ba86a66205b637f68643741393ad4b9

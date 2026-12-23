@@ -1,0 +1,8 @@
+Chromium 138.0.7204.0
+PASS 6 damaged saves
+PASS forced simultaneous flood and terminal reload
+PASS player flight, blast, AI flight, one tide
+PASS reset during flight
+[[0, 6, 'Поражение'], [1, 6, 'Поражение'], [2, 5, 'Поражение'], [3, 6, 'Поражение'], [4, 6, 'Поражение'], [5, 4, 'Поражение'], [6, 10, 'Поражение'], [7, 6, 'Поражение'], [8, 11, 'Поражение'], [9, 6, 'Поражение'], [10, 8, 'Поражение'], [11, 5, 'Поражение']]
+PASS 12 distinct AI simulations (synchronous browser logic)
+PASS shoreline, step budget, zero page errors
