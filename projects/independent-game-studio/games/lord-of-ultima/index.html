@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Янтарный рубеж · 0.1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #162727;
+      color: #ffe7af;
+      font:
+        15px Georgia,
+        serif;
+    }
+    header,
+    nav,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 7px;
+      background: linear-gradient(#344845, #1b3131);
+      border-bottom: 2px solid #ae8956;
+    }
+    header b {
+      font-size: 21px;
+    }
+    small {
+      display: block;
+      color: #c4dfc0;
+      font: 13px system-ui;
+    }
+    button,
+    select,
+    input,
+    label {
+      font: 14px Georgia;
+      padding: 6px;
+      border: 1px solid #ae8956;
+      border-radius: 4px;
+      color: #ffe6b0;
+      background: #293c38;
+      cursor: pointer;
+    }
+    button:hover,
+    label:hover,
+    .active {
+      background: #946137;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 255px 1fr 295px;
+      height: calc(100vh - 155px);
+      min-height: 510px;
+    }
+    aside {
+      padding: 12px;
+      background: linear-gradient(100deg, #ecd6a4, #f9ebc6, #dac08b);
+      color: #412b21;
+      overflow: auto;
+      line-height: 1.42;
+    }
+    h2,
+    h3,
+    p {
+      margin: 6px 0 10px;
+    }
+    h3 {
+      border-bottom: 1px solid #aa8352;
+      padding-bottom: 4px;
+    }
+    aside button {
+      margin: 2px;
+    }
+    section {
+      overflow: auto;
+      background: radial-gradient(ellipse, #b9c17a, #698251 60%, #233f38);
+      position: relative;
+    }
+    #field {
+      margin: auto;
+      position: relative;
+    }
+    #grid {
+      position: absolute;
+      display: grid;
+      transform: translate(-50%, -50%) scaleY(0.75) rotate(45deg);
+      top: 50%;
+      left: 50%;
+      border: 5px ridge #af9366;
+      box-shadow:
+        0 0 0 3px #463626,
+        7px 9px 6px #293a24;
+    }
+    .cell {
+      position: relative;
+      border: 1px solid #36472424;
+      border-radius: 0;
+      padding: 0;
+      outline-offset: -2px;
+    }
+    .cell:hover,
+    .chosen {
+      outline: 3px solid white;
+      z-index: 3;
+    }
+    .pick {
+      box-shadow: inset 0 0 0 3px #ffe05d;
+    }
+    .cell svg,
+    .cell span {
+      pointer-events: none;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 143%;
+      height: 192%;
+      transform: translate(-50%, -58%) rotate(-45deg) scaleY(1.333);
+    }
+    .cell span {
+      width: auto;
+      height: auto;
+      color: white;
+      text-shadow: 0 1px 3px black;
+      background: #2c3930cc;
+      border-radius: 4px;
+      font: bold 12px Georgia;
+      padding: 1px 3px;
+      top: 78%;
+      z-index: 2;
+      white-space: nowrap;
+    }
+    #preview {
+      position: absolute;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px;
+      background: #172e2de8;
+      z-index: 5;
+      pointer-events: none;
+      width: max-content;
+      max-width: 98%;
+      text-align: center;
+    }
+    #map {
+      position: relative;
+      min-width: 0;
+    }
+    section {
+      height: 100%;
+    }
+    footer {
+      justify-content: center;
+    }
+    #msg {
+      color: #fff1ca;
+    }
+    dialog {
+      max-width: 450px;
+      background: #f6e4bd;
+      color: #46311c;
+      border: 5px double #855e38;
+      line-height: 1.5;
+    }
+    dialog::backdrop {
+      background: #122427b8;
+    }
+    @media (max-width: 950px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+      }
+      #map {
+        order: -1;
+        height: 70vh;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      aside {
+        overflow: visible;
+      }
+    }
+  </style>
+  <header id="hud"></header>
+  <nav id="nav"></nav>
+  <main>
+    <aside id="left"></aside>
+    <div id="map">
+      <section id="scroll">
+        <div id="field"><div id="grid"></div></div>
+      </section>
+      <div id="preview"></div>
+    </div>
+    <aside id="right"></aside>
+  </main>
+  <footer>
+    <button onclick="setup.showModal();speed=0">Новая игра</button
+    ><button onclick="backup()">Экспорт JSON</button
+    ><label
+      >Импорт<input
+        hidden
+        type="file"
+        accept=".json"
+        onchange="restore(this)" /></label
+    ><span id="msg"></span>
+  </footer>
+  <dialog id="setup">
+    <h2>Янтарный рубеж</h2>
+    Две столицы на границе осенних лесов. Оснуйте второе поселение и удержите
+    столицу соперника в осаде три часа.
+    <p>Название <input id="town" maxlength="18" value="Янтарск" /></p>
+    Зерно <input type="number" min="1" max="99999" id="seed" value="2312" />
+    <p>
+      Соперник
+      <select id="mode">
+        <option>Мирный</option>
+        <option selected>Равный</option>
+        <option>Воинственный</option>
+      </select>
+    </p>
+    <button onclick="start()">Начать на паузе</button
+    ><button onclick="if(world)setup.close()">Вернуться</button>
+  </dialog>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      names =
+        "Ратуша Лесоруб Каменоломня Рудник Ферма Дом Лесопилка Камнерез Литейная Мельница Склад Особняк Казарма Башня Академия".split(
+          " ",
+        ),
+      resources = ["Лес", "Камень", "Железо", "Еда", "Золото"],
+      units = ["Пехота", "Лучники", "Конница", "Таран", "Барон"],
+      orders = ["Набег", "Разведка", "Грабёж", "Штурм", "Осада", "Основание"],
+      sites = [16, 31, 68, 83],
+      dungeons = [24, 45, 75],
+      zeros = () => [0, 0, 0, 0, 0],
+      range = (n) => Array.from({ length: n }, (_, i) => i),
+      coord = (i, n = 21) => (i % n) + 1 + "·" + (1 + Math.floor(i / n)),
+      distance = (a, b) =>
+        Math.abs((a % 10) - (b % 10)) +
+        Math.abs(Math.floor(a / 10) - Math.floor(b / 10)),
+      near = (i) =>
+        [-22, -21, -20, -1, 1, 20, 21, 22]
+          .map((x) => x + i)
+          .filter(
+            (j) => j >= 0 && j < 441 && Math.abs((j % 21) - (i % 21)) < 2,
+          ),
+      dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0),
+      power = (a) => dot(a, [4, 3, 6, 8, 0]),
+      carry = (a) => dot(a, [12, 8, 45, 3, 0]),
+      costs = [
+        [20, 0, 15, 20, 5],
+        [30, 0, 10, 20, 7],
+        [30, 0, 35, 50, 20],
+        [100, 60, 60, 30, 30],
+        [100, 100, 80, 100, 150],
+      ],
+      bundle = [300, 300, 150, 250, 50];
+    let world,
+      speed = 0,
+      cityId = 22,
+      tile = 177,
+      target = 24,
+      type = 1,
+      view = 0,
+      zoom = 1,
+      order = 0,
+      notice = "",
+      draft = zeros();
+    function city(id, owner, title, seed) {
+      let cells = Array(441).fill(null);
+      for (let k = 0; k < 4; k++)
+        for (let j = 0; j < 5; j++) {
+          let i = (seed * 13 + k * 107 + j * 79) % 441;
+          for (let p of [i, i + 1, i + 21])
+            if (p < 441 && Math.abs(p - 220) > 23)
+              cells[p] = { t: -1 - k, l: 1 };
+        }
+      cells[220] = { t: 0, l: 1 };
+      return {
+        id,
+        owner,
+        title,
+        cells,
+        r: [700, 650, 450, 550],
+        army: zeros(),
+        q: [],
+        hunger: 0,
+      };
+    }
+    function fresh(seed, mode, title) {
+      return {
+        version: 1,
+        seed,
+        mode,
+        h: 0,
+        players: [0, 1].map(() => ({
+          gold: 500,
+          fame: 0,
+          points: 0,
+          auto: false,
+          expanded: false,
+        })),
+        cities: [city(22, 0, title, seed), city(77, 1, "Базальт", seed)],
+        missions: [],
+        cleared: [],
+        log: [],
+        end: "",
+      };
+    }
+    const cities = (o) => world.cities.filter((c) => c.owner === o),
+      at = (i) => world.cities.find((c) => c.id === i),
+      lord = (c) => world.players[c.owner],
+      level = (c, t) => c.cells.reduce((n, b) => n + (b?.t === t ? b.l : 0), 0),
+      cap = (c) => 1000 * (1 + level(c, 10)),
+      stock = (c) => [...c.r, lord(c).gold],
+      food = (a) => dot(a, [1, 1, 2, 3, 1]),
+      upkeep = (c) =>
+        food(c.army) +
+        world.missions.reduce(
+          (n, m) => n + (m.from === c.id ? food(m.a) : 0),
+          0,
+        );
+    function output(c, i) {
+      let { t, l } = c.cells[i],
+        adj = near(i).map((p) => c.cells[p]),
+        nodes = adj.filter((b) => b?.t === -t).length,
+        homes = adj.reduce((n, b) => n + (b?.t === 5 ? b.l : 0), 0),
+        mill = Math.max(0, ...adj.map((b) => (b?.t === t + 5 ? b.l : 0))),
+        fertile = t === 4 ? adj.filter((b) => !b).length : 0;
+      return Math.floor(
+        (l *
+          (100 + 40 * nodes + (nodes ? 10 : 0) + 15 * homes + 5 * fertile) *
+          (100 + 25 * mill)) /
+          100,
+      );
+    }
+    function rates(c) {
+      let base = level(c, 0) * 15,
+        a = [base, base, base, base + 15 - upkeep(c), 5 + level(c, 11) * 20];
+      if (sites.includes(c.id)) a[sites.indexOf(c.id)] += 35;
+      c.cells.forEach((b, i) => {
+        if (b?.t > 0 && b.t <= 4) a[b.t - 1] += output(c, i);
+      });
+      return a;
+    }
+    function change(c, v, sign = 1) {
+      c.r = c.r.map((x, i) => Math.max(0, Math.min(cap(c), x + sign * v[i])));
+      lord(c).gold += sign * v[4];
+    }
+    const details = (a) =>
+        a
+          .map((x, i) => (x ? resources[i] + " " + x : ""))
+          .filter(Boolean)
+          .join(" · ") || "0",
+      lack = (c, v) =>
+        v.some((x, i) => stock(c)[i] < x)
+          ? "Нужно ещё " +
+            details(v.map((x, i) => Math.max(0, x - stock(c)[i])))
+          : "",
+      report = (s) => {
+        world.log.unshift(world.h + " ч · " + s);
+        world.log.length = Math.min(120, world.log.length);
+      };
+    function project(c, i, t) {
+      let old = c.cells[i],
+        l = (old?.l || 0) + 1,
+        price = [
+          60 + 4 * t,
+          45 + 3 * t,
+          t >= 12 ? 45 : 0,
+          0,
+          t >= 12 ? 20 : 0,
+        ].map((x) => x * l);
+      return { i, t, l, price, time: l + (t >= 12 ? 1 : 0) };
+    }
+    function enqueue(c, i, t) {
+      let b = c.cells[i],
+        job = project(c, i, t);
+      if (
+        !Number.isInteger(i) ||
+        i < 0 ||
+        i > 440 ||
+        !names[t] ||
+        (t === 0 && i !== 220) ||
+        (b && b.t !== t) ||
+        job.l > 5 ||
+        c.q.some((j) => j.i === i)
+      )
+        return "Место занято или достигнут предел";
+      if (c.q.length >= 6) return "Шесть мест занято";
+      if (lack(c, job.price)) return lack(c, job.price);
+      change(c, job.price, -1);
+      c.q.push(job);
+      return "";
+    }
+    function recruit(c, u, n) {
+      if (!Number.isInteger(u) || u < 0 || u > 4) return "Нет отряда";
+      if (!level(c, 12)) return "Нужна казарма";
+      if (u === 4 && (!level(c, 14) || lord(c).fame < 20))
+        return "Нужны академия и 20 славы";
+      let price = costs[u].map((x) => x * n);
+      if (!Number.isSafeInteger(n) || n < 1 || n > 100) return "От 1 до 100";
+      if (lack(c, price)) return lack(c, price);
+      change(c, price, -1);
+      c.army[u] += n;
+      return "";
+    }
+    const travel = (x, y, a) =>
+        Math.max(
+          1,
+          Math.ceil(
+            distance(x, y) /
+              (a[3] ? 1 : a[2] && !a[0] && !a[1] && !a[4] ? 4 : 2),
+          ),
+        ),
+      guard = (i) => [12, 28, 18][dungeons.indexOf(i)],
+      defense = (c) => dot(c.army, [4, 7, 4, 1, 0]) + 8 + 12 * level(c, 13),
+      empty = (i) => sites.includes(i) && !at(i),
+      openRaid = (i) => dungeons.includes(i) && !world.cleared.includes(i);
+    function send(c, to, k, a, check = false) {
+      if (!Number.isInteger(k) || k < 0 || k > 5) return "Нет приказа";
+      if (
+        a.length !== 5 ||
+        a.some((v, i) => !Number.isInteger(v) || v < 0 || v > c.army[i])
+      )
+        return "Отряд недоступен";
+      if (k === 0 && !openRaid(to)) return "Выберите действующее логово";
+      if (k === 5 && !empty(to)) return "Выберите свободный участок";
+      if (k > 0 && k < 5 && (!at(to) || at(to).owner === c.owner))
+        return "Нужен вражеский город";
+      if (k === 1 && !a[2]) return "Нужен всадник";
+      if ((k === 4 || k === 5) && !a[4]) return "Нужен барон";
+      if (k === 4 && !a[3]) return "Для осады нужен таран";
+      if (!power(a)) return "Нужен боевой эскорт";
+      if (k === 5 && lack(c, bundle)) return lack(c, bundle);
+      if (!check) {
+        if (k === 5) change(c, bundle, -1);
+        c.army = c.army.map((n, i) => n - a[i]);
+        world.missions.push({
+          from: c.id,
+          owner: c.owner,
+          to,
+          k,
+          a: [...a],
+          eta: travel(c.id, to, a),
+          back: false,
+          claim: 0,
+          loot: k === 5 ? [...bundle] : zeros(),
+        });
+        report(
+          c.title + " → " + coord(to, 10) + " · " + orders[k] + " [" + a + "]",
+        );
+      }
+      return "";
+    }
+    function resolve(m) {
+      let c = at(m.from),
+        d = at(m.to),
+        { k, a, to } = m;
+      if (m.back) {
+        c.army = c.army.map((n, i) => n + a[i]);
+        let before = stock(c);
+        change(c, m.loot);
+        report(
+          c.title +
+            " ← [" +
+            a +
+            "] доставлено " +
+            details(stock(c).map((n, i) => n - before[i])),
+        );
+        return;
+      }
+      function returnHome(reason) {
+        report(
+          c.title + " · " + orders[k] + " " + coord(to, 10) + " · " + reason,
+        );
+        m.back = true;
+        m.eta = travel(c.id, to, a);
+        world.missions.push(m);
+      }
+      if (k === 5) {
+        if (!empty(to)) return returnHome("Занято, груз возвращается");
+        let colony = city(
+          to,
+          c.owner,
+          "Форт " + coord(to, 10),
+          world.seed + to,
+        );
+        colony.r = bundle.slice(0, 4);
+        a[4]--;
+        colony.army = a;
+        world.cities.push(colony);
+        lord(c).expanded = true;
+        report(c.title + " основал " + colony.title);
+        return;
+      }
+      if (k === 0 ? !openRaid(to) : !d || d.owner === m.owner)
+        return returnHome("Цель уже недоступна");
+      if (k === 1)
+        return returnHome("Гарнизон [" + d.army + "], защита " + defense(d));
+      let wall = k === 0 ? guard(to) : defense(d),
+        attack = power(a) * (c.hunger > 3 ? 0.7 : 1);
+      let win = attack > wall,
+        loss = win ? (0.4 * wall) / attack : 0.75,
+        old = a.slice();
+      for (let i = 0; i < 5; i++) a[i] -= Math.floor(a[i] * loss);
+      if (!win) a.fill(0);
+      let result =
+        "Было [" + old + "], потери [" + old.map((x, i) => x - a[i]) + "]";
+      if (d)
+        d.army = d.army.map((x) =>
+          win ? 0 : x - Math.floor(((x * attack) / wall) * 0.65),
+        );
+      if (!win) return returnHome("Поражение. " + result);
+      if (k === 0 || k === 2) {
+        let n = Math.floor(carry(a) / 5);
+        m.loot = zeros().map((_, i) =>
+          Math.min(n, k === 0 ? 100 : stock(d)[i]),
+        );
+        if (d) change(d, m.loot, -1);
+        else {
+          world.cleared.push(to);
+          lord(c).fame += 20;
+          lord(c).points += 5;
+        }
+        result += " · добыча " + details(m.loot);
+      }
+      if (k === 3 && a[3]) {
+        let i = d.cells.findIndex(
+          (b, i) => b?.t > 0 && !d.q.some((j) => j.i === i),
+        );
+        if (i >= 0) {
+          result += " · повреждено " + names[d.cells[i].t];
+          if (!--d.cells[i].l) d.cells[i] = null;
+          change(d, zeros());
+        }
+      }
+      if (k === 4) {
+        m.claim++;
+        report(c.title + " · " + result + " · осада " + m.claim + "/3");
+        if (m.claim < 3) {
+          m.eta = 1;
+          world.missions.push(m);
+          return;
+        }
+        a[4]--;
+        d.owner = m.owner;
+        d.army = a;
+        d.q = [];
+        d.hunger = 0;
+        world.missions = world.missions.filter((x) => x.from !== to);
+        report("Взят город " + d.title + " · его походы расформированы");
+        if (to === 22 || to === 77 || !cities(1 - m.owner).length)
+          world.end = m.owner ? "Поражение" : "Победа";
+        return;
+      }
+      returnHome("Успех. " + result);
+    }
+    function bot() {
+      let c = cities(1)[0],
+        p = lord(c),
+        a = c.army,
+        h = world.h;
+      if (c.q.length) return;
+      for (let t of [1, 4, 2, 3, 12, 11, 14, 10, 13])
+        if (!level(c, t)) {
+          enqueue(
+            c,
+            c.cells.findIndex((b) => !b),
+            t,
+          );
+          return;
+        }
+      if (world.missions.some((m) => m.owner === 1)) return;
+      let raid = dungeons
+        .filter(openRaid)
+        .sort((x, y) => distance(c.id, x) - distance(c.id, y))[0];
+      if (raid != null && power(a) < 36) {
+        recruit(c, 0, 2);
+        return;
+      }
+      if (raid != null) {
+        send(c, raid, 0, a);
+        return;
+      }
+      if (power(a) < 88 && raid == null) {
+        recruit(c, 0, 2);
+        return;
+      }
+      if (!a[4]) {
+        recruit(c, 4, 1);
+        return;
+      }
+      let site = sites
+        .filter(empty)
+        .sort((x, y) => distance(c.id, x) - distance(c.id, y))[0];
+      if (!p.expanded && site != null) {
+        send(c, site, 5, [2, 0, 0, 0, 1]);
+        return;
+      }
+      if (!a[3]) {
+        recruit(c, 3, 1);
+        return;
+      }
+      if (world.mode && h >= (world.mode === 2 ? 52 : 90)) send(c, 22, 4, a);
+      else if (a[1] < 8) recruit(c, 1, 1);
+    }
+    function tick() {
+      if (world.end) return;
+      world.h++;
+      for (let c of world.cities) {
+        let v = rates(c);
+        change(c, v);
+        c.hunger = c.r[3] === 0 && v[3] < 0 ? c.hunger + 1 : 0;
+        if (c.hunger === 1)
+          report(c.title + " · нет еды, через 3 ч сила атаки −30%");
+        if (c.q.length && !--c.q[0].time) {
+          let { i, t, l } = c.q.shift();
+          c.cells[i] = { t, l };
+          let p = lord(c);
+          p.fame += 3;
+          p.points++;
+          if (p.auto && !p.off && l < 3 && t > 0 && t <= 4) enqueue(c, i, t);
+        }
+      }
+      let pending = world.missions.slice();
+      for (let m of pending)
+        if (world.missions.includes(m) && !--m.eta) {
+          world.missions.splice(world.missions.indexOf(m), 1);
+          resolve(m);
+          if (world.end) break;
+        }
+      if (!world.end) bot();
+    }
+    const roofs = [
+      "#bc5239",
+      "#784229",
+      "#8e7563",
+      "#475364",
+      "#cd8831",
+      "#a85936",
+      "#844936",
+      "#6d6972",
+      "#604850",
+      "#bf663b",
+      "#997040",
+      "#416677",
+      "#a73f35",
+      "#465268",
+      "#28656d",
+    ];
+    function art(t, l = 1) {
+      const tree = (x, y) =>
+        '<g transform="translate(' +
+        x +
+        " " +
+        y +
+        ')"><path fill="#654527" d="M-2 1h4v8h-4z"/><path fill="#174938" d="M0-20L10 3H-10Z"/><path fill="#427748" d="M0-20L-10 3L0 0Z"/><path fill="#83a951" d="M0-20L-6-8L2-10Z"/></g>';
+      let body = "";
+      if (t === -1) body = tree(15, 32) + tree(34, 30) + tree(24, 42);
+      else if (t === -4)
+        body =
+          '<ellipse cx="24" cy="35" rx="22" ry="10" fill="#538e96" stroke="#c9dcaa"/><path stroke="#bde5dc" d="M13 34h15m0 4h6"/>';
+      else if (t === -2 || t === -3 || t === -5)
+        body =
+          '<path fill="' +
+          (t === -3 ? "#68483b" : "#66645c") +
+          '" d="M1 39L17 14L22 22L31 7L47 39Z"/><path fill="' +
+          (t === -3 ? "#e89557" : "#e2d9bd") +
+          '" d="M1 39L17 14L13 32L31 7L25 31Z"/>' +
+          (t === -5 ? '<path d="M16 40Q24 15 32 40" fill="#231926"/>' : "");
+      else if (t === -6)
+        body =
+          '<path stroke="#613f25" stroke-width="3" d="M18 44V9"/><path fill="#ffe5a0" d="M19 9L44 15L19 23Z"/>';
+      else {
+        let house = (x, y, s) =>
+          '<g transform="translate(' +
+          x +
+          " " +
+          y +
+          ") scale(" +
+          s +
+          ')"><path fill="#efd19a" stroke="#543b28" d="M-14 0V-16H14V0L0 5Z"/><path fill="#ab8055" d="M0-12L14-16V0L0 5Z"/><path fill="' +
+          roofs[t] +
+          '" stroke="#553729" d="M-18-15L0-34L18-15L0-9Z"/><path fill="#fff3ad" opacity=".38" d="M-18-15L0-34V-9Z"/><path fill="#473126" d="M-10 1V-7H-5V3M5-7h4v5H5Z"/></g>';
+        body = house(24, 39, 0.82 + l * 0.045);
+        if (t === 0 || t >= 12)
+          body = house(24, 34, 1) + house(10, 42, 0.57) + house(38, 42, 0.57);
+        if (t === 9)
+          body +=
+            '<path stroke="#ffedbc" stroke-width="4" d="M9 10L39 38M39 10L9 38"/>';
+        if (t === 4)
+          body +=
+            '<path stroke="#efbf55" stroke-width="3" d="M2 40l17 6M6 36l17 6M10 32l17 6"/>';
+        if (t === 1) body += tree(10, 36);
+      }
+      return (
+        '<svg viewBox="0 0 48 50"><ellipse cx="24" cy="40" rx="21" ry="6" fill="#27392866"/>' +
+        body +
+        "</svg>"
+      );
+    }
+    const btn = (s, fn, on = false) =>
+        '<button class="' +
+        (on ? "active" : "") +
+        '" onclick="' +
+        fn +
+        '">' +
+        s +
+        "</button>",
+      here = () => at(cityId),
+      esc = (s) =>
+        String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;"),
+      loc = (i) =>
+        at(i)?.title ||
+        (sites.includes(i)
+          ? "Участок"
+          : dungeons.includes(i)
+            ? openRaid(i)
+              ? "Логово " + guard(i)
+              : "Руины"
+            : i === 54
+              ? "Святилище"
+              : "Земля"),
+      heading = (i) => coord(i, 10) + " · " + esc(loc(i));
+    function forecast(c, i, t) {
+      let b = c.cells[i],
+        job = project(c, i, t),
+        before = rates(c);
+      c.cells[i] = job;
+      let after = rates(c);
+      c.cells[i] = b;
+      return after.map((x, j) => x - before[j]);
+    }
+    function options(c, t) {
+      let available = range(441).filter(
+        (i) => !c.cells[i] && !c.q.some((j) => j.i === i),
+      );
+      let rows = available.map((i) => {
+        let delta = forecast(c, i, t),
+          adj = near(i),
+          space = adj.filter((j) => !c.cells[j]).length,
+          rare = adj.filter(
+            (j) => c.cells[j]?.t < 0 && c.cells[j].t !== -t,
+          ).length;
+        return {
+          i,
+          delta,
+          score: delta.reduce((a, b) => a + b, 0),
+          space,
+          rare,
+        };
+      });
+      return [
+        (r) => r.score,
+        (r) => r.score - 30 * r.rare + r.space,
+        (r) => r.space * 20 - r.rare * 40 + r.score * 0.2,
+      ]
+        .map((f) => {
+          rows.sort((a, b) => f(b) - f(a) || a.i - b.i);
+          return rows.shift();
+        })
+        .filter(Boolean);
+    }
+    function hover(i) {
+      let c = here(),
+        b = c.cells[i],
+        t = b?.t ?? type;
+      if (view)
+        $("preview").textContent =
+          coord(i, 10) +
+          " · " +
+          loc(i) +
+          " · " +
+          distance(cityId, i) +
+          " клеток";
+      else if (t < 0)
+        $("preview").textContent =
+          coord(i) + " · " + resources[-t - 1] + " · природный узел";
+      else {
+        let risk = near(i).find(
+          (j) => c.cells[j]?.t < 0 && c.cells[j].t !== -t,
+        );
+        $("preview").textContent =
+          coord(i) +
+          " · " +
+          names[t] +
+          " · " +
+          (b?.l === 5 ? "Предел" : "Δ/ч " + details(forecast(c, i, t))) +
+          (risk != null && !b
+            ? " · альтернатива " + details(forecast(c, i, -c.cells[risk].t))
+            : "");
+      }
+    }
+    function draw(c, picks) {
+      let n = view ? 10 : 21,
+        box = $("scroll"),
+        size = Math.max(
+          11,
+          Math.floor(
+            (Math.min(box.clientWidth - 24, (box.clientHeight - 48) / 0.75) *
+              zoom) /
+              n /
+              1.415,
+          ),
+        );
+      $("field").style.cssText =
+        "width:" +
+        Math.max(box.clientWidth, n * size * 1.42 + 18) +
+        "px;height:" +
+        Math.max(box.clientHeight, n * size * 1.07 + 42) +
+        "px";
+      $("grid").style.gridTemplateColumns = "repeat(" + n + "," + size + "px)";
+      $("grid").innerHTML = range(n * n)
+        .map((i) => {
+          let rand = (i * 137 + world.seed * 19) % 113,
+            b = c.cells[i],
+            t = b?.t,
+            label = t >= 0 ? b.l : "",
+            color =
+              "hsl(" + (78 + (rand % 9)) + " 33% " + (50 + (rand % 8)) + "%)";
+          if (view) {
+            let d = at(i);
+            t = d
+              ? 0
+              : empty(i)
+                ? -6
+                : openRaid(i)
+                  ? -5
+                  : i === 54
+                    ? 14
+                    : rand < 25
+                      ? -1
+                      : rand < 42
+                        ? -2
+                        : null;
+            label = d
+              ? d.owner
+                ? "Враг"
+                : "Наш"
+              : empty(i)
+                ? "Форт"
+                : openRaid(i)
+                  ? guard(i)
+                  : i === 54
+                    ? "Храм"
+                    : "";
+            if (d) color = d.owner ? "#b35345" : "#418594";
+            else if (i % 11 === 0) color = "#c0a574";
+            else if (!label && (i < 6 || i > 93)) {
+              color = "#538e96";
+              t = null;
+            }
+          }
+          return (
+            '<button aria-label="' +
+            coord(i, n) +
+            '" class="cell ' +
+            (i === (view ? target : tile) ? "chosen " : "") +
+            (picks.includes(i) ? "pick" : "") +
+            '" style="height:' +
+            size +
+            "px;background:" +
+            color +
+            '" onmouseenter="hover(' +
+            i +
+            ')" onclick="selectTile(' +
+            i +
+            ')">' +
+            (t != null ? art(t, b?.l) : "") +
+            (label ? "<span>" + label + "</span>" : "") +
+            "</button>"
+          );
+        })
+        .join("");
+      hover(view ? target : tile);
+    }
+    function selectTile(i) {
+      if (view) {
+        target = i;
+        order = empty(i) ? 5 : at(i) ? 4 : 0;
+      } else tile = i;
+      render();
+    }
+    function queue(c) {
+      return (
+        "<h3>Стройка · " +
+        c.q.length +
+        "/6</h3>" +
+        c.q
+          .map(
+            (j, i) =>
+              names[j.t] +
+              " " +
+              j.l +
+              " · " +
+              c.q.slice(0, i + 1).reduce((n, b) => n + b.time, 0) +
+              " ч " +
+              (i ? btn("↑", "moveJob(" + i + ")") : "") +
+              btn("×", "cancelJob(" + i + ")") +
+              "<br>",
+          )
+          .join("")
+      );
+    }
+    function moveJob(i) {
+      let q = here().q;
+      q.splice(i - 1, 0, q.splice(i, 1)[0]);
+      render();
+    }
+    function cancelJob(i) {
+      let c = here(),
+        j = c.q[i];
+      if (
+        j.price.some((x, i) => i < 4 && x + c.r[i] > cap(c)) &&
+        !confirm("Часть возврата превысит склад. Отменить?")
+      )
+        return;
+      c.q.splice(i, 1);
+      change(c, j.price);
+      render();
+    }
+    function plan(c, goal) {
+      let copy = structuredClone(c),
+        jobs = [],
+        price = zeros(),
+        hours = 0;
+      for (let j of copy.q) {
+        copy.cells[j.i] = j;
+        hours += j.time;
+      }
+      let start = rates(copy)[2];
+      while (jobs.length < 6 - c.q.length && rates(copy)[2] < goal) {
+        let best = options(copy, 3)[0];
+        if (!best) break;
+        let j = project(copy, best.i, 3);
+        copy.cells[j.i] = j;
+        jobs.push(j);
+        hours += j.time;
+        price = price.map((x, i) => x + j.price[i]);
+      }
+      return { jobs, price, hours, start, finish: rates(copy)[2] };
+    }
+    function propose() {
+      let c = here(),
+        goal = Number(prompt("Цель по железу в час", 5000));
+      if (!Number.isSafeInteger(goal) || goal <= 0) return;
+      let p = plan(c, goal);
+      let summary =
+        "Железо " +
+        p.start +
+        " → " +
+        p.finish +
+        " / " +
+        goal +
+        " в час. С учётом очереди: " +
+        p.hours +
+        " ч.\n" +
+        p.jobs
+          .map(
+            (j, i) => i + 1 + ". Рудник " + coord(j.i) + " · " + j.time + " ч",
+          )
+          .join("\n") +
+        "\n" +
+        details(p.price);
+      if (p.finish < goal)
+        summary += "\nЭто первый этап. Повторите расчёт после стройки.";
+      if (!p.jobs.length || lack(c, p.price))
+        return alert(summary + "\n" + (lack(c, p.price) || "Нет новых шагов"));
+      if (confirm(summary + "\nДобавить перечисленные постройки в очередь?")) {
+        for (let j of p.jobs) enqueue(c, j.i, j.t);
+        render();
+      }
+    }
+    function building(c, picks) {
+      let b = c.cells[tile],
+        t = b?.t ?? type,
+        j = project(c, tile, t);
+      $("left").innerHTML =
+        "<h3>Мастерская</h3>" +
+        names
+          .slice(1)
+          .map((s, i) =>
+            btn(s, "type=" + (i + 1) + ";render()", type === i + 1),
+          )
+          .join("") +
+        "<h3>Советник · " +
+        names[type] +
+        "</h3>" +
+        picks
+          .map(
+            (p, i) =>
+              btn(
+                ["Доход", "Баланс", "Простор"][i] + " " + coord(p.i),
+                "selectTile(" + p.i + ")",
+              ) +
+              " Δ " +
+              details(p.delta) +
+              "<br>",
+          )
+          .join("") +
+        btn("План добычи железа", "propose()") +
+        "<p>Соседние узлы +50% / +40%, дом +15% за уровень. Лучший цех +25% за уровень. Ферма +5% за пустого соседа.</p>";
+      $("right").innerHTML =
+        "<h3>" +
+        coord(tile) +
+        " · " +
+        (t < 0 ? "Природный узел" : names[t]) +
+        "</h3>" +
+        (t < 0
+          ? "Стройте рядом с узлом."
+          : j.l > 5
+            ? "Предел уровня"
+            : (b ? "Ул. " + b.l + " → " + j.l : "Новая постройка") +
+              " · " +
+              j.time +
+              " ч<p>" +
+              details(j.price) +
+              "</p>" +
+              btn(
+                b ? "Улучшить" : "Построить",
+                "act(enqueue(here(),tile," + t + "))",
+              ) +
+              " " +
+              lack(c, j.price)) +
+        queue(c) +
+        "<h3>Путь к осаде</h3>1. Добудьте лес, руду и еду. Стройте казарму и наймите 8 пехотинцев.<p>2. На карте выберите логово и отправьте отряд. Академия и 20 славы откроют барона.</p>3. Основать форт можно с бароном и эскортом. Для победы осадите столицу с бароном, тараном и войском.";
+    }
+    function region(c) {
+      $("left").innerHTML =
+        "<h3>Гарнизон · в поход</h3>" +
+        units
+          .map(
+            (s, i) =>
+              s +
+              " × " +
+              c.army[i] +
+              " " +
+              btn("−", "adjust(" + i + ",-1)") +
+              draft[i] +
+              btn("+", "adjust(" + i + ",1)") +
+              btn("Все", "adjust(" + i + ",999)") +
+              "<br>" +
+              btn("Нанять", "act(recruit(here()," + i + ",1))") +
+              " " +
+              details(costs[i]) +
+              "<br>",
+          )
+          .join("") +
+        btn("Вся армия", "draft=here().army.slice();render()") +
+        btn("Сброс", "draft=zeros();render()");
+      let reason = send(c, target, order, draft, true);
+      $("right").innerHTML =
+        "<h3>" +
+        heading(target) +
+        "</h3>" +
+        orders
+          .map((s, i) => btn(s, "order=" + i + ";render()", order === i))
+          .join("") +
+        "<p>Сила " +
+        power(draft) +
+        " · груз " +
+        carry(draft) +
+        " · путь " +
+        travel(cityId, target, draft) +
+        " ч</p>" +
+        (order === 5
+          ? "С собой " + details(bundle) + "<br>"
+          : order === 0 && openRaid(target)
+            ? (power(draft) > guard(target) ? "Шансы высоки" : "Опасно") +
+              " · защита " +
+              guard(target) +
+              "<br>"
+            : "") +
+        (reason || btn("Отправить", "dispatch()")) +
+        "<h3>Земли · бонус/ч</h3>" +
+        sites
+          .filter(empty)
+          .sort((a, b) => distance(a, c.id) - distance(b, c.id))
+          .slice(0, 3)
+          .map(
+            (i) =>
+              btn(coord(i, 10), "selectTile(" + i + ")") +
+              resources[sites.indexOf(i)] +
+              " +35 · " +
+              travel(c.id, i, [1, 0, 0, 0, 1]) +
+              " ч · до врага " +
+              Math.min(...cities(1).map((d) => distance(d.id, i))) +
+              "<br>",
+          )
+          .join("") +
+        "<h3>Походы</h3>" +
+        world.missions
+          .map(
+            (m) =>
+              esc(at(m.from).title) +
+              " · " +
+              orders[m.k] +
+              " " +
+              coord(m.to, 10) +
+              (m.back ? " ↩" : " →") +
+              m.eta +
+              " ч<br>",
+          )
+          .join("");
+    }
+    function adjust(i, n) {
+      draft[i] = Math.min(here().army[i], Math.max(0, draft[i] + n));
+      render();
+    }
+    function dispatch() {
+      let error = send(here(), target, order, draft);
+      if (!error) draft = zeros();
+      act(error);
+    }
+    function act(error) {
+      notice = error || "Приказ принят";
+      render();
+    }
+    function license() {
+      let p = world.players[0];
+      if (!p.auto && p.points >= 5) {
+        p.points -= 5;
+        p.auto = true;
+      }
+      render();
+    }
+    function render() {
+      if (!world) return;
+      let c = here(),
+        p = world.players[0];
+      if (world.end) {
+        speed = 0;
+        view = 2;
+      }
+      let v = rates(c);
+      $("hud").innerHTML =
+        "<b>Янтарный рубеж</b>" +
+        stock(c)
+          .map(
+            (x, i) =>
+              "<div>" +
+              resources[i] +
+              " " +
+              x +
+              (i === 4 ? "" : " / " + cap(c)) +
+              "<small>" +
+              (v[i] >= 0 ? "+" : "") +
+              v[i] +
+              "/ч " +
+              (i === 3 ? " · расход " + upkeep(c) : i === 4 ? " · казна" : "") +
+              "</small></div>",
+          )
+          .join("") +
+        "<div>Час " +
+        world.h +
+        "<small>Зерно " +
+        world.seed +
+        " · " +
+        c.q.length +
+        "/6</small></div>";
+      $("nav").innerHTML =
+        cities(0)
+          .map((d) =>
+            btn(
+              esc(d.title),
+              "cityId=" + d.id + ";draft=zeros();view=0;render()",
+              !view && c === d,
+            ),
+          )
+          .join("") +
+        btn("Карта и армия", "view=1;render()", view === 1) +
+        btn("Летопись", "view=2;render()", view === 2) +
+        btn("−", "zoom=Math.max(.8,zoom-.2);render()") +
+        btn("+", "zoom=Math.min(2,zoom+.2);render()") +
+        [0, 1, 4, 10]
+          .map((x) =>
+            btn(x ? x + "×" : "Пауза", "speed=" + x + ";render()", speed === x),
+          )
+          .join("");
+      let picks = view ? [] : options(c, type);
+      draw(c, view ? sites.filter(empty) : picks.map((r) => r.i));
+      if (!view) building(c, picks);
+      else if (view === 1) region(c);
+      else {
+        $("left").innerHTML =
+          "<h2>Слава " +
+          p.fame +
+          "</h2>Очки командования " +
+          p.points +
+          "<p>Очищено логов на карте " +
+          world.cleared.length +
+          "/3 · городов " +
+          cities(0).length +
+          "</p>" +
+          (p.auto
+            ? "Мастер открыт " +
+              btn(
+                p.off ? "Включить" : "Выключить",
+                "world.players[0].off=!world.players[0].off;render()",
+              )
+            : btn("Мастер · 5 очков", "license()")) +
+          "<p>Автоулучшение новых добывающих зданий до III уровня при наличии средств.</p>" +
+          queue(c);
+        $("right").innerHTML =
+          "<h3>События</h3>" +
+          world.log.map((s) => "<p>" + esc(s) + "</p>").join("");
+      }
+      if (world.end) {
+        $("right").innerHTML =
+          "<h2>" +
+          world.end +
+          "</h2>Столица захвачена · " +
+          world.h +
+          " ч · слава " +
+          p.fame +
+          "<p>" +
+          esc(world.log.slice(0, 5).join(" / ")) +
+          "</p>" +
+          btn("Сыграть снова", "setup.showModal()");
+        $("left").innerHTML = "Кампания завершена.";
+      }
+      $("msg").textContent =
+        (v[3] < 0 ? "⚠ Дефицит еды · " : "") +
+        (notice || "Автосохранение · 1 ч = 10 с");
+      try {
+        localStorage.setItem("amber1", JSON.stringify(world));
+      } catch {
+        $("msg").textContent = "Сохраните JSON вручную";
+      }
+    }
+    function validate(w) {
+      const nat = (x) => Number.isSafeInteger(x) && x >= 0 && x < 1e9;
+      const vector = (a, n = 5) =>
+        Array.isArray(a) && a.length === n && a.every(nat);
+      const valid = (b) =>
+        Number.isInteger(b.t) &&
+        b.t >= -4 &&
+        b.t <= 14 &&
+        nat(b.l) &&
+        b.l >= 1 &&
+        b.l <= 5;
+      const ensure = (x) => {
+        if (!x) throw Error("save");
+      };
+      ensure(
+        w &&
+          nat(w.h) &&
+          nat(w.seed) &&
+          [0, 1, 2].includes(w.mode) &&
+          ["", "Победа", "Поражение"].includes(w.end),
+      );
+      ensure(
+        w.log.every((s) => typeof s === "string") &&
+          w.cleared.every((i) => dungeons.includes(i)),
+      );
+      for (let p of w.players) ensure([p.fame, p.gold, p.points].every(nat));
+      for (let c of w.cities) {
+        ensure(
+          [22, 77, ...sites].includes(c.id) &&
+            [0, 1].includes(c.owner) &&
+            typeof c.title === "string" &&
+            nat(c.hunger),
+        );
+        ensure(
+          vector(c.r, 4) &&
+            vector(c.army) &&
+            c.cells[220]?.t === 0 &&
+            c.cells.every((b) => b === null || valid(b)),
+        );
+        ensure(new Set(c.q.map((j) => j.i)).size === c.q.length);
+        for (let j of c.q)
+          ensure(
+            valid(j) &&
+              j.t >= 0 &&
+              nat(j.i) &&
+              j.i < 441 &&
+              nat(j.time) &&
+              j.time > 0 &&
+              vector(j.price),
+          );
+      }
+      for (let m of w.missions)
+        ensure(
+          vector(m.a) &&
+            vector(m.loot) &&
+            w.cities.some((c) => c.id === m.from && c.owner === m.owner) &&
+            nat(m.eta) &&
+            m.eta &&
+            nat(m.to) &&
+            m.to < 100 &&
+            nat(m.k) &&
+            m.k < 6 &&
+            nat(m.claim),
+        );
+    }
+    function load(w) {
+      validate(w);
+      if (
+        w.version !== 1 ||
+        !Array.isArray(w.cities) ||
+        !w.cities.some((c) => c.id === 22) ||
+        !w.cities.some((c) => c.id === 77) ||
+        new Set(w.cities.map((c) => c.id)).size !== w.cities.length ||
+        !w.cities.every(
+          (c) =>
+            c.cells.length === 441 &&
+            c.q.length <= 6 &&
+            c.r.length === 4 &&
+            c.army.length === 5,
+        ) ||
+        !Array.isArray(w.missions) ||
+        w.players.length !== 2
+      )
+        throw Error();
+      let old = world;
+      world = w;
+      elapsed = 0;
+      cityId = 22;
+      speed = view = 0;
+      draft = zeros();
+      notice = "";
+      try {
+        render();
+      } catch (e) {
+        world = old;
+        throw e;
+      }
+    }
+    function start() {
+      load(
+        fresh(
+          Math.min(99999, Math.max(1, Math.floor(+$("seed").value || 1))),
+          $("mode").selectedIndex,
+          $("town").value.trim().slice(0, 18) || "Янтарск",
+        ),
+      );
+      $("setup").close();
+    }
+    function backup() {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(world)], { type: "application/json" }),
+      );
+      a.download = "amber-" + world.h + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+    async function restore(input) {
+      speed = 0;
+      try {
+        let w = JSON.parse(await input.files[0].text());
+        if (confirm("Заменить кампанию?")) load(w);
+      } catch {
+        alert("Некорректное сохранение");
+      }
+      input.value = "";
+    }
+    let elapsed = 0;
+    setInterval(() => {
+      if (speed && !document.hidden && !world.end && (elapsed += speed) >= 40) {
+        elapsed -= 40;
+        notice = "";
+        tick();
+        render();
+      }
+    }, 250);
+    $("setup").oncancel = (e) => {
+      if (!world) e.preventDefault();
+    };
+    onresize = render;
+    try {
+      load(JSON.parse(localStorage.getItem("amber1")));
+    } catch {
+      $("setup").showModal();
+    }
+  </script>
+</html>
