@@ -141,3 +141,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Wind House 1.1 · 24 декабря 2026
 
 [Три района и погода](games/wind-house/README.md). [Проверки Chromium](games/wind-house/STATUS.md). Кандидат на ручную проверку. SHA-256 cb521db5f65df46e27e5d36f0eddbe041cd4c3831a9c5f8a0c7a942e0fb48444
+
+## Wind House 1.1.1
+
+[Изменения](games/wind-house/CHANGELOG.md). [QA](games/wind-house/STATUS.md). SHA-256 f0684bdcb2ea5b837e4304558a25d7e7458b7f35bf8b43888cd732d1ffaa5a54
