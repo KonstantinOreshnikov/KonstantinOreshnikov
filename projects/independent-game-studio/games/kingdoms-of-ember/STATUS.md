@@ -1,3 +1,5 @@
+v1.2 candidate · [Frontiers QA](docs/FRONTIERS_QA.md). Human playtest pending. Earlier reports below.
+
 Current candidate and verified restart results are in [offline QA](docs/OFFLINE_QA.md). Historical status follows.
 
 # Kingdoms of Ember — status (2026-11-21 16:57 Asia/Baku cutoff)
