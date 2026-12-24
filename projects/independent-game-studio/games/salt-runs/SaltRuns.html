@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Соляные ходы • 1.0</title>
+<title>Соляные ходы • 1.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 15%,#233955,#0c1022 80%);color:#f8f5e3;font:16px system-ui;min-height:100svh}
 main{max-width:1000px;padding:15px;margin:auto}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -12,9 +12,11 @@ button{background:#293856;border:1px solid #54678f;color:white;min-height:46px;b
 button:active{background:#506181}button:disabled{opacity:.48}
 #pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 #pad button{font-size:21px}#pad .dig{color:#ffd389;font-size:15px}#go{background:#79ead1;color:#122637;flex:1.7}
-#msg{min-height:44px;color:#ffcb81;font-weight:bold}#W{grid-column:1/4;font-size:15px!important}
+#msg{min-height:44px;color:#ffcb81;font-weight:bold}#W{grid-column:1/3;font-size:15px!important}
 @media(max-width:740px) and (orientation:portrait){main{padding:8px}article{display:flex;flex-direction:column;gap:7px}aside{gap:7px}#msg{min-height:24px;font-size:14px}section{font-size:13px;padding:8px 0}p,small{font-size:14px}canvas{width:min(100%,64svh);align-self:center}}
 @media(orientation:landscape) and (max-height:600px){main{padding:4px}article{grid-template-columns:min(96svh,54vw) 1fr;gap:7px}aside{gap:5px}section{padding:4px 0;font-size:14px}#msg{min-height:25px;font-size:14px}button{min-height:44px}}
+@media(max-width:480px){#room{font-size:13px}h1{font-size:18px}section{font-size:12px}#guide{font-size:13px}}
+@media(orientation:landscape) and (max-height:420px){button{min-height:36px}#pad{gap:3px}canvas{max-width:91svh}}
 </style>
 <main>
 <header><h1><i>◆</i> Соляные ходы</h1><b id=room></b></header>
@@ -25,15 +27,15 @@ button:active{background:#506181}button:disabled{opacity:.48}
 <div id=pad>
 <button id=Q class=dig>↙ Копать</button><button id=U>▲</button><button id=E class=dig>Копать ↘</button>
 <button id=L>◀︎</button><button id=D>▼</button><button id=R>▶︎</button>
-<button id=W>Ждать · 1 ход</button></div>
-<p>Вы в жёлтой каске. Соберите все <i>◆</i> и войдите в арку. Красные стражи идут за вами через ход. Ходы без таймера.</p>
+<button id=W>Ждать ход</button><button id=undo>↶ Z</button></div>
+<p id=guide hidden></p><p>Вы в жёлтой каске. Соберите все <i>◆</i> и войдите в арку. Красный идёт через ход. Вверху указан следующий ход врагов. Ходы без таймера.</p>
 <p>Копайте светлый пол по диагонали. Шагните в пролом для спуска или заманите туда стража. Он оставит золотой осколок. Пол вернётся через шесть ходов.</p>
 <small>Стрелки — движение · Q/E — копать · пробел — ждать · Enter — далее · R — повтор</small>
 <nav><button id=reset>С начала</button><small id=save></small></nav>
 </aside></article></main>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d'),key='salt.runs.1'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d'),key='salt.runs.11'
 const X=i=>i%15,Y=i=>Math.floor(i/15),at=(x,y)=>15*y+x
 // Rows run from the upper gallery to the bottom of the mine.
 const maps=[
@@ -42,7 +44,13 @@ const maps=[
  ['Разлом',[2,1],[12,1],[[12,4],[1,10]],[[11],[3,9],[1,7,12]],[[4,1],[3,4],[8,10],[11,7]],[[6,1]],[]],
  ['Двойное дно',[12,4],[2,1],[[4,7],[13,10]],[[2,8],[3,12],[5,10]],[[11,1],[5,4],[1,10],[8,7],[11,10]],[[9,4],[7,10]],[[6,7],[4,1]]],
  ['Шахта ветра',[1,7],[13,1],[[2,1],[13,7]],[[3,10],[1,7,12],[3,11]],[[6,10],[3,7],[9,4],[1,1],[12,1]],[[5,7],[8,1]],[[6,4],[9,7]]],
- ['Сердце соли',[1,1],[13,1],[[8,4],[3,10]],[[6,12],[1,5,10],[2,8,13]],[[3,1],[1,4],[6,7],[4,10],[12,10],[11,4]],[[4,1],[7,7],[9,4]],[[11,7]]]
+ ['Сердце соли',[1,1],[13,1],[[8,4],[3,10]],[[6,12],[1,5,10],[2,8,13]],[[3,1],[1,4],[6,7],[4,10],[12,10],[11,4]],[[4,1],[7,7],[9,4]],[[11,7]]],
+ ['Шлюз',[1,10],[13,1],[[1,1],[12,4]],[[3,9],[1,8,13],[5,11]],[[4,10],[6,7],[2,4],[8,1],[12,1]],[],[],[10,1]],
+ ['Отлив',[13,1],[1,10],[[3,4],[11,10]],[[4,10],[2,7,12],[6,13]],[[11,1],[8,4],[3,7],[12,10],[2,10]],[[6,1]],[[5,4]],[4,10]],
+ ['Колодцы',[1,1],[13,10],[[11,4],[2,10]],[[4,12],[1,6,10],[2,7]],[[2,4],[5,7],[10,1],[3,10],[12,10]],[[7,1]],[[3,1],[9,7]],[10,10]],
+ ['Синий грот',[13,7],[1,1],[[2,4],[1,10]],[[6,11],[3,9,13],[1,8,12]],[[11,10],[7,7],[2,10],[12,4],[9,1],[3,1]],[[5,4]],[[10,7]],[4,1]],
+ ['Рёбра',[1,4],[13,7],[[13,1],[12,10]],[[2,7,11],[4,10],[1,6,9]],[[5,1],[3,7],[9,4],[2,10],[11,1],[12,7]],[[6,4]],[[8,1],[7,7]],[11,7]],
+ ['Белая ночь',[13,10],[1,1],[[1,7],[4,1]],[[5,9,13],[2,7,12],[3,8,11]],[[9,10],[10,7],[2,10],[5,4],[12,1],[6,7],[2,1]],[[8,4],[4,7]],[[11,1],[6,4]],[3,1]]
 ]
 function layout(n){
  let [name,start,exit,guards,ladders,gems,walls,gaps]=maps[n]
@@ -54,48 +62,51 @@ function layout(n){
  ladders.forEach((xs,k)=>xs.forEach(x=>{for(let y=1+k*3;y<=4+k*3;y++)cells[at(x,y)]='H'}))
  for(let [x,y] of walls)cells[at(x,y)]='#'
  for(let [x,y] of gaps)cells[at(x,y+1)]='.'
- return {name,start:at(...start),exit:at(...exit),guards:guards.map(o=>at(...o)),gems:gems.map(o=>at(...o)),cells}
+ let gate=maps[n][8]
+ return {gate:gate?at(...gate):-1,rune:gate?at(...gems[0]):-1,ice:gate?at(...gems[1]):-1,name,start:at(...start),exit:at(...exit),guards:guards.map(o=>at(...o)),gems:gems.map(o=>at(...o)),cells}
 }
 const rooms=maps.map((_,i)=>layout(i))
 function fresh(n=0,bank=0){
  let m=rooms[n]
- return {v:1,n,bank,score:bank,mode:'play',p:m.start,g:m.guards.slice(),gems:m.gems.slice(),holes:[],gold:[],t:0,info:'Найдите все кристаллы'}
+ return {v:11,frost:0,n,bank,score:bank,mode:'play',p:m.start,g:m.guards.slice(),gems:m.gems.slice(),holes:[],gold:[],t:0,info:'Найдите все кристаллы'}
 }
 const blocked=(m,i)=>m.cells[i]==='#'||m.cells[i]==='='
 function valid(a){
  let int=(v,h)=>Number.isInteger(v)&&v>=0&&v<=h
- if(!a||a.v!==1||!int(a.n,5)||!int(a.bank,1e9)||!int(a.score,1e9)||a.score<a.bank||!int(a.t,1e8)||typeof a.info!=='string'||!['play','lost','clear','won'].includes(a.mode))return false
+ if(!a||a.v!==11||!int(a.n,11)||!int(a.frost,a.n<6?0:5)||!int(a.bank,1e9)||!int(a.score,1e9)||a.score<a.bank||!int(a.t,1e8)||typeof a.info!=='string'||!['play','lost','clear','won'].includes(a.mode))return false
  let m=rooms[a.n],floor=i=>int(i,179)&&!blocked(m,i)
  if(!floor(a.p)||![a.g,a.gems,a.holes,a.gold].every(arr=>Array.isArray(arr)&&arr.length<180))return false
  if(a.g.length!==2||new Set(a.g).size!==2||a.holes.length>6||a.holes.some(h=>!h||m.cells[h.i]!=='='||!int(h.i,179)||!int(h.left,6)||!h.left))return false
  if(new Set(a.holes.map(h=>h.i)).size!==a.holes.length||!a.g.every(i=>floor(i)||a.holes.some(h=>h.i===i)))return false
  if(new Set(a.gems).size!==a.gems.length||!a.gems.every(i=>m.gems.includes(i))||!a.gold.every(floor))return false
+ if(a.gems.includes(m.rune)&&[a.p,...a.g].includes(m.gate)||a.frost&&a.gems.includes(m.ice))return false
  if(a.mode==='lost')return a.g.includes(a.p)
  if(a.g.includes(a.p))return false
- return (!a.gems.length&&a.p===m.exit)?a.mode===(a.n===5?'won':'clear'):a.mode==='play'
+ return (!a.gems.length&&a.p===m.exit)?a.mode===(a.n===11?'won':'clear'):a.mode==='play'
 }
 function restore(){
- for(let k of [key,key+'.bak'])try{
+ for(let k of [key,key+'.bak','salt.runs.1','salt.runs.1.bak'])try{
  let raw=localStorage.getItem(k)
  if(!raw)continue
  let obj=JSON.parse(raw)
+ if(obj.v===1&&obj.n<6){obj.v=11;obj.frost=0;if(obj.mode==='won'&&obj.n===5)obj.mode='clear'}
  if(valid(obj))return obj
  }catch{}
  return fresh()
 }
-let s=restore()
+let s=restore(),past=[]
 function save(){
  try{
  let prev=localStorage.getItem(key)
- if(prev)try{if(valid(JSON.parse(prev)))localStorage.setItem(key+'.bak',prev)}catch{}
- localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.0'
+ if(prev&&prev!==JSON.stringify(s))try{if(valid(JSON.parse(prev)))localStorage.setItem(key+'.bak',prev)}catch{}
+ localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1'
  }catch{$('save').textContent='Запись недоступна'}
 }
 const hole=(a,i)=>a.holes.some(h=>h.i===i)
 function walk(a,i,d,guard=false){
  let m=rooms[a.n],j=i+({L:-1,R:1,U:-15,D:15}[d])
  if(d==='U'&&m.cells[i]!=='H'||d==='D'&&m.cells[j]!=='H')return i
- if(blocked(m,j))return i
+ if(blocked(m,j)||j===m.gate&&a.gems.includes(m.rune))return i
  while(m.cells[j]!=='H'){
  if(hole(a,j+15)){
  if(guard)return j+15
@@ -103,7 +114,7 @@ function walk(a,i,d,guard=false){
  }else if(blocked(m,j+15))break
  else j+=15
  }
- return j
+ return j===m.gate&&a.gems.includes(m.rune)?i:j
 }
 function chase(a,index){
  let src=a.g[index],other=a.g[1-index]
@@ -131,6 +142,7 @@ function chase(a,index){
  a.info='Страж в ловушке · осколок +50'
  }
 }
+const moves=(a,k)=>k===0||a.n<6?a.t%2===0:a.n<9?a.t%3===0:a.t%3!==0
 function step(a,d){
  if(a.mode!=='play')return false
  let m=rooms[a.n],dig=d==='Q'||d==='E',opened
@@ -156,23 +168,28 @@ function step(a,d){
  }
  a.holes=a.holes.filter(h=>h.left)
  if(opened){a.holes.push({i:opened,left:6});a.info='Проход открыт на 6 ходов'}
- if(!a.g.includes(a.p)&&a.t%2===0){
- for(let k=0;k<2;k++){chase(a,k);if(a.g.includes(a.p))break}
+ if(a.frost)a.frost--
+ else if(!a.g.includes(a.p)){
+ for(let k=0;k<2;k++){if(moves(a,k))chase(a,k);if(a.g.includes(a.p))break}
  }
  if(a.g.includes(a.p)){a.mode='lost';a.info='Страж поймал вас';return true}
- if(a.gems.includes(a.p)){a.gems.splice(a.gems.indexOf(a.p),1);a.score+=100;a.info='Кристалл +100'}
+ if(a.gems.includes(a.p)){a.gems.splice(a.gems.indexOf(a.p),1);a.score+=100;a.info='Кристалл +100'
+ if(a.p===m.rune){a.score+=50;a.info='Ворота открыты · +150'}
+ if(a.p===m.ice){a.frost=5;a.info='Лёд · пять ходов без погони'}}
  if(a.gold.includes(a.p)){a.gold.splice(a.gold.indexOf(a.p),1);a.score+=50;a.info='Осколок +50'}
  if(!a.gems.length){
  a.info='Арка открыта!'
- if(a.p===m.exit){a.mode=a.n===5?'won':'clear';a.score+=maxBonus(a.t);a.info='Бонус за скорость +'+maxBonus(a.t)}
+ if(a.p===m.exit){a.mode=a.n===11?'won':'clear';a.score+=maxBonus(a.t);a.info='Бонус за скорость +'+maxBonus(a.t)}
  }else if(a.p===m.exit)a.info='Сначала соберите кристаллы'
  return true
 }
 const maxBonus=t=>Math.max(0,300-4*t)
+$('undo').onclick=()=>{if(past.length){s=past.pop();save();draw()}}
 function play(d){
+ let before=JSON.parse(JSON.stringify(s))
  if(!step(s,d)){
  if(s.mode==='play')s.info=d==='Q'||d==='E'?'Здесь нельзя копать':'Прохода нет'
- }else save()
+ }else{past.push(before);if(past.length>100)past.shift();save()}
  draw()
 }
 function resume(){
@@ -180,16 +197,17 @@ function resume(){
  else if(s.mode==='clear')s=fresh(s.n+1,s.score)
  else if(s.mode==='won')s=fresh()
  else return
- save();draw()
+ past=[];save();draw()
 }
 function reset(all){
  if(s.t&&s.mode==='play'&&!confirm(all?'Начать игру с первой комнаты?':'Начать комнату заново?'))return
- s=all?fresh():fresh(s.n,s.bank);save();draw()
+ past=[];s=all?fresh():fresh(s.n,s.bank);save();draw()
 }
 $('retry').onclick=()=>reset(false);$('reset').onclick=()=>reset(true);$('go').onclick=resume
 for(let d of 'QLURDEW')$(d).onclick=()=>play(d)
 const binding={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',KeyQ:'Q',KeyE:'E',Space:'W'}
 onkeydown=e=>{
+ if(e.code==='KeyZ'&&!e.repeat)$('undo').click()
  if(!binding[e.code]&&!['Enter','KeyR'].includes(e.code))return
  e.preventDefault()
  if(e.repeat)return
@@ -204,16 +222,17 @@ function label(t,x,y,size,col){c.font='bold '+size+'px system-ui';c.textAlign='c
 function cell(i,fn){c.save();c.translate(X(i)*50+25,Y(i)*50+25);fn();c.restore()}
 function crystal(i,gold=false){
  cell(i,()=>{
- let col=gold?'#ffc662':'#46e6d7'
+ let m=rooms[s.n],col=gold?'#ffc662':i===m.rune?'#ffa24d':i===m.ice?'#a6dfff':'#46e6d7'
  dot(0,0,21,gold?'#ffca532b':'#42e7da22')
  poly([[0,-19],[14,-5],[9,11],[0,19],[-12,7],[-13,-6]],col)
  poly([[0,-19],[4,3],[-13,-6]],'#fff9dc')
  poly([[4,3],[14,-5],[9,11],[0,19]],gold?'#c27f2b':'#249da6')
+ if(!gold&&(i===m.rune||i===m.ice)){dot(0,0,12,'#172138');label(i===m.rune?'К':'✳',0,7,20,col)}
  })
 }
 function actor(i,id){
  cell(i,()=>{
- let hero=id<0,col=hero?'#ffcd61':id?'#ff786d':'#ff5576'
+ let hero=id<0,col=hero?'#ffcd61':id&&s.n>=6?(s.n<9?'#75dbff':'#e582ff'):id?'#ff786d':'#ff5576'
  if(hole(s,i)){label(s.holes.find(h=>h.i===i).left,0,-8,16,"#ffe58d");c.translate(0,9);c.scale(.56,.56)}
  box(-14,4,28,14,hero?'#4db7d3':'#7f4762')
  box(-16,15,12,7,col);box(4,15,12,7,col)
@@ -228,7 +247,7 @@ function actor(i,id){
 }
 function draw(){
  let m=rooms[s.n],g=c.createLinearGradient(0,0,0,600)
- g.addColorStop(0,['#2f3d62','#473058','#2f4551','#4b3647','#274d59','#442754'][s.n]);g.addColorStop(1,'#0e152a')
+ g.addColorStop(0,['#2f3d62','#473058','#2f4551','#4b3647','#274d59','#442754','#155965','#225885','#275144','#343986','#733564','#644578'][s.n]);g.addColorStop(1,'#0e152a')
  c.fillStyle=g;c.fillRect(0,0,750,600)
  for(let j=0;j<42;j++){
  let x=j*71%750,y=j*131%600
@@ -258,6 +277,12 @@ function draw(){
  }
  }
  })
+ if(m.gate>=0)cell(m.gate,()=>{
+ let shut=s.gems.includes(m.rune),col=shut?'#ffb253':'#66f2bb'
+ for(let x of [-22,18])box(x,-25,4,50,col)
+ box(-22,-25,44,4,col)
+ if(shut){for(let x=-12;x<=12;x+=12)box(x,-22,4,47,col);dot(0,0,13,'#322238');label('К',0,8,21,col)}
+ })
  cell(m.exit,()=>{
  let col=s.gems.length?'#8c8499':'#88ffbf'
  dot(0,-3,22,col);box(-22,-4,44,28,col);box(-16,-8,32,32,'#11172b');label(s.gems.length?'×':'↑',0,15,29,col)
@@ -268,14 +293,18 @@ function draw(){
  actor(s.p,-1)
  if(s.mode!=='play'){
  box(100,231,550,138,'#0b152aef');box(100,231,550,4,'#ffc276')
- label({won:'Шесть комнат пройдены',clear:'Проход найден',lost:'Вас поймали'}[s.mode],375,294,37,'#ffcf84')
+ label({won:'Все 12 комнат пройдены',clear:'Проход найден',lost:'Вас поймали'}[s.mode],375,294,37,'#ffcf84')
  label(s.score+' очков · '+s.t+' ходов',375,337,23,'#b0eee4')
  }
- $('room').textContent=s.n+1+'/6 · '+m.name
+ $('room').textContent=s.n+1+'/12 · '+m.name
  $('gem').textContent='◆ '+(m.gems.length-s.gems.length)+'/'+m.gems.length
  $('score').textContent=s.score+' очк.'
  $('turn').textContent='Ход '+s.t
- $('enemy').textContent=s.t%2?'Стражи идут':'Стражи ждут'
+ $('undo').disabled=!past.length
+ $('guide').hidden=s.n<6
+ $('guide').textContent='К открывает ворота. ✳ даёт пять ходов без погони. '+(s.n<9?'Голубой идёт каждый третий ход.':'Лиловый пропускает каждый третий ход.')+' Касание опасно даже во льду.'
+ let next={...s,t:s.t+1}
+ $('enemy').textContent=s.frost?'❄ Лёд '+s.frost:s.n<6?(s.t%2?'Стражи идут':'Стражи ждут'):'Идут '+([moves(next,0)?'Кр':'',moves(next,1)?(s.n<9?'Гол':'Лил'):''].filter(Boolean).join('+')||'—')
  $('msg').textContent=s.info||(s.gems.length?'Осталось кристаллов · '+s.gems.length:'Арка открыта')
  $('go').textContent={play:'Ваш ход',lost:'Повторить',clear:'Дальше',won:'Новая игра'}[s.mode]
  $('go').disabled=s.mode==='play'

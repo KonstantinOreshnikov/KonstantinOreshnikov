@@ -65,3 +65,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Соляные ходы 1.0 • 2026-12-24 Baku
 
 [Offline build](games/salt-runs/README.md) for concept 05 on this branch. Earlier counts are historical. [Chromium QA PASS](games/salt-runs/STATUS.md). No deployment or formal release. SHA-256 74e7ff1cd0411f75d6f035c1c7a75804c3c9ebb3d9400eb009d3213fb34f7e00
+
+## Salt Runs 1.1 · 24 декабря 2026
+
+[Двенадцать комнат](games/salt-runs/README.md). [Проверки Chromium](games/salt-runs/STATUS.md). Кандидат на ручную проверку. SHA-256 59967c7010dd59ef800dae5d775b55b4838d0b2ea03cae18055a4db815a40c25

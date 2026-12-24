@@ -1,6 +1,6 @@
 n=>{
  let root=fresh(n),q=[{a:root,path:''}],seen=new Set()
- let key=a=>[a.p,...a.g,a.t%2,a.gems.join('.'),a.holes.map(h=>h.i+':'+h.left).join('.')].join('/')
+ let key=a=>[a.p,...a.g,a.t%6,a.frost,a.gems.join('.'),a.holes.map(h=>h.i+':'+h.left).join('.')].join('/')
  let total=0
  while(q.length&&total<45000){
  let nextLayer=[]
@@ -21,7 +21,7 @@ n=>{
  }
  }
  }
- q=nextLayer.sort((a,b)=>a.weight-b.weight).slice(0,260)
+ q=nextLayer.sort((a,b)=>a.weight-b.weight).slice(0,130)
  }
  return ['FAIL',total]
 }

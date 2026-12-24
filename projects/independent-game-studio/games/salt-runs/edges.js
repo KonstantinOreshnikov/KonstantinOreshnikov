@@ -25,7 +25,7 @@
  ok(!a.gems.length&&a.score===100,'last gem')
  a=fresh();a.gold=[at(2,10)];step(a,'R');ok(a.score===50&&!a.gold.length,'gold pickup')
  log.push('drop, locked exit, last gem and bonus PASS')
- for(let n=0;n<6;n++){
+ for(let n=0;n<12;n++){
  let b=fresh(n),m=rooms[n]
  ok(valid(b),'spawn')
  for(let i of [b.p,...b.g,...b.gems,m.exit])ok(!blocked(m,i),'floor '+n)

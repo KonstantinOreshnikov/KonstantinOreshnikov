@@ -29,22 +29,23 @@ with sync_playwright() as w:
   else:
    score=0
    for row in Path('routes.txt').read_text().splitlines():
-    n=int(row[0]);path,points,_=ast.literal_eval(row[2:])
+    n,route=row.split(' ',1);n=int(n);path,points,_=ast.literal_eval(route)
     p.screenshot(path='room'+str(n+1)+'.png')
     for i,d in enumerate(path):
      p.keyboard.press(dict(R='ArrowRight',L='ArrowLeft',U='ArrowUp',D='ArrowDown',E='e',Q='q',W='Space')[d])
-     if d in 'QE' or i==len(path)//2:
+     assert ev('valid(s)')
+     if ev('s.frost===5') or d in 'QE' or i==len(path)//2:
       snap=ev('s')
       assert ev('valid(s)')
       p.reload()
       assert ev('s')==snap
     score+=points
     print(n+1,len(path),ev('[s.t,s.score,s.mode,s.gems.length]'))
-    assert ev('s.mode')==('won' if n==5 else 'clear') and ev('s.t')==len(path) and ev('s.score')==score and ev('valid(s)&&!s.gems.length')
-    if n<5:p.keyboard.press('Enter')
+    assert ev('s.mode')==('won' if n==11 else 'clear') and ev('s.t')==len(path) and ev('s.score')==score and ev('valid(s)&&!s.gems.length')
+    if n<11:p.keyboard.press('Enter')
    p.reload();assert ev('s.mode==="won"')
    p.screenshot(path='won.png')
    p.click('#go');assert ev('!s.n&&!s.score')
-   print('PASS 6 rooms with AI, exact active reload, score and campaign replay')
+   print('PASS 12 rooms with AI, exact active reload, score and campaign replay')
   p.close()
  assert not errors,errors

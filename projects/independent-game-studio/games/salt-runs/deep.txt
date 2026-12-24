@@ -1,0 +1,4 @@
+360 [582, 360]
+800 [259, 800]
+PASS old active and old victory migration, touch key/undo/retry, keyboard undo
+['PASS gate, fall, freeze, thaw, cadence, 360 recovery trials', 6476]
