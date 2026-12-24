@@ -49,3 +49,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Искровой двор 1.0 • 2026-12-24 Baku
 
 [Offline build](games/spark-yard/README.md) for concept 04 on this branch. Earlier counts are historical. [Chromium QA PASS](games/spark-yard/STATUS.md). No deployment or formal release. SHA-256 5cebf7d7786fb169135058322f0fd02515c7b7635b0c21e1e547d5c28a213cf7
+
+## Spark Yard 1.1 · 24 декабря 2026
+
+[Пять арен, три цели и маршрут](games/spark-yard/README.md). [Chromium PASS и ограничения](games/spark-yard/STATUS.md). Кандидат на ручную проверку. SHA-256 210c4463fd9fbcf41ff81efeaa4cf8277fc13a33768ce73f42ec1c765889a575

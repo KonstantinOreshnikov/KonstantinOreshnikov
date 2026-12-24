@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Искровой двор · 1.0</title>
+<title>Искровой двор · 1.1</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#283744,#0d1222 75%);color:#fbf6e6;font:16px system-ui;margin:0;min-height:100svh}
 main{max-width:960px;margin:auto;padding:14px}h1{font-size:clamp(21px,4vw,34px);margin:0;letter-spacing:-1px}
@@ -20,63 +20,98 @@ aside{display:flex;flex-direction:column;gap:12px}
 [hidden]{display:none!important}
 @media(max-width:740px) and (orientation:portrait){main{padding:8px}article{display:flex;flex-direction:column;gap:7px}aside{gap:7px}header{flex-wrap:wrap}header nav{flex:1}select{flex:1;padding:5px;min-width:0}section{font-size:14px}#pads.duo{grid-template-columns:1fr 1fr}canvas{align-self:center;width:min(100%,55svh)}}
 @media(orientation:landscape) and (max-height:590px){article{grid-template-columns:min(55vw,87svh) 1fr;gap:7px}main{padding:5px}aside{gap:5px}#pads.duo{grid-template-columns:1fr 1fr}section{padding:4px 0}button,select{min-height:44px;padding:4px}}
+#route{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#route span{padding:5px 9px;background:#293349;border-radius:8px;font-size:14px}#route .done{background:#1d675c}#route .now{outline:2px solid #ffd071}
+#goal{color:#ffdb89;font-size:14px}footer{display:flex;gap:4px}footer button{flex:1;font-size:13px}
+@media(max-width:740px){header{flex-wrap:wrap}header nav{flex:1}select{min-width:0}#route span{padding:4px 6px}#route{gap:4px}#route button,#route select{font-size:13px;padding:5px;min-height:36px}section{flex-wrap:wrap;padding:5px 0}canvas{max-width:48svh}}
+@media(orientation:landscape) and (max-height:510px){canvas{max-width:72svh}article{grid-template-columns:min(47vw,72svh) 1fr}header{flex-wrap:nowrap}h1{font-size:19px}button,select,.pad button{min-height:34px;font-size:14px}#route{margin-top:3px}#route button,#route select{min-height:30px}section{font-size:13px}}
 </style>
 <main>
-<header><h1><i>✦</i> Искровой двор</h1><nav><select id=arena aria-label="Арена"><option>Сады</option><option>Верфь</option></select><select id=mode aria-label="Режим"><option>Против ИИ</option><option>Двое рядом</option></select></nav></header>
+<header><h1><i>✦</i> Искровой двор</h1><nav><select id=arena aria-label="Арена"><option>Сады</option><option>Верфь</option><option>Риф</option><option>Плато</option><option>Призма</option></select><select id=mode aria-label="Режим"><option>Против ИИ</option><option>Двое рядом</option></select></nav></header>
+<div id=route><select id=task aria-label="Цель"><option>Выживание</option><option>Искры</option><option>Маяк</option></select><span></span><span></span><span></span><span></span><span></span><button id=mission>Маршрут →</button></div>
 <section><b id=first></b><span id=clock></span><strong id=second></strong></section>
 <article><canvas width=780 height=660 aria-label="Бирюзовый игрок начинает слева вверху"></canvas>
 <aside><nav><button id=go>Начать</button><button id=reset>↻ Заново</button></nav>
 <div id=pads><div class=pad id=one></div><div class=pad id=two hidden></div></div>
-<div id=stats></div>
-<p>Выживите до конца раунда. Матч до двух побед. С 40-й секунды края поля загораются. Если к концу остались обе стороны, ничья.</p>
+<div id=goal></div><div id=stats></div>
+<p>Устраните соперников или выполните цель. В новых режимах при равном счёте по таймеру ничья. Матч до двух побед. С 40-й секунды края поля загораются. В выживании ничья, если уцелели обе стороны.</p>
 <p>Заряд срабатывает через 2,4 с. Ящик прикрывает от одной волны. Зеркала поворачивают луч, затем меняют наклон. <i>＋</i> дальность · <i>◆</i> запас.</p>
-<small id=keys></small><small id=save></small>
+<p>На новых аренах лужи замедляют шаг. <i>»</i> даёт скорость на 8 с, <i>○</i> защищает от одной вспышки. Огненная граница всегда опасна.</p>
+<small>Маршрут — пять заданий против ИИ. За победу в раунде с заданной целью выдаётся отметка. Кнопка маршрута выбирает следующее задание. В обычном матче можно продолжить до двух побед.</small>
+<small id=keys></small><small id=save></small><footer><button id=out>Скачать JSON</button><button id=load>Загрузить</button><input hidden id=file type=file accept=".json"></footer>
 </aside></article></main>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d'),key='spark.yard.1'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d'),key='spark.yard.11'
 const X=i=>i%13,Y=i=>Math.floor(i/13),D=[-13,1,13,-1],ids=['one','two'],colors=['#50efda','#ff8877','#be96ff']
 const inside=i=>Number.isInteger(i)&&i>=0&&i<143
 const next=(i,d)=>{let j=i+D[d];return inside(j)&&Math.abs(X(i)-X(j))<=1?j:-1}
 const dist=(i,j)=>Math.abs(X(i)-X(j))+Math.abs(Y(i)-Y(j))
 let s,pause=true,input=[-1,-1],last=0,acc=0,note='',lastHUD=''
+const missions=[0,1,2,1,2],stars=[17,21,70,72,121,125],zone=[70,71,72],titles=['Выживание','Искры','Маяк']
+const pools=[[],[],[41,49,93,101,69,73],[31,33,109,111,57,85],[43,47,95,99,68,74]]
 function layout(map){
  return Array.from({length:143},(_,i)=>{
  let x=X(i),y=Y(i)
  if(!x||!y||x===12||y===10)return 2
+ if(map>=2){
+ if(stars.includes(i)||zone.includes(i)||pools[map].includes(i))return 0
+ let mirrors=[[44,46,96,98],[42,48,94,100],[29,35,55,61,81,87,107,113]][map-2]
+ if(mirrors.includes(i))return 3+Number((x>6)!==(y>5))
+ if(map===2)return [2,4,6,8].includes(y)&&[3,6,9].includes(x)?2:0
+ if(map===3)return [3,7].includes(y)&&[2,5,6,7,10].includes(x)||[4,6].includes(y)&&[4,8].includes(x)?2:0
+ return [2,4,6,8].includes(y)&&[2,4,6,8,10].includes(x)?2:0
+ }
  if(map?[30,34,108,112].includes(i):[44,46,96,98].includes(i))return 3+(x>6?1:0)
  if(map?([3,9].includes(x)&&[3,4,6,7].includes(y)||[2,8].includes(y)&&x%2===0&&x!==4&&x!==8||x===6&&y===5):(!(x%2)&&!(y%2)))return 2
  return 0
  })
 }
-function fresh(map=0,duo=false,seed=42,score=[0,0],round=1){
- let cells=layout(map),units=(duo?[14,128]:[14,128,24]).map(i=>({i,alive:true,cd:0,range:2,cap:1}))
- let a={v:1,map,duo,seed,score,round,cells,units,fire:Array(143).fill(0),items:Array(143).fill(0),bombs:[],time:0,mode:'ready',winner:-1}
+function fresh(map=0,duo=false,seed=42,score=[0,0],round=1,task=0,marks=0){
+ let cells=layout(map),units=(duo?[14,128]:[14,128,24]).map(i=>({i,alive:true,shield:0,boost:0,safe:0,cd:0,range:2,cap:1}))
+ let a={v:11,task,marks,points:[0,0],gems:task===1?stars.slice():[],map,duo,seed,score,round,cells,units,fire:Array(143).fill(0),items:Array(143).fill(0),bombs:[],time:0,mode:'ready',winner:-1}
  for(let i=0;i<143;i++)if(!cells[i]&&![14,24,118,128].some(j=>dist(i,j)<=2)&&rand(a,100)<(map?40:49))cells[i]=1
+ if(task)for(let i of [...stars,...zone,15,16,22,23,119,120,126,127])if(cells[i]===1)cells[i]=0
+ if(map>=2){
+ for(let i of pools[map])cells[i]=0
+ for(let i of [27,115])a.items[i]=3
+ for(let i of [15,127])a.items[i]=4
+ }
  return a
 }
 function rand(a,n){a.seed=(Math.imul(a.seed,1664525)+1013904223)>>>0;return Math.floor(n*a.seed/4294967296)}
 function valid(a){
  const int=(n,h)=>Number.isInteger(n)&&n>=0&&n<=h
- if(!a||a.v!==1||!int(a.map,1)||typeof a.duo!=='boolean'||!int(a.seed,4294967295)||!int(a.time,1200)||!int(a.round,1e7)||!a.round)return false
+ if(!a||a.v!==11||!int(a.map,4)||!int(a.marks,31)||!int(a.task,2)||typeof a.duo!=='boolean'||!int(a.seed,4294967295)||!int(a.time,1200)||!int(a.round,1e7)||!a.round)return false
  if(!['ready','live','over','end'].includes(a.mode)||![-1,0,1].includes(a.winner)||!Array.isArray(a.score)||a.score.length!==2||!a.score.every(n=>int(n,2))||a.score.includes(2)!==(a.mode==='end'))return false
  if(![a.cells,a.fire,a.items].every(v=>Array.isArray(v)&&v.length===143))return false
+ if(!Array.isArray(a.points)||a.points.length!==2||!a.points.every(v=>int(v,a.task===2?120:a.task===1?3:0)))return false
+ if(!Array.isArray(a.gems)||new Set(a.gems).size!==a.gems.length||!a.gems.every(i=>stars.includes(i)&&!a.cells[i])||a.gems.length!==(a.task===1?6-a.points[0]-a.points[1]:0))return false
  let walls=layout(a.map)
- if(!a.cells.every((v,i)=>int(v,4)&&(walls[i]===2?v===2:walls[i]>=3?v>=3:v<2)&&int(a.fire[i],10)&&int(a.items[i],2)))return false
+ if(!a.cells.every((v,i)=>int(v,4)&&(walls[i]===2?v===2:walls[i]>=3?v>=3:v<2)&&int(a.fire[i],10)&&int(a.items[i],4)))return false
  const floor=i=>inside(i)&&!a.cells[i]
- if(!Array.isArray(a.units)||a.units.length!==(a.duo?2:3)||!a.units.every(u=>u&&floor(u.i)&&typeof u.alive==='boolean'&&int(u.cd,10)&&int(u.range,6)&&u.range>=2&&int(u.cap,3)&&u.cap))return false
+ if(!Array.isArray(a.units)||a.units.length!==(a.duo?2:3)||!a.units.every(u=>u&&floor(u.i)&&typeof u.alive==='boolean'&&int(u.cd,10)&&int(u.shield,1)&&int(u.safe,10)&&int(u.boost,160)&&int(u.range,6)&&u.range>=2&&int(u.cap,3)&&u.cap))return false
  if(!Array.isArray(a.bombs)||a.bombs.length>9||!a.bombs.every(b=>b&&floor(b.i)&&int(b.owner,a.units.length-1)&&int(b.t,48)&&b.t&&int(b.r,6)&&b.r>=2))return false
  if(a.units.some((u,id)=>a.bombs.filter(b=>b.owner===id).length>u.cap))return false
  if(a.mode==='ready'&&(a.time||a.bombs.length||a.units.some(u=>!u.alive)))return false
  let alive=a.units.filter(u=>u.alive)
  if(new Set(alive.map(o=>o.i)).size!==alive.length||new Set(a.bombs.map(o=>o.i)).size!==a.bombs.length)return false
- if(a.mode==='live'||a.mode==='ready')return a.units[0].alive&&a.units.slice(1).some(u=>u.alive)&&a.winner===-1&&a.time<1200
+ if(a.mode==='live'||a.mode==='ready')return Math.max(...a.points)<(a.task===1?3:120)&&a.units[0].alive&&a.units.slice(1).some(u=>u.alive)&&a.winner===-1&&a.time<1200
  return a.mode!=='end'||a.score[a.winner]===2
 }
-try{let raw=localStorage.getItem(key);s=raw?JSON.parse(raw):fresh();if(!valid(s))throw Error()}
+function decode(raw){
+ let a=JSON.parse(raw)
+ if(a.v===1&&[0,1].includes(a.map)){
+ Object.assign(a,{v:11,marks:0,task:0,gems:[],points:[0,0]})
+ for(let u of a.units)Object.assign(u,{safe:0,boost:0,shield:0})
+ }
+ if(!valid(a))throw Error()
+ return a
+}
+try{let raw=localStorage.getItem(key)??localStorage.getItem('spark.yard.1');s=raw?decode(raw):fresh()}
 catch{s=fresh();note='Сохранение недоступно. '}
 function save(){
- try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent=note+'Автосохранение · 1.0'}
+ try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent=note+'Автосохранение · 1.1'}
  catch{$('save').textContent='Сохранение отключено'}
 }
 const rim=i=>Math.min(X(i),12-X(i),Y(i),10-Y(i))
@@ -104,19 +139,31 @@ function explode(){
  // Apply all terrain changes after the complete chain has been traced.
  for(let i of hot){
  s.fire[i]=9;s.items[i]=0
- if(s.cells[i]===1){s.cells[i]=0;if(rand(s,100)<40)s.items[i]=1+rand(s,2)}
+ if(s.cells[i]===1){s.cells[i]=0;if(rand(s,100)<40)s.items[i]=1+rand(s,s.map>=2?4:2)}
  else if(s.cells[i]>=3)s.cells[i]=7-s.cells[i]
  }
  s.bombs=s.bombs.filter(b=>!used.has(b))
  return used.size
 }
 const free=i=>inside(i)&&!s.cells[i]&&!s.bombs.some(b=>b.i===i)&&!s.units.some(o=>o.alive&&o.i===i)
+function dangerHit(u){
+ if(!u.alive)return
+ if(burning(u.i))u.alive=false
+ else if(s.fire[u.i]&&!u.safe){
+ if(u.shield){u.shield=0;u.safe=10}else u.alive=false
+ }
+}
 function move(u,d){
  if(!u.alive||u.cd||d<0)return
  let i=next(u.i,d)
  if(!free(i))return
  u.i=i;u.cd=s.units.indexOf(u)&&!s.duo?5:3
- if(s.fire[i]||burning(i)){u.alive=false;return}
+ if(pools[s.map].includes(i))u.cd+=3
+ if(u.boost)u.cd=Math.max(2,u.cd-2)
+ dangerHit(u);if(!u.alive)return
+ if(s.gems.includes(i)){s.points[Number(u!==s.units[0])]++;s.gems.splice(s.gems.indexOf(i),1)}
+ if(s.items[i]===3)u.boost=160
+ if(s.items[i]===4)u.shield=1
  if(s.items[i]===1)u.range=Math.min(6,u.range+1)
  if(s.items[i]===2)u.cap=Math.min(3,u.cap+1)
  s.items[i]=0
@@ -130,7 +177,9 @@ function bot(id){
  let u=s.units[id];if(!u.alive||u.cd)return
  let danger=new Set()
  for(let b of s.bombs)for(let i of rays(b))danger.add(i)
- let targets=s.units.filter(o=>o!==u&&o.alive)
+ let targets=id?[s.units[0]]:s.units.slice(1).filter(o=>o.alive)
+ let objectives=s.task===1?s.gems:s.task===2?zone:[]
+ let runner=id===2&&objectives.length
  if(!targets.length)return
  function search(risk,evade){
  let q=[{i:u.i,d:-1,n:0}],seen=new Set([u.i]),best=-1,cost=Infinity
@@ -139,6 +188,8 @@ function bot(id){
  if(a.n&&(!risk.has(a.i)&&!burning(a.i,s.time+35))){
  if(evade)return a.d
  let score=Math.min(...targets.map(t=>dist(a.i,t.i)))+a.n*.23-(s.items[a.i]?2:0)
+ if(runner)score=Math.min(...objectives.map(i=>dist(a.i,i)))+a.n*.14-(s.items[a.i] ? .35 : 0)
+ else if(id===1&&s.map>=2&&s.items[a.i])score-=1.5
  if(score<cost){best=a.d;cost=score}
  }
  for(let k=0;k<4;k++){
@@ -150,8 +201,9 @@ function bot(id){
  return best
  }
  if(danger.has(u.i)||burning(u.i,s.time+35)){move(u,search(danger,true));return}
+ if(runner&&s.task===2&&zone.includes(u.i))return
  let line=rays({i:u.i,r:u.range}),attack=targets.some(o=>line.has(o.i))
- if(attack||[...line].some(i=>s.cells[i]===1)&&rand(s,4)===0){
+ if((!runner&&attack)||[...line].some(i=>s.cells[i]===1)&&rand(s,4)===0){
  let way=search(new Set([...danger,...line]),true)
  if(way!==-1&&place(id)){move(u,way);return}
  }
@@ -161,8 +213,10 @@ function bot(id){
 }
 function finish(){
  let a=s.units[0].alive,b=s.units.slice(1).some(o=>o.alive)
- if(a&&b&&s.time<1200)return
- s.winner=a===b?-1:a?0:1
+ let [x,y]=s.points,limit=s.task===1?3:120
+ if(a&&b&&s.time<1200&&Math.max(x,y)<limit)return
+ s.winner=!a||!b?(a===b?-1:a?0:1):x===y?-1:x>y?0:1
+ if(!s.duo&&s.winner===0&&s.task===missions[s.map])s.marks|=1<<s.map
  if(s.winner!==-1)s.score[s.winner]++
  s.mode=s.score.includes(2)?'end':'over';input=[-1,-1];save()
 }
@@ -170,43 +224,68 @@ function tick(){
  if(s.mode!=='live'||pause)return
  s.time++
  for(let i=0;i<143;i++)if(s.fire[i])s.fire[i]--
- for(let u of s.units)if(u.cd)u.cd--
+ for(let u of s.units)for(let k of ["cd","boost","safe"])if(u[k])u[k]--
  for(let b of s.bombs)b.t--
  explode()
- for(let u of s.units)if(s.fire[u.i]||burning(u.i))u.alive=false
+ for(let u of s.units)dangerHit(u)
  move(s.units[0],input[0])
  if(s.duo)move(s.units[1],input[1])
- else if(s.time%2===0&&s.units[0].alive){bot(1);bot(2)}
+ else if(s.time%2===0&&s.units[0].alive){bot(1);if(s.points[1]<3||s.task!==1)bot(2)}
+ if(s.task===2){
+ let left=s.units[0].alive&&zone.includes(s.units[0].i),right=s.units.slice(1).some(u=>u.alive&&zone.includes(u.i))
+ if(left!==right)s.points[left?0:1]++
+ }
  finish()
  if(s.time%10===0)save()
 }
 function release(){input=[-1,-1]}
 function hold(){pause=true;release();save()}
+function showField(){if(innerWidth<960)scrollTo(0,0)}
+onresize=()=>{if(s.mode==='live')showField()}
 function start(){
- release()
+ showField();release()
  if(s.mode==='live')pause=!pause
  else{
- if(s.mode==='end')s=fresh(s.map,s.duo,Date.now()>>>0)
- else if(s.mode==='over')s=fresh(s.map,s.duo,s.seed,s.score,s.round+1)
+ if(s.mode==='end')s=fresh(s.map,s.duo,Date.now()>>>0,[0,0],1,s.task,s.marks)
+ else if(s.mode==='over')s=fresh(s.map,s.duo,s.seed,s.score,s.round+1,s.task,s.marks)
  s.mode='live';pause=false
  }
  save()
 }
 function sync(){
+ $('task').selectedIndex=s.task;lastHUD=''
  $('mode').selectedIndex=Number(s.duo);$('arena').selectedIndex=s.map
  $('two').hidden=!s.duo;$('pads').classList.toggle('duo',s.duo)
  $('keys').textContent=s.duo?'1 · WASD и пробел. 2 · Стрелки и Enter. P — пауза.':'Стрелки или WASD · пробел — заряд · P — пауза'
 }
 function reset(){
  if(['live','over'].includes(s.mode)&&!confirm('Сбросить счёт и начать новый матч?')){sync();return}
- release();s=fresh($('arena').selectedIndex,!!$('mode').selectedIndex,Date.now()>>>0);pause=true;note='';sync();save()
+ release();s=fresh($('arena').selectedIndex,!!$('mode').selectedIndex,Date.now()>>>0,[0,0],1,$('task').selectedIndex,s.marks);pause=true;note='';sync();save()
 }
 function press(id,d){
  if(pause||s.mode!=='live'||id&&!s.duo)return
  if(d===4){place(id);save()}
  else{input[id]=d;move(s.units[id],d);finish()}
 }
-$('mode').onchange=$('arena').onchange=e=>{reset();e.target.blur()}
+$('mission').onclick=()=>{
+ let i=missions.findIndex((_,j)=>!(s.marks&(1<<j)))
+ if(i<0)return
+ $('arena').selectedIndex=i;$('mode').selectedIndex=0;$('task').selectedIndex=missions[i];reset()
+}
+$('out').onclick=()=>{
+ hold();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='SparkYard.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('load').onclick=()=>{hold();$('file').click()}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];e.target.value=''
+ if(!f)return
+ try{
+ if(f.size>50000)throw Error()
+ let a=decode(await f.text())
+ if(confirm('Заменить матч и отметки маршрута?')){hold();s=a;note='';sync();save();showField()}
+ }catch{$('save').textContent='Файл повреждён · матч сохранён'}
+}
+$('task').onchange=$('mode').onchange=$('arena').onchange=e=>{reset();e.target.blur()}
 $('go').onclick=start;$('reset').onclick=reset
 for(let id=0;id<2;id++)for(let d of [0,3,2,1,4]){
  let b=document.createElement('button');b.textContent=['▲','▶︎','▼','◀︎','✦ Заряд '+(id+1)][d]
@@ -239,7 +318,7 @@ function draw(t){
  box(0,0,780,660,s.map?'#162136':'#10282f')
  for(let i=0;i<143;i++)cell(i,()=>{
  let v=s.cells[i],alt=(X(i)+Y(i))%2
- box(-29,-29,59,59,s.map?(alt?'#263958':'#2c4261'):(alt?'#214448':'#265054'))
+ box(-29,-29,59,59,[['#214448','#265054'],['#263958','#2c4261'],['#114664','#1a5168'],['#59414b','#653d45'],['#403561','#4b416d']][s.map][+!alt])
  if(v===2){
  let edge=rim(i)===0
  box(-28,-28,56,56,'#111d2b');box(-26,-29,52,49,edge?'#495165':'#687393')
@@ -256,8 +335,11 @@ function draw(t){
  dot(0,0,26,'#191b38');dot(0,0,21,'#6947a0')
  c.save();c.rotate((v===3?-1:1)*Math.PI/4);box(-25,-5,50,10,'#dfa5ff');box(-24,-4,48,4,'white');c.restore()
  }else if(s.items[i]){
- dot(0,0,19,'#122536');label(s.items[i]===1?'＋':'◆',0,10,28,'#ffe083')
+ dot(0,0,19,'#122536');label(['','＋','◆','»','○'][s.items[i]],0,10,28,'#ffe083')
  }else if((i*7)%5===0){box(12,12,4,7,'#72928e');box(6,15,4,4,'#72928e')}
+ if(!v&&pools[s.map].includes(i))for(let j of [-10,0,10])box(-19,j,38,4,'#61acdd')
+ if(s.gems.includes(i)){dot(0,0,23,'#5c3a3f');label('✦',0,12,35,'#ffdf66')}
+ if(s.task===2&&zone.includes(i)&&!v){box(-29,-29,58,58,'#ffde6140');box(-29,24,58,5,'#ffde61')}
  if(v!==2&&burning(i,s.time+60))box(-30,-30,60,60,burning(i)?'#c73939':'#ff7c393d')
  if(s.fire[i]||v!==2&&burning(i)){
  dot(0,0,27,'#ff6739');dot(0,0,18,'#ffb63a');label('✦',0,14,40,'#fff3ad')
@@ -270,6 +352,8 @@ function draw(t){
  })
  s.units.forEach((u,id)=>{if(u.alive)cell(u.i,()=>{
  let col=colors[id]
+ if(u.shield||u.safe){dot(0,0,30,'#83ecff66');c.strokeStyle='#8cf9ff';c.lineWidth=3;c.stroke()}
+ if(u.boost)box(-17,24,34,4,'#ffe265')
  if(s.bombs.some(b=>b.i===u.i)){c.translate(0,-15);c.scale(.58,.58)}
  dot(0,7,22,'#0a182c')
  for(let k of [-1,1]){box(k*12-6,13,12,10,col);box(k*15-4,-23,8,16,col)}
@@ -277,22 +361,30 @@ function draw(t){
  for(let k of [-1,1])box(k*8-3,-6,6,8,'white')
  box(-4,9,8,4,'white')
  })})
- let title=s.mode==='ready'?'До двух побед':s.mode==='live'?(pause?'Пауза':''):s.winner<0?'Ничья':s.duo?'Победа · Игрок '+(s.winner+1):s.winner?'Поражение':'Победа'
+ let title=s.mode==='ready'?titles[s.task]:s.mode==='live'?(pause?'Пауза':''):s.winner<0?'Ничья':s.duo?'Победа · Игрок '+(s.winner+1):s.winner?'Поражение':'Победа'
  if(title){
  box(86,260,608,140,'#0c1529f5');box(86,260,608,5,'#ffcf71')
  label(title,390,326,44,'#ffdc92')
- label(s.mode==='end'?'Матч завершён':s.duo?'Бирюзовый против кораллового':'Вы слева вверху · два бота справа',390,372,25,'#f4fbff')
+ label(s.marks===31&&!s.duo&&s.winner===0?'Маршрут пройден':s.mode==='end'?'Матч завершён':s.duo?'Бирюзовый против кораллового':'Вы слева вверху · два бота справа',390,372,25,'#f4fbff')
  }
 }
 function hud(){
- let sig=[s.mode,s.time,s.map,s.duo,pause,s.bombs.length,s.round,...s.units.map(u=>u.range*10+u.cap),...s.score,...s.units.map(u=>u.alive)].join('/')
+ let sig=[s.task,s.marks,...s.points,s.mode,s.time,s.map,s.duo,pause,s.bombs.length,s.round,...s.units.map(u=>u.range*10+u.cap),...s.score,...s.units.map(u=>u.alive)].join('/')
  if(sig===lastHUD)return
  lastHUD=sig
+ document.querySelectorAll('#route span').forEach((el,i)=>{
+ el.textContent=(s.marks&(1<<i)?'✓':'')+(i+1)
+ el.className=(s.marks&(1<<i)?'done ':'')+(s.map===i?'now':'')
+ })
+ $('mission').disabled=s.marks===31
+ $('mission').textContent=s.marks===31?'✓ Пройдено':'Маршрут →'
+ $('goal').textContent=(s.task===0?'Останьтесь в живых':s.task===1?'Соберите 3 искры · '+s.points.join(' : '):'Удерживайте центр без соперника 6 с · '+s.points.map(t=>(t/20).toFixed(1)).join(' : '))+(s.duo?'':' · Задание '+(s.map+1)+' — '+titles[missions[s.map]])
+
  $('first').textContent=(s.duo?'Игрок 1':'Вы')+' · '+s.score[0]
  $('second').textContent=s.score[1]+' · '+(s.duo?'Игрок 2':'ИИ')
  $('clock').textContent='Раунд '+s.round+' · '+Math.ceil((1200-s.time)/20)+' с'
  $('go').textContent={ready:'Начать',live:pause?'Продолжить':'Ⅱ Пауза',over:'Дальше',end:'Новый матч'}[s.mode]
- $('stats').innerHTML=s.units.slice(0,s.duo?2:1).map((u,i)=>'<div style="color:'+colors[i]+'">✦ '+(u.cap-s.bombs.filter(b=>b.owner===i).length)+'/'+u.cap+' · Луч '+u.range+'</div>').join('')
+ $('stats').innerHTML=s.units.slice(0,s.duo?2:1).map((u,i)=>'<div style="color:'+colors[i]+'">✦ '+(u.cap-s.bombs.filter(b=>b.owner===i).length)+'/'+u.cap+' · Луч '+u.range+(u.shield?' · ○':'')+(u.boost?' · » '+Math.ceil(u.boost/20)+' с':'')+'</div>').join('')
 }
 function frame(t){
  acc+=Math.min(150,t-last);last=t

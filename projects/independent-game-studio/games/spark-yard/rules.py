@@ -24,3 +24,4 @@ with sync_playwright() as w:
   assert ev('valid(s)&&note.length>0&&s.mode==="ready"')
  assert not errors,errors
  print('PASS exact resumed AI and fuse state, six damaged saves, zero page errors')
+ print(ev(Path('extra.js').read_text()))
