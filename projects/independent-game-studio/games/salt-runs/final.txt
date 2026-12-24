@@ -1,0 +1,9 @@
+138.0.7204.0 2026-12-24 00:24:49.390732+00:00
+PASS touch movement retry wait capture replay landscape
+1 29 [29, 584, 'clear', 0]
+2 53 [53, 1072, 'clear', 0]
+3 32 [32, 1644, 'clear', 0]
+4 80 [80, 2144, 'clear', 0]
+5 52 [52, 2736, 'clear', 0]
+6 54 [54, 3420, 'won', 0]
+PASS 6 rooms with AI, exact active reload, score and campaign replay

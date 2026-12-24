@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Соляные ходы 1.0 • 2026-12-24 Baku
+
+[Offline build](games/salt-runs/README.md) for concept 05 on this branch. Earlier counts are historical. [Chromium QA PASS](games/salt-runs/STATUS.md). No deployment or formal release. SHA-256 74e7ff1cd0411f75d6f035c1c7a75804c3c9ebb3d9400eb009d3213fb34f7e00

@@ -1,0 +1,2 @@
+['bounds, ladder, hard floor, trap, gold, restoration PASS', 'drop, locked exit, last gem and bonus PASS']
+PASS trap reload through expiry, backup and six malformed records
