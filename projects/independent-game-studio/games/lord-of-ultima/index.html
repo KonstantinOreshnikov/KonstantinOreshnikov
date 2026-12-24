@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>Янтарный рубеж · 0.1.1</title>
+  <title>Янтарный рубеж · 0.2.0</title>
   <style>
     * {
       box-sizing: border-box;
@@ -214,6 +214,45 @@
     #msg {
       max-width: 50vw;
     }
+    @media (max-width: 650px) {
+      header {
+        font-size: 12px;
+        padding: 3px;
+      }
+      header b {
+        display: none;
+      }
+      header small {
+        font-size: 10px;
+      }
+      nav {
+        padding: 4px;
+      }
+      nav button {
+        padding: 6px;
+      }
+      #map {
+        height: 360px;
+      }
+      #preview {
+        font-size: 12px;
+      }
+      .cell span {
+        font-size: 9px;
+      }
+      #msg {
+        max-width: 96vw;
+      }
+      aside button {
+        min-height: 34px;
+      }
+      dialog {
+        width: 94vw;
+      }
+      input {
+        max-width: 85%;
+      }
+    }
   </style>
   <header id="hud"></header>
   <nav id="nav"></nav>
@@ -283,11 +322,15 @@
       resources = ["Лес", "Камень", "Железо", "Еда", "Золото"],
       units = ["Пехота", "Лучники", "Конница", "Таран", "Барон"],
       orders = ["Набег", "Разведка", "Грабёж", "Штурм", "Осада", "Основание"],
-      sites = [16, 31, 68, 83],
-      dungeons = [24, 45, 75],
+      sites = [16, 31, 68, 83, 132, 151, 167, 184],
+      dungeons = [24, 45, 75, 126, 155, 173],
       zeros = () => [0, 0, 0, 0, 0],
       range = (n) => Array.from({ length: n }, (_, i) => i),
-      coord = (i, n = 21) => (i % n) + 1 + "·" + (1 + Math.floor(i / n)),
+      coord = (i, n = 21) =>
+        (n === 10 && i >= 100 ? "Ⅱ " : "") +
+        ((i % n) + 1) +
+        "·" +
+        (1 + Math.floor((n === 10 ? i % 100 : i) / n)),
       distance = (a, b) =>
         Math.abs((a % 10) - (b % 10)) +
         Math.abs(Math.floor(a / 10) - Math.floor(b / 10)),
@@ -342,7 +385,8 @@
     }
     function fresh(seed, mode, title) {
       return {
-        version: 1,
+        version: 2,
+        cargo: [],
         seed,
         mode,
         h: 0,
@@ -390,7 +434,8 @@
     function rates(c) {
       let base = level(c, 0) * 15,
         a = [base, base, base, base + 15 - upkeep(c), 5 + level(c, 11) * 20];
-      if (sites.includes(c.id)) a[sites.indexOf(c.id)] += 35;
+      if (sites.includes(c.id))
+        a[sites.indexOf(c.id) % 4] += c.id >= 100 ? 70 : 35;
       c.cells.forEach((b, i) => {
         if (b?.t > 0 && b.t <= 4) a[b.t - 1] += output(c, i);
       });
@@ -462,11 +507,10 @@
         Math.max(
           1,
           Math.ceil(
-            distance(x, y) /
-              (a[3] ? 1 : a[2] && !a[0] && !a[1] && !a[4] ? 4 : 2),
+            route(x, y) / (a[3] ? 1 : a[2] && !a[0] && !a[1] && !a[4] ? 4 : 2),
           ),
         ),
-      guard = (i) => [12, 28, 18][dungeons.indexOf(i)],
+      guard = (i) => [12, 28, 18, 32, 58, 44][dungeons.indexOf(i)],
       defense = (c) => dot(c.army, [4, 7, 4, 1, 0]) + 8 + 12 * level(c, 13),
       empty = (i) => sites.includes(i) && !at(i),
       openRaid = (i) => dungeons.includes(i) && !world.cleared.includes(i);
@@ -609,11 +653,173 @@
       }
       returnHome("Успех. " + result);
     }
+    const coast = (i) => (i >= 100 ? 1 : 0);
+    function route(a, b) {
+      if (coast(a) === coast(b)) return distance(a, b);
+      const west = a < 100 ? a : b,
+        east = a >= 100 ? a : b;
+      return distance(west, 49) + 6 + distance(140, east);
+    }
+    function changeCoast(n) {
+      view = 1;
+      target = n ? 126 : 24;
+      order = 0;
+      render();
+    }
+    function offer() {
+      let round = Math.floor(world.h / 12);
+      return {
+        round,
+        r: (world.seed + round) % 4,
+        price: 65 + 15 * ((world.seed + round * 7) % 3),
+        left: 12 - (world.h % 12),
+      };
+    }
+    function sell(c) {
+      const { round, r, price } = offer();
+      if (lord(c).sold === round) return "Заказ выполнен";
+      if (c.r[r] < 250) return "Мало запасов";
+      c.r[r] -= 250;
+      lord(c).gold += price;
+      lord(c).sold = round;
+      report(
+        c.title +
+          " · " +
+          resources[r] +
+          " −250 · " +
+          resources[4] +
+          " +" +
+          price,
+      );
+      return "";
+    }
+    function ship(c, to, r) {
+      const d = at(to);
+      if (
+        !d ||
+        d === c ||
+        d.owner !== c.owner ||
+        !Number.isInteger(r) ||
+        r < 0 ||
+        r > 3
+      )
+        return "Выберите свой город";
+      if (c.r[r] < 200) return "Мало запасов";
+      if (world.cargo.some((m) => m.from === c.id)) return "Караван в пути";
+      c.r[r] -= 200;
+      world.cargo.push({
+        from: c.id,
+        to,
+        r,
+        owner: c.owner,
+        eta: Math.ceil(route(c.id, to) / 2),
+      });
+      report(c.title + " → " + d.title + " · " + resources[r] + " 200");
+      return "";
+    }
+    function deliver() {
+      world.cargo = world.cargo.filter((m) => {
+        let d = at(m.to),
+          src = at(m.from);
+        if (m.eta > 0) m.eta--;
+        if (m.eta) return true;
+        if (d.owner !== m.owner) {
+          if (src.owner !== m.owner) {
+            report("Груз потерян");
+            return false;
+          }
+          m.eta = Math.ceil(route(m.from, m.to) / 2);
+          m.to = m.from;
+          report("Занято, груз возвращается");
+          return true;
+        }
+        if (d.r[m.r] + 200 > cap(d)) return true;
+        d.r[m.r] += 200;
+        report(d.title + " · доставлено " + resources[m.r] + " 200");
+        return false;
+      });
+    }
+    function exchange(c) {
+      const o = offer();
+      $("left").innerHTML =
+        "<h3>Ярмарка</h3>" +
+        resources[o.r] +
+        " −250 → " +
+        resources[4] +
+        " +" +
+        o.price +
+        "<p>До смены заказа " +
+        o.left +
+        " ч</p>" +
+        (lord(c).sold === o.round
+          ? "Заказ выполнен"
+          : btn("Продать", "act(sell(here()))")) +
+        "<h3>Поставки</h3>" +
+        world.cargo
+          .filter((m) => m.owner === 0)
+          .map(
+            (m) =>
+              esc(at(m.from).title) +
+              " → " +
+              esc(at(m.to).title) +
+              "<br>" +
+              resources[m.r] +
+              " 200 · " +
+              (m.eta ? m.eta + " ч" : "Нужен свободный склад"),
+          )
+          .join("<hr>") +
+        "<p>При полном складе груз ждёт. Расходуйте запасы или стройте склад.</p>";
+      $("right").innerHTML =
+        "<h3>Из города " +
+        esc(c.title) +
+        "</h3>По 200 за рейс. Один караван на город.<p>" +
+        (cities(0)
+          .filter((d) => d !== c)
+          .map(
+            (d) =>
+              "<b>" +
+              esc(d.title) +
+              " · " +
+              Math.ceil(route(c.id, d.id) / 2) +
+              " ч</b><br>" +
+              d.r
+                .map((n, i) =>
+                  btn(
+                    resources[i] + " " + n,
+                    "act(ship(here()," + d.id + "," + i + "))",
+                  ),
+                )
+                .join("") +
+              "<hr>",
+          )
+          .join("") || "Нужен второй город") +
+        "</p>" +
+        "На кнопках видны запасы получателя.";
+    }
+
     function bot() {
       let c = cities(1)[0],
         p = lord(c),
         a = c.army,
         h = world.h;
+      const colony = cities(1)[1],
+        o = offer();
+      if (c.r[o.r] >= 850 && p.sold !== o.round && world.seed % 2 === 0) {
+        sell(c);
+        return;
+      }
+      if (colony && !colony.q.length && h % 4 === 0) {
+        const need = [4, 12, 13, 11].find((t) => !level(colony, t));
+        if (
+          need &&
+          !enqueue(
+            colony,
+            colony.cells.findIndex((b) => !b),
+            need,
+          )
+        )
+          return;
+      }
       if (c.q.length) return;
       for (let t of [1, 4, 2, 3, 12, 11, 14, 10, 13])
         if (!level(c, t)) {
@@ -626,8 +832,8 @@
         }
       if (world.missions.some((m) => m.owner === 1)) return;
       let raid = dungeons
-        .filter(openRaid)
-        .sort((x, y) => distance(c.id, x) - distance(c.id, y))[0];
+        .filter((i) => i < 100 && openRaid(i))
+        .sort((x, y) => route(c.id, x) - route(c.id, y))[0];
       if (raid != null && power(a) < 36) {
         recruit(c, 0, 2);
         return;
@@ -645,8 +851,8 @@
         return;
       }
       let site = sites
-        .filter(empty)
-        .sort((x, y) => distance(c.id, x) - distance(c.id, y))[0];
+        .filter((i) => empty(i) && (world.seed % 3 === 0 ? i >= 100 : i < 100))
+        .sort((x, y) => route(c.id, x) - route(c.id, y))[0];
       if (!p.expanded && site != null) {
         send(c, site, 5, [2, 0, 0, 0, 1]);
         return;
@@ -668,6 +874,15 @@
     function tick() {
       if (world.end) return;
       world.h++;
+      if (world.h % 12 === 0)
+        report(
+          "Ярмарка · " +
+            resources[offer().r] +
+            " −250 → " +
+            resources[4] +
+            " +" +
+            offer().price,
+        );
       for (let c of world.cities) {
         let v = rates(c);
         change(c, v);
@@ -690,7 +905,10 @@
           resolve(m);
           if (world.end) break;
         }
-      if (!world.end) bot();
+      if (!world.end) {
+        deliver();
+        bot();
+      }
     }
     const roofs = [
       "#bc5239",
@@ -776,6 +994,7 @@
           .replaceAll(">", "&gt;"),
       loc = (i) =>
         at(i)?.title ||
+        ([49, 140].includes(i) ? "⚓ Переправа через пролив" : "") ||
         (sites.includes(i)
           ? "Участок"
           : dungeons.includes(i)
@@ -831,12 +1050,7 @@
         t = b?.t ?? type;
       if (view)
         $("preview").textContent =
-          coord(i, 10) +
-          " · " +
-          loc(i) +
-          " · " +
-          distance(cityId, i) +
-          " клеток";
+          coord(i, 10) + " · " + loc(i) + " · " + route(cityId, i) + " клеток";
       else if (t < 0)
         $("preview").textContent =
           coord(i) + " · " + resources[-t - 1] + " · природный узел";
@@ -877,6 +1091,7 @@
       $("grid").style.gridTemplateColumns = "repeat(" + n + "," + size + "px)";
       $("grid").innerHTML = range(n * n)
         .map((i) => {
+          if (view && target >= 100) i += 100;
           let rand = (i * 137 + world.seed * 19) % 113,
             b = c.cells[i],
             t = b?.t,
@@ -885,6 +1100,13 @@
               "hsl(" + (78 + (rand % 9)) + " 33% " + (50 + (rand % 8)) + "%)";
           if (view) {
             let d = at(i);
+            if (i >= 100)
+              color =
+                "hsl(" +
+                (37 + (rand % 12)) +
+                " 42% " +
+                (57 + (rand % 9)) +
+                "%)";
             t = d
               ? 0
               : empty(i)
@@ -909,9 +1131,13 @@
                   : i === 54
                     ? "Храм"
                     : "";
-            if (d) color = d.owner ? "#b35345" : "#418594";
+            if (i === 49 || i === 140) {
+              color = "#417f93";
+              label = "⚓";
+              t = -4;
+            } else if (d) color = d.owner ? "#b35345" : "#418594";
             else if (i % 11 === 0) color = "#c0a574";
-            else if (!label && (i < 6 || i > 93)) {
+            else if (!label && (i % 100 < 6 || i % 100 > 93)) {
               color = "#538e96";
               t = null;
             }
@@ -941,6 +1167,13 @@
     }
     function selectTile(i) {
       if (view) {
+        if (view === 3 && at(i)?.owner === 0) {
+          cityId = i;
+          draft = zeros();
+          render();
+          return;
+        }
+        view = 1;
         target = i;
         order = empty(i) ? 5 : at(i) ? 4 : 0;
       } else tile = i;
@@ -1120,11 +1353,24 @@
           .join("") +
         btn("Вся армия", "draft=here().army.slice();render()") +
         btn("Сброс", "draft=zeros();render()");
+      $("left").insertAdjacentHTML(
+        "afterbegin",
+        btn("Запад", "changeCoast(0)", target < 100) +
+          btn("Восток", "changeCoast(1)", target >= 100) +
+          "<p>⚓ " +
+          esc(c.title) +
+          " · " +
+          (target >= 100 ? "Восток" : "Запад") +
+          "</p>",
+      );
       let reason = send(c, target, order, draft, true);
       $("right").innerHTML =
         "<h3>" +
         heading(target) +
         "</h3>" +
+        (coast(target) !== coast(c.id)
+          ? "⚓ Переправа через пролив · 6 клеток<br>"
+          : "") +
         orders
           .map((s, i) => btn(s, "order=" + i + ";render()", order === i))
           .join("") +
@@ -1146,17 +1392,17 @@
         (reason || btn("Отправить", "dispatch()")) +
         "<h3>Земли · бонус/ч</h3>" +
         sites
-          .filter(empty)
-          .sort((a, b) => distance(a, c.id) - distance(b, c.id))
+          .filter((i) => empty(i) && coast(i) === coast(target))
+          .sort((a, b) => route(a, c.id) - route(b, c.id))
           .slice(0, 3)
           .map(
             (i) =>
               btn(coord(i, 10), "selectTile(" + i + ")") +
-              resources[sites.indexOf(i)] +
-              " +35 · " +
+              resources[sites.indexOf(i) % 4] +
+              (i >= 100 ? " +70 · " : " +35 · ") +
               travel(c.id, i, [1, 0, 0, 0, 1]) +
               " ч · до врага " +
-              Math.min(...cities(1).map((d) => distance(d.id, i))) +
+              Math.min(...cities(1).map((d) => route(d.id, i))) +
               "<br>",
           )
           .join("") +
@@ -1198,6 +1444,11 @@
     }
     function render() {
       if (!world) return;
+      if (!world.end && here()?.owner !== 0) {
+        cityId = 22;
+        draft = zeros();
+        view = 0;
+      }
       let c = here(),
         p = world.players[0];
       if (world.end) {
@@ -1205,6 +1456,7 @@
         view = 2;
       }
       let v = rates(c);
+      v[4] = cities(c.owner).reduce((sum, d) => sum + rates(d)[4], 0);
       $("hud").innerHTML =
         "<b>Янтарный рубеж</b>" +
         stock(c)
@@ -1242,6 +1494,7 @@
           )
           .join("") +
         btn("Карта и армия", "view=1;render()", view === 1) +
+        btn("Торговля", "view=3;render()", view === 3) +
         btn("Летопись", "view=2;render()", view === 2) +
         btn("−", "zoom=Math.max(.8,zoom-.2);render()") +
         btn("+", "zoom=Math.min(2,zoom+.2);render()") +
@@ -1253,6 +1506,7 @@
       let picks = view ? [] : options(c, type);
       draw(c, view ? sites.filter(empty) : picks.map((r) => r.i));
       if (!view) building(c, picks);
+      else if (view === 3) exchange(c);
       else if (view === 1) region(c);
       else {
         $("left").innerHTML =
@@ -1262,7 +1516,7 @@
           p.points +
           "<p>Очищено логов на карте " +
           world.cleared.length +
-          "/3 · городов " +
+          "/6 · городов " +
           cities(0).length +
           "</p>" +
           (p.auto
@@ -1296,7 +1550,7 @@
         (v[3] < 0 ? "⚠ Дефицит еды · " : "") +
         (notice || "Автосохранение · 1 ч = 10 с");
       try {
-        localStorage.setItem("amber1", JSON.stringify(world));
+        localStorage.setItem("amber2", JSON.stringify(world));
       } catch {
         $("msg").textContent = "Сохраните JSON вручную";
       }
@@ -1354,6 +1608,20 @@
               vector(j.price),
           );
       }
+      ensure(
+        w.version === 2 &&
+          Array.isArray(w.cargo) &&
+          new Set(w.cargo.map((m) => m.from)).size === w.cargo.length,
+      );
+      for (let m of w.cargo)
+        ensure(
+          [0, 1].includes(m.owner) &&
+            nat(m.r) &&
+            m.r < 4 &&
+            nat(m.eta) &&
+            w.cities.some((c) => c.id === m.from) &&
+            w.cities.some((c) => c.id === m.to),
+        );
       for (let m of w.missions)
         ensure(
           vector(m.a) &&
@@ -1362,16 +1630,17 @@
             nat(m.eta) &&
             m.eta &&
             nat(m.to) &&
-            m.to < 100 &&
+            m.to < 200 &&
             nat(m.k) &&
             m.k < 6 &&
             nat(m.claim),
         );
     }
     function load(w) {
+      if (w?.version === 1) w = { ...w, version: 2, cargo: [] };
       validate(w);
       if (
-        w.version !== 1 ||
+        w.version !== 2 ||
         !Array.isArray(w.cities) ||
         !w.cities.some((c) => c.id === 22) ||
         !w.cities.some((c) => c.id === 77) ||
@@ -1598,6 +1867,25 @@
 Сохраните JSON вручную|Export JSON manually|JSON faylını əl ilə saxlayın
 Заменить кампанию?|Replace campaign?|Kampaniya dəyişdirilsin?
 Некорректное сохранение|Invalid save|Yanlış yaddaş faylı
+Запад|West|Qərb
+Восток|East|Şərq
+Переправа через пролив|Strait crossing|Boğaz keçidi
+Торговля|Trade|Ticarət
+Ярмарка|Fair|Yarmarka
+До смены заказа|New order in|Yeni sifarişə qalıb
+Продать|Sell|Sat
+Поставки|Shipments|Göndərişlər
+Заказ выполнен|Order filled|Sifariş tamamlandı
+Мало запасов|Insufficient stock|Ehtiyat azdır
+Караван в пути|Caravan en route|Karvan yoldadır
+Выберите свой город|Choose your city|Şəhərinizi seçin
+Груз потерян|Cargo lost|Yük itirildi
+Нужен свободный склад|Waiting for storage|Anbarda yer gözlənilir
+При полном складе груз ждёт. Расходуйте запасы или стройте склад.|Cargo waits at a full warehouse. Spend stock or expand storage.|Anbar doludursa yük gözləyir. Ehtiyatı xərcləyin və ya anbar tikin.
+Из города|From|Göndərən
+По 200 за рейс. Один караван на город.|200 per trip. One caravan per city.|Hər səfərdə 200. Hər şəhərə bir karvan.
+Нужен второй город|Found a second city first|İkinci şəhər lazımdır
+На кнопках видны запасы получателя.|Buttons show the recipient’s stock.|Düymələr alıcının ehtiyatlarını göstərir.
 ч|h|saat`
         .split("\n")
         .map((line) => {
@@ -1636,7 +1924,7 @@
     function setLanguage(code) {
       language = ["ru", "az", "en"].includes(code) ? code : "ru";
       document.documentElement.lang = language;
-      document.title = tr("Янтарный рубеж · 0.1.1");
+      document.title = tr("Янтарный рубеж · 0.2.0");
       document
         .querySelectorAll(".language")
         .forEach((s) => (s.value = language));
@@ -1668,7 +1956,11 @@
     };
     onresize = render;
     try {
-      load(JSON.parse(localStorage.getItem("amber1")));
+      load(
+        JSON.parse(
+          localStorage.getItem("amber2") || localStorage.getItem("amber1"),
+        ),
+      );
     } catch {
       $("setup").showModal();
     }

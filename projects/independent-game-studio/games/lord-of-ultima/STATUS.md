@@ -1,11 +1,17 @@
-# Янтарный рубеж · offline 0.1.1 candidate · 2026-12-23
+# Amber Frontier 0.2.0 · Two shores
 
-Open index.html locally in desktop Chrome. Start paused, select production advice, confirm a building and choose 10×. The map panel handles troop hiring and dispatch. Export JSON before moving the HTML file. Browser storage on file URLs varies. No server, network dependency or paid feature.
+Open index.html in a desktop browser. It works offline. Choose RU, EN or AZ. Start paused and choose 10× for one game hour per second. There is no simulation while closed.
 
-The November design documents describe the baseline. This is the first playable candidate. No release or human acceptance yet. The campaign ends on a capital claim. A second settlement is optional. Recruitment is immediate. The map is public. City stocks are local, gold belongs to the faction. Capturing a city dissolves its outgoing missions and queue. Food shortage reduces attack after three hours. Builder unlocks last for this campaign.
+## Moving from 0.1.1
 
-## Local evidence
+Export JSON in the old game before changing files. Keep that file. Open 0.2.0, start paused if prompted, select Import and confirm replacement of the current campaign. When an existing save is visible in browser storage the new build reads amber2 first, then migrates amber1 without overwriting that key. File URLs may use separate browser storage. The old version cannot open a v2 export.
 
-- Run node campaign.cjs here. Seeds 1–10 on Balanced each pass two raids, settlement, siege and victory at hour 54 with matching JSON round trips every tick. Idle players lose at hour 102 after bot expansion. Includes blocked orders, queue capacity, resource bounds and preview comparison.
-- Run python qa.py here with Python Playwright and Chromium installed, optionally setting CHROME to its executable. Chromium 138.0.7204.0 offline at 1366×768, seed 2312. Both grids, advice, construction, reload, site eligibility, cancellation and export/import passed. Writes city.png and region.png locally.
-- Remaining work includes owner visual acceptance, broader balance testing and native-language review. Iron plan covers a queue-sized first stage. The standalone implementation uses inline JavaScript and original SVG. See QA-0.1.1.md for the offline click-through and language tests. Physical Windows testing remains open.
+## A route to try
+
+1. Build producers, barracks and an academy. Clear a den for renown. Recruit a baron and an escort.
+2. Open Map and army → East. Select a marked site such as Ⅱ 3·4 and send your settlers. The new coast has four sites with +70/hour specialization and three dens. The starting continent retains the original four +35 sites. All intercontinental orders travel via the two marked ports and a six-tile crossing.
+3. Select the source city in the top bar and open Trade. Each destination shows its current stocks. Choose a resource to ship 200. The amount leaves immediately. Each source supports one shipment at a time. Build a warehouse or spend stock if a delivery is waiting for room. A lost destination sends the cargo back if the source is still friendly.
+4. The fair buys 250 units for 65, 80 or 95 gold. Each side may fill one order every twelve hours. City stocks remain local. The treasury and its hourly income cover all your cities.
+5. Capture the rival capital with an escorted baron and a ram. A three-stage siege still decides the campaign. The eastern colony is optional.
+
+This is a development candidate. AI settlement and market priorities vary by seed. Ports use fixed travel times. There are no player-controlled ships, multiplayer or background servers. See QA-0.2.0.md.

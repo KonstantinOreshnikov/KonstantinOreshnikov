@@ -1,19 +1,20 @@
 """Offline Chromium. Only visible controls, downloads and the normal game clock."""
-import os, re, tempfile
+import os, re, tempfile, json
+legacy=os.getenv("AMBER_011")
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
     errors=[]
-    def launch():
+    def launch(path="index.html"):
         ctx=pw.chromium.launch_persistent_context(profile,executable_path=os.getenv('CHROME'),offline=True,viewport={'width':1366,'height':768})
         p=ctx.pages[0]
         p.on('pageerror',lambda e: errors.append(str(e)))
-        p.set_default_timeout(5000)
-        p.goto(Path('index.html').resolve().as_uri())
+        p.set_default_timeout(10000)
+        p.goto(Path(path).resolve().as_uri())
         return ctx,p
 
-    ctx,p=launch()
+    ctx,p=launch(legacy or 'index.html')
     def click(name,n=0):
         p.get_by_role('button',name=name,exact=True).nth(n).click()
     def advance(hour):
@@ -48,7 +49,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
         saved=export()
         ctx.close()
         ctx,p=launch()
-        assert export()==saved
+        if legacy:
+            if p.locator("#setup").is_visible(): click("Начать на паузе")
+            p.once("dialog",lambda d:d.accept())
+            p.locator("input[type=file]").set_input_files(dict(name="old.json",mimeType="application/json",buffer=saved))
+            expect(p.locator("#nav")).to_contain_text("Amber")
+            before=json.loads(saved)
+            assert before["version"]==1 and before["missions"]
+            assert json.loads(export())==dict(before,version=2,cargo=[])
+            print("Migration PASS",flush=True)
+        else:
+            assert export()==saved
         advance(10)
         click('Академия')
         p.get_by_role('button',name=re.compile('^Доход ')).click()
@@ -60,6 +71,38 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
         hire(4,1)
         p.locator('#left').get_by_text('+',exact=True).first.click()
         click('Все',4)
+        if legacy:
+            click("Восток")
+            p.screenshot(path="east.png")
+            send("Ⅱ 3·4")
+            advance(27)
+            expect(p.locator("#nav")).to_contain_text("Форт Ⅱ 3·4")
+            click("Торговля")
+            click("Продать")
+            expect(p.locator("#left")).to_contain_text("Заказ выполнен")
+            p.locator("#right").get_by_role("button",name=re.compile("^Лес ")).first.click()
+            sent=export()
+            m=json.loads(sent)["cargo"][0]
+            assert m["to"]==132 and m["eta"]==9
+            p.screenshot(path="cargo.png")
+            p.reload()
+            assert export()==sent
+            advance(37)
+            click("Форт Ⅱ 3·4")
+            result=json.loads(export())
+            assert result["cargo"][0]["eta"]==0
+            print("Storage wait PASS",flush=True)
+            click("Склад")
+            p.get_by_role("button",name=re.compile("^Доход ")).click()
+            click("Построить")
+            advance(39)
+            expect(p.locator("#hud")).to_contain_text("/ 2000")
+            result=json.loads(export())
+            assert not result["cargo"]
+            assert sum("доставлено Лес 200" in s and "Форт Ⅱ" in s for s in result["log"])==1
+            assert not errors,errors
+            print("East PASS",flush=True)
+            raise SystemExit
         send('2·4')
         advance(22)
         expect(p.locator('#nav')).to_contain_text('Форт')
