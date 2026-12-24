@@ -11,7 +11,7 @@ with sync_playwright() as w:
  logs=ev(Path('rules.js').read_text())
  for l in logs:print(l)
  assert not errors,errors
- assert all(any(row[:2]==['defend',m] and row[3]=='win' for row in logs) for m in range(3))
+ assert all(any(row[:2]==['defend',m] and row[3]=='win' for row in logs) for m in range(6))
  for code in ['s.v=0','s.en=[null]','s.p.i=217','s.cells[33]=0','s.shots=[{}]','s.hp=-1','s.mode="shop"']:
   ev('()=>{window.onpagehide=null;window.onblur=null;document.onvisibilitychange=null;let s=fresh(0,42);'+code+';localStorage.setItem(key,JSON.stringify(s))}')
   p.reload()
@@ -50,3 +50,4 @@ with sync_playwright() as w:
  assert ev('()=>{tick();return s}')==next_state
  print('PASS contact, active projectiles and deterministic next tick')
  assert not errors,errors
+ print(ev(Path('extra.js').read_text()))

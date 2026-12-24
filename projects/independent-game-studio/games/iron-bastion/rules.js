@@ -22,16 +22,16 @@ s.p.i=172;s.p.hp=2;s.loot=[{i:171,type:0},{i:170,type:1}];move(3);ok(s.p.hp===4,
  setup();s.kills=3;s.queue=0;s.mode='shop';s.scrap=3;prepare(1);ok(s.cells[205]&&s.wave===2&&!s.scrap,'east')
  setup();s.kills=3;s.queue=0;s.mode='shop';s.scrap=3;s.hp=1;prepare(2);ok(s.hp===4&&s.wave===2&&!s.scrap,'fix')
  log.push('PASS intercept x2, steel, brick, friendly base, repair, shield, both losses, heavy, drop, route, 3 workshop options')
- for(let map=0;map<3;map++)for(let seed of [1,42,2026,7,15,33]){
+ for(let map=0;map<6;map++)for(let seed of [1,42,2026,7,15,33]){
  setup(map,seed)
  while(s.mode==='play'&&s.tick<2000)tick()
  ok(s.mode==='lose'&&valid(s),'idle timeout')
  log.push(['idle',map,seed,s.tick,s.hp,s.p.hp])
  }
- for(let map=0;map<3;map++)for(let seed of [1,42,2026,7,15,33]){
+ for(let map=0;map<6;map++)for(let seed of [1,42,2026,7,15,33]){
  setup(map,seed)
  while(s.tick<4500&&!['win','lose'].includes(s.mode)){
- if(s.mode==='shop'){if(s.hp<6)prepare(2);else prepare(s.wave%2)}
+ if(s.mode==='shop'){if(s.hp<6)prepare(2);else if(slots(s.wave%2).length)prepare(s.wave%2);else prepare(3)}
  let p=s.p,targets=s.en.slice().sort((a,b)=>b.i-a.i)
  let target=targets.find(o=>X(o.i)===X(p.i)||Y(o.i)===Y(p.i))||targets[0]
  if(target){

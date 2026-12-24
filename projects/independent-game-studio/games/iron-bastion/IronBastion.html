@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron Bastion · Рубеж 15</title>
+<title>Iron Bastion · Шесть рубежей · 1.1</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at 28% 40%,#233332,#0b1217 75%);margin:0;color:#f2f3e7;font:16px system-ui;min-height:100vh}
 main{margin:auto;width:min(100%,1020px);padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
@@ -12,66 +12,86 @@ aside{display:flex;flex-direction:column;gap:12px}#hud{display:grid;grid-templat
 [hidden]{display:none!important}p{margin:0}#status{color:#ffcf81;font-weight:bold;min-height:22px}
 @media(max-width:740px) and (orientation:portrait){main{display:flex;flex-direction:column;gap:6px;padding:7px}aside{gap:6px;display:contents}#hud{order:-1;grid-template-columns:repeat(4,1fr);gap:3px}header{order:-2}#hud div{padding:4px;font-size:12px}b{font-size:16px}canvas{width:min(100%,51svh);align-self:center}#status{font-size:14px}button,select{padding:5px;font-size:14px}h1{font-size:18px}#pad button{min-height:44px}}
 @media(orientation:landscape) and (max-height:660px){main{grid-template-columns:min(81vh,52vw) 1fr;gap:6px;padding:4px}aside{gap:5px}#hud{grid-template-columns:repeat(4,1fr)}#hud div{padding:3px;font-size:12px}b{font-size:16px}#pad button{min-height:44px}#status{font-size:13px}}
+#route{display:flex;gap:5px;align-items:center;font-size:13px;color:#ffc25e}
+#route span{flex:1;text-align:center;background:#1b3036;border-radius:5px;padding:4px}
+#route .done{background:#236455;color:#afffe3}#route .current{outline:2px solid #ffc25e}
+#buy{display:grid;grid-template-columns:repeat(3,1fr)}
+#buy button{min-height:36px}#pulse{background:#224856;color:#98f4ff}
+footer{display:flex;gap:5px}footer button{flex:1;font-size:13px}
+@media(max-width:480px){header{flex-wrap:wrap}nav{flex:1}select{flex:1}h1{font-size:16px}canvas{max-width:48svh}button,select{min-height:38px}#route{order:-1}}
+@media(orientation:landscape) and (max-height:500px){button,select{min-height:32px;padding:4px}#pad button{min-height:37px}#status{font-size:12px}#route span{padding:2px}aside{gap:4px}}
 </style>
 <main>
-<header><h1>IRON <i>BASTION</i></h1><nav><select id=arena aria-label="Арена"><option>01 Доки</option><option>02 Карьер</option><option>03 Шлюзы</option></select><button id=reset>↻ Новая</button></nav></header>
+<header><h1>IRON <i>BASTION</i></h1><nav><select id=arena aria-label="Арена"><option>01 Доки</option><option>02 Карьер</option><option>03 Шлюзы</option><option>04 Кольцо</option><option>05 Разлом</option><option>06 Цитадель</option></select><button id=reset>↻ Новая</button></nav></header>
 <canvas width=720 height=720 aria-label="Защитите генератор внизу поля"></canvas>
 <aside>
 <div id=hud><div>Волна<b id=wave></b></div><div>Враги<b id=count></b></div><div>Генератор<b id=hp></b></div><div>Броня<b id=life></b></div></div>
+<div id=route aria-label="Рубежи кампании"></div>
+<select id=perk aria-label="Модуль"><option>Механик · +1 броня за волну</option><option>Привод · очередь быстрее</option><option>Оплот · 2 барьера на старте</option></select>
 <div id=status role=status></div>
-<div id=buy hidden><button id=l>1 · Лево</button><button id=r>2 · Право</button><button id=fix>3 · Ремонт</button></div>
-<button id=go>Начать оборону</button>
-<div id=pad><button id=up data-k=0>▲</button><button id=west data-k=3>◀</button><button data-k=2>▼</button><button data-k=1>▶</button><button id=fire data-k=4>Огонь</button></div>
-<p>Удерживайте рубеж три волны. Ваш танк бирюзовый. Для поворота на месте зажмите «Огонь», затем направление. Бежевые стены пробиваются, сталь держит удар.</p>
-<p><i>＋</i> Ремонт брони · <i>◇</i> Щит на 6 с<br>Красный разведчик быстр, фиолетовый тяжёлый танк выдержит три попадания.</p>
+<div id=buy hidden><button id=l>1 · Лево</button><button id=r>2 · Право</button><button id=fix>3 · Ремонт</button><button id=wall>4 · Барьер</button><button id=charge>5 · Разряд</button><button id=plate>6 · Броня</button></div>
+<button id=forward hidden>Следующий рубеж →</button><button id=go>Начать оборону</button>
+<button id=pulse>Разряд</button><div id=pad><button id=up data-k=0>▲</button><button id=west data-k=3>◀</button><button data-k=2>▼</button><button data-k=1>▶</button><button id=fire data-k=4>Огонь</button></div>
+<p>Пройдите 6 рубежей в любом порядке. На новых картах 4 волны. E — разряд снимает вражеские снаряды и на 2 с отключает танки на поле. Ваш танк бирюзовый. Для поворота на месте зажмите «Огонь», затем направление. Бежевые стены пробиваются, сталь держит удар.</p>
+<p><i>＋</i> Ремонт брони · <i>◇</i> Щит на 6 с<br>Красный разведчик быстр, фиолетовый тяжёлый танк выдержит три попадания. Жёлтый сапёр сносит кирпичи на ходу, белый командир выдерживает 5 попаданий. Барьер поглощает два удара по базе.</p>
 <small>WASD или стрелки · пробел — огонь · P — пауза · Enter — старт<br><span id=save></span></small>
-</aside></main>
+<footer><button id=out>Скачать JSON</button><button id=load>Загрузить</button><input id=file type=file accept=".json" hidden></footer></aside></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
-const base=217,delta=[-15,1,15,-1],key='ironBastion.v1',held=new Set(),X=i=>i%15,Y=i=>Math.floor(i/15)
+const base=217,delta=[-15,1,15,-1],key='ironBastion.v11',held=new Set(),X=i=>i%15,Y=i=>Math.floor(i/15)
 let s,fx=[],paused=true,stamp=0,acc=0,warning=''
 function near(i,d){
  let n=i+delta[d]
  return n>=0&&n<225&&Math.abs(X(n)-X(i))<=1?n:-1
 }
-function fresh(map,seed){
+const waves=m=>m<3?3:4,quota=m=>m<3?12:18
+function fresh(map,seed,marks=0,perk=0){
  let cells=Array(225).fill(0)
  const layouts=[
  ['...##.....##...','..b..bb.bb..b..','...b..#.#..b...','.#.bb.....bb.#.','.....#...#.....'],
  ['.bb...b.b...bb.','...#..#.#..#...','bb..bb...bb..bb','..#....b....#..','....#b...b#....'],
- ['.##..b...b..##.','....b.#.#.b....','.bb..b...b..bb.','...#..bbb..#...','.#..b.....b..#.']
+ ['.##..b...b..##.','....b.#.#.b....','.bb..b...b..bb.','...#..bbb..#...','.#..b.....b..#.'],
+ ['..b..#####..b..','..#..b...b..#..','..#....b....#..','..b..#...#..b..','.....bb.bb.....'],
+ ['.b..##...##..b.','..bb.......bb..','....#b...b#....','.##....b....##.','...bb..#..bb...'],
+ ['..#..b...b..#..','b.b..##.##..b.b','..#..b.b.b..#..','....b.....b....','.##...b.b...##.']
  ]
  layouts[map].forEach((row,j)=>[j+2,12-j].forEach(y=>[...row].forEach((ch,x)=>cells[y*15+x]=ch==='#'?2:ch==='b'?1:0)))
  for(let i=170;i<=174;i++)cells[i]=0
  for(let i of [201,202,203,216,218])cells[i]=1
- return {v:1,map,seed,mode:'start',tick:0,wave:1,hp:6,p:{i:172,d:0,hp:5,shield:0,fire:0,move:0},cells,en:[],shots:[],loot:[],queue:3,delay:1,kills:0,scrap:0}
+ return {v:11,marks,perk,bar:perk===2?2:0,emp:1,freeze:0,map,seed,mode:'start',tick:0,wave:1,hp:6,p:{i:172,d:0,hp:5,shield:0,fire:0,move:0},cells,en:[],shots:[],loot:[],queue:3,delay:1,kills:0,scrap:0}
 }
 function rnd(n){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;return Math.floor(s.seed/4294967296*n)}
 function save(){
- try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.0'}
+ try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1'}
  catch{$('save').textContent='Хранилище недоступно'}
 }
 function valid(a){
  const num=(n,m=225)=>Number.isInteger(n)&&n>=0&&n<=m,cell=i=>num(i,224)
- if(!a||a.v!==1||!num(a.map,2)||!num(a.seed,4294967295)||!num(a.tick,1e9)||!['start','play','shop','win','lose'].includes(a.mode))return false
+ if(!a||a.v!==11||!num(a.map,5)||!num(a.perk,2)||!num(a.marks,63)||!num(a.bar,4)||!num(a.emp,4)||!num(a.freeze,40)||!num(a.seed,4294967295)||!num(a.tick,1e9)||!['start','play','shop','win','lose'].includes(a.mode))return false
  if(!Array.isArray(a.cells)||a.cells.length!==225||!a.cells.every(n=>num(n,2)))return false
  let orig=fresh(a.map,0)
  if(a.cells.some((v,i)=>(v===2)!==(orig.cells[i]===2))||a.cells[base])return false
- if(!num(a.hp,6)||!num(a.wave,3)||!a.wave||!num(a.queue,5)||!num(a.delay,80)||!num(a.kills,12)||!num(a.scrap,12))return false
+ if(!num(a.hp,6)||!num(a.wave,waves(a.map))||!a.wave||!num(a.queue,a.wave+2)||!num(a.delay,80)||!num(a.kills,18)||!num(a.scrap,a.kills))return false
  const tank=o=>o&&cell(o.i)&&o.i!==base&&!a.cells[o.i]&&num(o.d,3)&&num(o.move,30)&&num(o.fire,60)
  if(!tank(a.p)||!num(a.p.hp,5)||!num(a.p.shield,120)||(!a.hp||!a.p.hp)!==(a.mode==='lose'))return false
- if(![a.en,a.loot,a.shots].every(l=>Array.isArray(l)&&l.length<50)||!a.en.every(e=>tank(e)&&num(e.hp,3)&&e.hp&&typeof e.heavy==='boolean'))return false
+ if(![a.en,a.loot,a.shots].every(l=>Array.isArray(l)&&l.length<50)||!a.en.every(e=>tank(e)&&num(e.hp,e.boss?5:e.sapper?2:e.heavy?3:1)&&[e.boss,e.sapper].every(k=>k===undefined||typeof k==='boolean')&&e.hp&&typeof e.heavy==='boolean'))return false
  if(new Set([a.p,...a.en].map(o=>o.i)).size!==1+a.en.length)return false
  if(!a.loot.every(o=>o&&cell(o.i)&&num(o.type,1))||!a.shots.every(o=>o&&cell(o.i)&&num(o.d,3)&&typeof o.mine==='boolean'))return false
  if(a.mode==='shop'&&a.scrap<3||a.mode==='start'&&(a.kills||a.tick||a.en.length))return false
  let left=a.queue+a.en.length
- return left+a.kills===[0,3,7,12][a.wave]&&(a.mode==='lose'||(a.mode==='shop'?a.wave<3&&!left:a.mode==='win'?a.wave===3&&!left:left>0))
+ return left+a.kills===[0,3,7,12,18][a.wave]&&(a.mode==='lose'||(a.mode==='shop'?a.wave<waves(a.map)&&!left:a.mode==='win'?a.wave===waves(a.map)&&!left:left>0))
+}
+function decode(raw){
+ let a=JSON.parse(raw)
+ if(a.v===1&&Number.isInteger(a.map)&&a.map>=0&&a.map<=2)
+ Object.assign(a,{v:11,marks:a.mode==='win'?1<<a.map:0,perk:0,bar:0,emp:1,freeze:0})
+ if(!valid(a))throw Error()
+ return a
 }
 try{
- let raw=localStorage.getItem(key)
- s=raw?JSON.parse(raw):fresh(0,42)
- if(!valid(s))throw Error()
+ let raw=localStorage.getItem(key)??localStorage.getItem('ironBastion.v1')
+ s=raw?decode(raw):fresh(0,42)
 }catch{s=fresh(0,42);warning='Сохранение недоступно · новая игра'}
 function burst(i,color){fx.push({i,color,t:7})}
 function blocked(i){return i<0||s.cells[i]||i===base||s.en.some(e=>e.i===i)||s.p.i===i}
@@ -91,15 +111,16 @@ function shoot(o){
  if(o.fire)return
  let mine=o===s.p
  s.shots.push({i:o.i,d:o.d,mine})
- o.fire=mine?5:o.heavy?26:32
+ o.fire=mine?(s.perk===1?3:5):o.boss?16:o.heavy?26:32
 }
 function spawn(){
  if(!s.queue||s.delay||s.en.length>=4)return
  let open=[1,7,13].filter(i=>!blocked(i))
  if(!open.length)open=Array.from({length:15},(_,i)=>i).filter(i=>!blocked(i))
  if(!open.length)return
- let heavy=s.queue===1||(s.wave===3&&s.queue===3)
- s.en.push({i:open[rnd(open.length)],d:2,heavy,hp:heavy?3:1,move:8,fire:14})
+ let boss=s.wave===4&&s.queue===1,sapper=s.map>=3&&(s.queue===2||s.wave===4&&s.queue===5)
+ let heavy=s.queue===1||(s.wave>=3&&s.queue===3)
+ s.en.push({i:open[rnd(open.length)],d:2,heavy,boss,sapper,hp:boss?5:sapper?2:heavy?3:1,move:8,fire:14})
  s.queue--;s.delay=48-5*s.wave
 }
 // Weighted search prefers open lanes but can breach a sealed brick line.
@@ -113,7 +134,7 @@ function route(e){
  for(let k=0;k<4;k++){
  let d=(offset+k)%4,n=near(i,d)
  if(n<0||s.cells[n]===2)continue
- let c=cost[i]+1+(s.cells[n]?4:0)+(s.en.some(t=>t.i===n)?6:0)
+ let c=cost[i]+1+(s.cells[n]&&!e.sapper?4:0)+(s.en.some(t=>t.i===n)?6:0)
  if(c>=cost[n])continue
  cost[n]=c;first[n]=i===e.i?d:first[i]
  if(!q.includes(n))q.push(n)
@@ -137,9 +158,10 @@ function think(e){
  if(e.move)return
  e.d=route(e)
  let i=near(e.i,e.d)
+ if(e.sapper&&s.cells[i]===1){s.cells[i]=0;burst(i,'#ffdb71')}
  if(!blocked(i))e.i=i
  else if(i===base||s.cells[i]===1||i===s.p.i)shoot(e)
- e.move=e.heavy?13:8
+ e.move=e.sapper?6:e.boss?10:e.heavy?13:8
 }
 function volley(){
  let all=s.shots,dead=new Set()
@@ -156,7 +178,7 @@ function volley(){
  if(dead.has(a)||a.n<0)continue
  let i=a.n
  if(s.cells[i]){if(s.cells[i]===1)s.cells[i]=0;burst(i,'#f2b16d');continue}
- if(i===base){if(!a.mine)s.hp=Math.max(0,s.hp-1);burst(i,'#ffc850');continue}
+ if(i===base){if(!a.mine){if(s.bar)s.bar--;else s.hp=Math.max(0,s.hp-1)};burst(i,'#ffc850');continue}
  if(!a.mine&&s.p.i===i){
  if(!s.p.shield){s.p.hp--;s.p.shield=22}
  burst(i,'#54eeda');continue
@@ -173,6 +195,12 @@ function volley(){
  s.shots.push({i,d:a.d,mine:a.mine})
  }
 }
+function discharge(){
+ if(paused||s.mode!=='play'||!s.emp||s.freeze)return
+ s.emp--;s.freeze=40;s.shots=s.shots.filter(a=>a.mine)
+ for(let e of s.en)burst(e.i,'#97ebff')
+ save()
+}
 function tick(){
  if(s.mode!=='play')return
  s.tick++
@@ -183,10 +211,14 @@ function tick(){
  let d=[...held].filter(i=>i<4).pop()
  if(d!==undefined)move(d)
  if(held.has(4))shoot(s.p)
- spawn();for(let e of s.en)think(e)
+ if(s.freeze)s.freeze--;else{spawn();for(let e of s.en)think(e)}
  volley()
  if(!s.hp||!s.p.hp)s.mode='lose'
- else if(!s.queue&&!s.en.length)s.mode=s.wave===3?'win':'shop'
+ else if(!s.queue&&!s.en.length){
+ s.mode=s.wave===waves(s.map)?'win':'shop'
+ if(s.mode==='win')s.marks|=1<<s.map
+ s.freeze=0
+ }
  if(s.mode!=='play'){
  clear();s.shots=[];save()
  }else if(s.tick%10===0)save()
@@ -196,7 +228,10 @@ function slots(which){
 }
 function prepare(which){
  if(s.mode!=='shop'||s.scrap<3)return
- if(which===2){if(s.hp===6)return;s.hp=Math.min(6,s.hp+3)}
+ if(which===3){if(s.bar>=4)return;s.bar=Math.min(4,s.bar+2)}
+ else if(which===4){if(s.emp>=4)return;s.emp++}
+ else if(which===5){if(s.p.hp>=5)return;s.p.hp=Math.min(5,s.p.hp+3)}
+ else if(which===2){if(s.hp===6)return;s.hp=Math.min(6,s.hp+3)}
  else{
  let free=slots(which)
  if(!free.length)return
@@ -206,8 +241,8 @@ function prepare(which){
 }
 function advance(){
  warning=''
- if(s.mode==='win'||s.mode==='lose')s=fresh(s.map,Date.now()>>>0)
- if(s.mode==='shop'){s.wave++;s.queue=s.wave+2;s.delay=10}
+ if(s.mode==='win'||s.mode==='lose')s=fresh(s.map,Date.now()>>>0,s.marks,s.perk)
+ if(s.mode==='shop'){if(!s.perk)s.p.hp=Math.min(5,s.p.hp+1);s.wave++;s.queue=s.wave+2;s.delay=10}
  else if(s.mode==='play'){paused=!paused;held.clear();save();return}
  s.mode='play';paused=false;held.clear();fx=[];save()
 }
@@ -215,13 +250,39 @@ function clear(){held.clear();document.querySelectorAll('.held').forEach(b=>b.cl
 function pause(){clear();paused=true;save()}
 function restart(map){
  if(['shop','play'].includes(s.mode)&&!confirm('Начать новую оборону?')){$('arena').selectedIndex=s.map;return}
- clear();s=fresh(map,Date.now()>>>0);fx=[];paused=true;warning='';save()
+ clear();s=fresh(map,Date.now()>>>0,s.marks,s.perk);fx=[];paused=true;warning='';save()
 }
 $('arena').selectedIndex=s.map
 $('arena').onchange=e=>{restart(e.target.selectedIndex);e.target.blur()}
 $('reset').onclick=()=>restart(s.map)
 $('go').onclick=advance
-;['l','r','fix'].forEach((id,i)=>$(id).onclick=()=>prepare(i))
+;['l','r','fix','wall','charge','plate'].forEach((id,i)=>$(id).onclick=()=>prepare(i))
+$('perk').onchange=e=>{
+ if(s.mode!=='start')return
+ s.perk=e.target.selectedIndex;s.bar=s.perk===2?2:0;e.target.blur();save()
+}
+$('pulse').onclick=discharge
+$('forward').onclick=()=>{
+ if(s.mode!=='win'||s.marks===63)return
+ let i=(s.map+1)%6
+ while(s.marks&(1<<i))i=(i+1)%6
+ restart(i);$('arena').selectedIndex=i
+}
+$('out').onclick=()=>{
+ pause();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='IronBastion.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('load').onclick=()=>{pause();$('file').click()}
+$('file').onchange=async e=>{
+ let file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+ if(file.size>60000)throw Error()
+ let next=decode(await file.text())
+ if(confirm('Заменить оборону и прогресс кампании?')){
+ clear();s=next;fx=[];paused=true;warning='';$('arena').selectedIndex=s.map;save()
+ }
+ }catch{warning='Повреждённый файл · игра сохранена'}
+}
 function press(k){
  if(paused||s.mode!=='play')return
  held.add(k)
@@ -241,7 +302,8 @@ onkeydown=e=>{
  if(e.code in keys){e.preventDefault();if(!e.repeat)press(keys[e.code]);return}
  if(e.repeat)return
  if(e.code==='Enter'||e.code==='KeyP'){e.preventDefault();advance()}
- if(/^Digit[123]$/.test(e.code))prepare(+e.code.at(-1)-1)
+ if(e.code==="KeyE")discharge()
+ if(/^Digit[123456]$/.test(e.code))prepare(+e.code.at(-1)-1)
 }
 onkeyup=e=>held.delete(keys[e.code])
 onblur=pause;onpagehide=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
@@ -250,7 +312,7 @@ function disk(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7
 function text(t,x,y,size,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y)}
 function at(i,fn){ctx.save();ctx.translate(X(i)*48+24,Y(i)*48+24);fn();ctx.restore()}
 function tank(o){
- let mine=o===s.p,col=mine?'#51e8c9':o.heavy?'#d191ff':'#ff715e'
+ let mine=o===s.p,col=mine?'#51e8c9':o.boss?'#ffffff':o.sapper?'#ffd15e':o.heavy?'#d191ff':'#ff715e'
  at(o.i,()=>{
  disk(2,4,22,'#050b12a0')
  if(o.shield){disk(0,0,24,'#56ead144');ctx.strokeStyle='#8affe7';ctx.lineWidth=2;ctx.stroke()}
@@ -267,10 +329,10 @@ function tank(o){
  else disk(0,0,10,col)
  disk(0,1,6,'#13202b');rect(-3,-3,6,3,'#e8ffff')
  })
- if(o.heavy)at(o.i,()=>{for(let j=0;j<o.hp;j++)rect(-12+9*j,19,7,3,col)})
+ if(o.heavy||o.sapper)at(o.i,()=>{for(let j=0;j<o.hp;j++)rect(-4*o.hp+8*j,19,6,3,col)})
 }
 function field(){
- let floor=['#20323c','#3b302e','#203b36'][s.map]
+ let floor=['#20323c','#3b302e','#203b36','#332d48','#234557','#462a34'][s.map]
  rect(0,0,720,720,'#101a23')
  s.cells.forEach((v,i)=>at(i,()=>{
  rect(-23,-23,47,47,floor)
@@ -292,31 +354,39 @@ function field(){
  }))
  at(base,()=>{
  rect(-21,-21,42,42,'#a9712c');rect(-18,-18,36,36,'#362e27')
+ if(s.bar)for(let i=0;i<s.bar;i++)rect(-20+i*10,-22,8,5,'#5cf2ff')
  disk(0,0,15,s.hp?'#f4b949':'#51382c');text('ϟ',0,10,30,'#291f1d')
  })
  for(let o of s.loot)at(o.i,()=>{disk(0,0,16,'#092529');text(o.type?'◇':'+',0,10,29,'#9affbd')})
- for(let o of s.en)tank(o)
+ for(let o of s.en){tank(o);if(s.freeze)at(o.i,()=>disk(0,0,21,'#60e9ff70'))}
  tank(s.p)
  for(let a of s.shots)at(a.i,()=>{disk(0,0,10,a.mine?'#54eccc66':'#ff554488');disk(0,0,6,a.mine?'#aafff1':'#ff8b54');disk(0,0,3,'white')})
  for(let o of fx)at(o.i,()=>{for(let j=0;j<9;j++){let r=(8-o.t)*4;rect(Math.cos(j*7)*r,Math.sin(j*7)*r,o.t,o.t,o.color)}})
- let title={start:'Защитите генератор',shop:'Волна отражена',win:'Рубеж удержан',lose:s.hp?'Танк потерян':'Генератор разрушен',play:paused?'Пауза':''}[s.mode]
+ let title={start:'Защитите генератор',shop:'Волна отражена',win:s.marks===63?'Кампания завершена':'Рубеж удержан',lose:s.hp?'Танк потерян':'Генератор разрушен',play:paused?'Пауза':''}[s.mode]
  if(title){
  rect(0,282,720,148,'#071016ed');rect(0,282,720,4,'#f9bd5c')
  text(title,360,349,42,'#ffe5af')
- text(({start:'Три волны  /  12 танков',shop:'Укрепите фланг или почините базу',play:'Продолжите, когда будете готовы'})[s.mode]||'Уничтожено '+s.kills+' из 12',360,395,25)
+ text(({start:waves(s.map)+' волны  /  '+quota(s.map)+' танков',shop:'Выберите усиление или продолжайте',play:'Продолжите, когда будете готовы'})[s.mode]||'Уничтожено '+s.kills+' из '+quota(s.map),360,395,25)
  }
 }
 let lastHUD=''
 function hud(){
- let sig=[s.mode,s.wave,s.hp,s.p.hp,s.en.length,s.queue,s.kills,s.scrap,s.p.shield,paused,s.map,warning].join('/')
+ let sig=[s.mode,s.wave,s.hp,s.p.hp,s.en.length,s.queue,s.kills,s.scrap,s.p.shield,paused,s.map,warning,s.bar,s.perk,s.marks,s.emp,s.freeze].join('/')
  if(sig===lastHUD)return
  lastHUD=sig
+ $('route').innerHTML='Кампания '+Array.from({length:6},(_,i)=>'<span class="'+(s.map===i?'current ':'')+(s.marks&(1<<i)?'done':'')+'">'+(s.marks&(1<<i)?'✓':'')+(i+1)+'</span>').join('')
+ $('perk').hidden=s.mode!=='start';$('perk').selectedIndex=s.perk
+ $('forward').hidden=s.mode!=='win'||s.marks===63
+ $('wall').disabled=s.bar>=4;$('plate').disabled=s.p.hp>=5;$('charge').disabled=s.emp>=4
+ $('pulse').hidden=s.mode!=='play'
+ $('pulse').disabled=paused||!s.emp||!!s.freeze
+ $('pulse').textContent=s.freeze?'Помехи · '+(s.freeze/20).toFixed(1)+' с':'E · Разряд × '+s.emp
  $('l').disabled=!slots(0).length;$('r').disabled=!slots(1).length
- $('hp').textContent=s.hp+' / 6';$('life').textContent=s.p.hp+' / 5'
- $('count').textContent=s.en.length+s.queue;$('wave').textContent=s.wave+' / 3'
+ $('hp').textContent=s.hp+' / 6'+(s.bar?' +'+s.bar:'');$('life').textContent=s.p.hp+' / 5'
+ $('count').textContent=s.en.length+s.queue;$('wave').textContent=s.wave+' / '+waves(s.map)
  $('go').textContent={start:'Начать оборону',play:paused?'Продолжить':'Ⅱ Пауза',shop:'Дальше без покупки',win:'Ещё раз',lose:'Повторить'}[s.mode]
  $('buy').hidden=s.mode!=='shop';$('fix').disabled=s.hp===6
- $('status').textContent=warning||(s.mode==='shop'?'Обломки '+s.scrap+' · цена 3 за один выбор':s.p.shield?'Щит · '+(s.p.shield/20).toFixed(1)+' с':'Сбито '+s.kills+' / 12  ·  Обломки '+s.scrap)
+ $('status').textContent=warning||(s.mode==='shop'?'Обломки '+s.scrap+' · 3 за выбор. Барьер +2, разряд +1, ремонт базы или брони +3':s.p.shield?'Щит · '+(s.p.shield/20).toFixed(1)+' с':'Сбито '+s.kills+' / '+quota(s.map)+' · Обломки '+s.scrap)
 }
 function frame(t){
  acc+=Math.min(150,t-stamp);stamp=t

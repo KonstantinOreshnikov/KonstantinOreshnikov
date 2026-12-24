@@ -49,3 +49,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Iron Bastion 1.0 • 2026-12-24 Baku
 
 [Offline development build](games/iron-bastion/README.md) for concept 01 on this branch. Earlier project counts are historical. [Chromium QA PASS](games/iron-bastion/STATUS.md). No deployment or formal release. SHA-256 b5e72b87cf3f53131436cbaf454a6c9f64f2693f9c448bbdec1a36bf19df0850
+
+## Iron Bastion 1.1 · 24 декабря 2026
+
+[Шесть рубежей, модули и перенос партии](games/iron-bastion/README.md). [Chromium PASS и ограничения](games/iron-bastion/STATUS.md). Кандидат на ручную проверку. SHA-256 7d293a05e522f33651641320df2d70c75c166255bae5d5d2492b011a710fb9f1
