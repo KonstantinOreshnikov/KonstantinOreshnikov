@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Дом на ветру • Береговой квартал</title>
+<title>Дом на ветру • Три района 1.1</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at 25% 25%,#285461,#102334 78%);color:#fff9e6;min-height:100svh;margin:0;font:16px system-ui}
 main{margin:auto;padding:15px;display:grid;grid-template-columns:minmax(0,490px) minmax(280px,330px);gap:18px;max-width:875px}
@@ -13,19 +13,29 @@ p,small{margin:0;color:#c5dce3;font-size:15px;line-height:1.42}#msg{color:#ffdc9
 #progress{height:7px;border-radius:6px;background:#37586a;overflow:hidden}#bar{height:100%;background:#73e7ca}
 @media(max-width:700px) and (orientation:portrait){main{display:flex;flex-direction:column;padding:8px;gap:7px}aside{display:contents}header{order:-4}section{order:-3}#progress{order:-2}canvas{align-self:center;width:min(100%,43svh)}section div{padding:6px;font-size:13px}b{font-size:17px}button{font-size:14px}p,small{font-size:14px}#msg{font-size:14px}}
 @media(orientation:landscape) and (max-height:630px){main{grid-template-columns:68svh 1fr;gap:9px;padding:6px}aside{gap:6px}section div{padding:5px}h1{font-size:23px}#msg{font-size:14px}}
+#zone{font-size:14px;color:#88f0db}#requirements{font-size:14px;line-height:1.4}
+#tour{background:#83e5c9;color:#123749}#service,footer{display:flex;gap:6px}
+#service button,footer button{font-size:13px;padding:3px;min-height:37px}
+#service .chosen{border:2px solid #ffcf71;color:#ffcf71}
+[hidden]{display:none!important}
+@media(max-width:700px) and (orientation:portrait){#zone{order:-1}canvas{max-width:38svh}button{min-height:40px}#msg{min-height:18px}#requirements{font-size:13px}}
+@media(orientation:landscape) and (max-height:500px){button{min-height:35px}aside{gap:4px}#msg,#zone,#requirements{font-size:13px;min-height:15px}b{font-size:17px}section div{padding:3px}}
 </style>
 <main><canvas width=840 height=1120 aria-label="Береговой квартал. На стройке коснитесь поля для сброса"></canvas>
 <aside>
 <header><h1>Дом на ветру</h1><small id=best></small></header>
 <section><div>Жильцы<b id=pop></b></div><div>Очки<b id=score></b></div><div>Промахи<b id=miss></b></div></section>
 <div id=progress><div id=bar></div></div>
+<div id=zone></div><div id=requirements></div>
+<div id=service hidden><button id=wind>Тросы</button><button id=homes>Семьи</button><button id=brace>Опоры</button></div>
 <div id=msg role=status></div>
-<nav><button id=go>Строить</button><button id=pause>Пауза</button></nav>
+<button id=tour hidden>Дальше · Речной порт →</button><nav><button id=go>Строить</button><button id=pause>Пауза</button></nav>
 <nav><button id=retry>↻ Участок</button><button id=reset>Новый квартал</button></nav>
-<p>Застройте четыре участка до третьего промаха. Сбрасывайте этаж чуть заранее. Белая точка на крыше подскажет, куда он летит.</p>
+<button id=calm hidden>Штиль</button><p>После четырёх домов можно продолжить до двенадцати. Сбрасывайте этаж чуть заранее. Белая точка показывает место падения. В новых районах две точные укладки подряд дают один сброс без ветра (C).</p>
 <p>Нужно опереть хотя бы половину этажа. Сдвиг башни усиливает качание. Точная серия успокаивает башню и приносит больше жильцов.</p>
+<p>В порту и на высоте выбирайте помощь перед стройкой. Тросы ослабляют ветер, семьи дают +2 жильца за этаж, опоры увеличивают допуск по наклону. Два точных этажа подряд дают заряд штиля на следующий сброс. Клавиша C включает его.</p>
 <small>Пробел или касание поля — сброс. P — пауза. R — повтор участка.</small><small id=save></small>
-</aside></main>
+<footer><button id=out>Скачать JSON</button><button id=load>Импорт</button><input type=file hidden id=file accept=".json"></footer></aside></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
@@ -34,12 +44,26 @@ const lots=[
  {name:'Дом у парка',w:132,n:4,col:'#e99163',trim:'#a85045'},
  {name:'Лофты',w:112,n:5,col:'#54b9ad',trim:'#256c79'},
  {name:'Апартаменты',w:112,n:7,col:'#f2bd5e',trim:'#b87343'},
- {name:'Маяк',w:92,n:9,col:'#a9a2f1',trim:'#67598e'}
+ {name:'Маяк',w:92,n:9,col:'#a9a2f1',trim:'#67598e'},
+ {name:'Эллинг',w:132,n:5,col:'#ed995e',trim:'#824139',goal:37,limit:43},
+ {name:'Сады на воде',w:122,n:6,col:'#80c98a',trim:'#286b62',goal:47,limit:39},
+ {name:'Пакгауз',w:110,n:8,col:'#b88675',trim:'#6f3542',goal:64,limit:35},
+ {name:'Речной вокзал',w:104,n:9,col:'#6dc6dd',trim:'#2b5979',goal:75,limit:32},
+ {name:'Альпийский дом',w:128,n:6,col:'#d98985',trim:'#804559',goal:49,limit:36},
+ {name:'Обсерватория',w:112,n:8,col:'#a5afea',trim:'#454475',goal:68,limit:32},
+ {name:'Термальный отель',w:102,n:10,col:'#7bc4bb',trim:'#315e7d',goal:85,limit:28},
+ {name:'Шпиль',w:92,n:12,col:'#ffc468',trim:'#965154',goal:105,limit:25}
 ]
-const key='wind.house.v1',dt=1/120,H=42,mid=210,{sin,cos,abs,min,max,round,sqrt}=Math
+const districts=['Береговой квартал','Речной порт','Высокий перевал']
+const weather=['Штиль','Бриз','Бриз','Ветер','Дождь','Порывы','Дождь','Порывы','Снег','Снег','Метель','Метель']
+const key='wind.house.v11',dt=1/120,H=42,mid=210,{sin,cos,abs,min,max,round,sqrt}=Math
 let s,paused=false,stamp=0,acc=0,best=0,notice='',hudKey=''
-function fresh(){return {v:1,mode:'city',done:[],stack:[],miss:0,t:0,streak:0,drop:null,info:''}}
-const plot=()=>lots[min(3,s.done.length)]
+function fresh(){return {v:11,extended:false,service:0,stock:0,armed:false,mode:'city',done:[],stack:[],miss:0,t:0,streak:0,drop:null,info:''}}
+const count=()=>s.extended?12:4,plot=()=>lots[min(count()-1,s.done.length)]
+const district=()=>Math.floor(min(s.done.length,count()-1)/4)
+const current=()=>s.stack.reduce((z,o)=>z+o.people,0)
+const limit=()=>(plot().limit||0)+(s.service===2?14:0)
+function eligible(){return current()>=plot().goal&&abs(mean(s.stack))<=limit()}
 const active=()=>['swing','fall','miss'].includes(s.mode)
 function totals(a=s){
  let points=0,people=0
@@ -49,34 +73,40 @@ function totals(a=s){
 function valid(a){
  const int=(n,m)=>Number.isInteger(n)&&n>=0&&n<=m
  const finite=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
- if(!a||a.v!==1||!['city','swing','fall','miss','lost','won'].includes(a.mode)||!int(a.miss,3)||!int(a.t,1e9)||!int(a.streak,9)||typeof a.info!=='string')return false
- if(!Array.isArray(a.done)||a.done.length>4||!Array.isArray(a.stack)||a.streak>a.stack.length)return false
- if((a.mode==='won')!==(a.done.length===4)||(a.mode==='lost')!==(a.miss===3))return false
+ if(!a||a.v!==11||typeof a.extended!=='boolean'||typeof a.armed!=='boolean'||!int(a.stock,2)||!int(a.service,2)||a.armed&&!a.stock||!['city','swing','fall','miss','lost','audit','won'].includes(a.mode)||!int(a.miss,3)||!int(a.t,1e9)||!int(a.streak,12)||typeof a.info!=='string')return false
+ if(!Array.isArray(a.done)||a.done.length>(a.extended?12:4)||a.extended&&a.done.length<4||!Array.isArray(a.stack)||a.streak>a.stack.length)return false
+ if((a.mode==='won')!==(a.done.length===(a.extended?12:4))||(a.mode==='lost')!==(a.miss===3))return false
  if(['city','won'].includes(a.mode)&&a.stack.length)return false
  for(let [k,list] of [...a.done,a.stack].entries()){
- if(!Array.isArray(list)||(k<a.done.length?list.length!==lots[k].n:list.length>=(lots[k]?.n||1)))return false
+ if(!Array.isArray(list)||(k<a.done.length?list.length!==lots[k].n:a.mode==='audit'?(!a.extended||list.length!==lots[k].n):list.length>=(lots[k]?.n||1)))return false
  for(let [j,o] of list.entries()){
  if(!o||!finite(o.x,-113,113)||!int(o.points,500)||!int(o.people,20)||!o.people||abs(o.x-(list[j-1]?.x||0))>lots[k].w/2+.001)return false
  }
  }
  if(a.mode==='fall'||a.mode==='miss'){
  let d=a.drop
- return !!d&&finite(d.x,-50,470)&&finite(d.y,40,a.mode==="fall"?max(296,490-H*a.stack.length):620)&&finite(d.vx,-160,160)&&finite(d.vy,-200,1200)&&finite(d.wind,-120,120)
+ return !!d&&finite(d.x,-110,530)&&finite(d.y,40,a.mode==="fall"?max(296,490-H*a.stack.length):620)&&finite(d.vx,-210,210)&&finite(d.vy,-200,1200)&&finite(d.wind,-120,120)
  }
  return a.drop===null
 }
+function decode(raw){
+ let a=JSON.parse(raw)
+ if(a.v===1)Object.assign(a,{v:11,extended:false,service:0,stock:0,armed:false})
+ if(!valid(a))throw Error()
+ return a
+}
 function restore(){
- for(let k of [key,key+'.bak'])try{
+ for(let k of [key,key+'.bak','wind.house.v1','wind.house.v1.bak'])try{
  let raw=localStorage.getItem(k)
  if(!raw)continue
- let a=JSON.parse(raw)
- if(valid(a)){if(k!==key)notice='Восстановлена копия. ';return a}
+ let a=decode(raw)
+ if(valid(a)){if(k!==key)notice=k===key+'.bak'?'Восстановлена копия. ':'Перенос 1.0. ';return a}
  notice='Сохранение повреждено. '
  }catch{notice='Запись недоступна. '}
  return fresh()
 }
 s=restore();paused=active()
-try{best=Number(localStorage.getItem(key+'.record'))||0}catch{}
+try{best=Number(localStorage.getItem(key+'.record')??localStorage.getItem('wind.house.v1.record'))||0}catch{}
 function save(){
  best=max(best,totals().points)
  try{
@@ -86,7 +116,7 @@ function save(){
  localStorage.setItem(key,raw)
  }
  localStorage.setItem(key+'.record',best)
- $('save').textContent=notice+'Автосохранение · 1.0'
+ $('save').textContent=notice+'Автосохранение · 1.1'
  }catch{$('save').textContent='Хранилище недоступно'}
 }
 const roof=()=>max(296,490-H*s.stack.length)
@@ -96,9 +126,14 @@ function sway(t){
  return sin(1.9*t)*min(21,h*.75+imbalance*.29)*(.72**min(s.streak,4))
 }
 function crane(t){
- let k=s.done.length,h=s.stack.length,omega=1.67+.16*k+.025*h
+ let k=s.done.length,h=s.stack.length,omega=1.67+.16*(k<4?k:1+(k-4)*.33)+.025*h
  let phase=t*omega+.72,angle=.69*sin(phase),rate=.69*omega*cos(phase)
- return {x:mid+202*sin(angle),y:202*cos(angle)-67,vx:202*cos(angle)*rate*.14,vy:-202*sin(angle)*rate*.14,wind:sin(1.4*h+2*k)*k*22}
+ let wind=sin(1.4*h+2*k)*k*22
+ if(k>=4){
+ let forecast=k<8?(k%2?96*sin(2.8*t+h):62*cos(h*.9)):k<10?82*cos(1.65*t+h):112*sin(3.6*t+h)
+ wind=s.armed?0:forecast*(s.service===0 ? .45 : 1)
+ }
+ return {x:mid+202*sin(angle),y:202*cos(angle)-67,vx:202*cos(angle)*rate*.14,vy:-202*sin(angle)*rate*.14,wind}
 }
 function project(d){
  let seconds=(sqrt(d.vy*d.vy+2*1200*(roof()-d.y))-d.vy)/1200
@@ -121,13 +156,20 @@ function judge(x){
 function land(x){
  let o=judge(x)
  if(!o){s.mode='miss';s.streak=0;s.info='Промах · секция соскользнула';return}
+ if(s.extended){
+ if(s.service===1)o.people+=2
+ if(o.streak&&o.streak%2===0)s.stock=min(2,s.stock+1)
+ }
  s.stack.push(o);s.drop=null;s.streak=o.streak
  s.info=(o.streak?'Точно ×'+o.streak:'Уложено')+' · +'+o.people+' жильцов'
  s.mode='swing'
  if(s.stack.length===plot().n){
+ if(s.extended&&!eligible()){
+ s.mode='audit';s.info=current()<plot().goal?'Не хватает жильцов · повторите дом':'Превышен наклон · повторите дом';return
+ }
  s.done.push(s.stack);s.stack=[];s.streak=0
- s.mode=s.done.length===4?'won':'city'
- s.info=s.mode==='won'?'Квартал готов!':'Дом заселён · готово '+s.done.length+' / 4'
+ s.mode=s.done.length===count()?'won':'city'
+ s.info=s.mode==='won'?(s.extended?'Город готов!':'Квартал готов!'):'Дом заселён · готово '+s.done.length+' / '+count()
  }
 }
 function tick(){
@@ -156,13 +198,14 @@ function run(seconds){
  while(acc+1e-10>=dt){tick();acc-=dt}
 }
 function retry(){
- let debt=s.mode==="lost"?0:s.miss
+ s.stock=0;s.armed=false;let debt=s.mode==="lost"?0:s.miss
  s.stack=[];s.drop=null;s.streak=0;s.miss=debt;s.t=0;s.info='';s.mode='swing';paused=false;save()
 }
 function act(){
  if(paused)paused=false
+ else if(s.mode==='audit'){s.stack=[];s.stock=0;s.streak=0;s.mode='city';s.info='Выберите помощь заново'}
  else if(s.mode==='city'){s.mode='swing';s.info='';s.t=0}
- else if(s.mode==='swing'){s.drop=crane(s.t*dt);s.mode='fall'}
+ else if(s.mode==='swing'){s.drop=crane(s.t*dt);if(s.armed){s.stock--;s.armed=false}s.mode='fall'}
  else if(s.mode==='lost')retry()
  else if(s.mode==='won')s=fresh()
  save()
@@ -170,12 +213,36 @@ function act(){
 function toggle(){if(active()){paused=!paused;save()}}
 function hold(){if(active())paused=true;save()}
 function again(){
+ if(s.mode==='audit'){act();return}
  if(s.mode==='lost'||active()&&confirm('Начать этот участок заново? Счёт участка сбросится, промахи сохранятся.'))retry()
+}
+$('tour').onclick=()=>{
+ if(s.mode!=='won'||s.extended)return
+ s.extended=true;s.mode='city';s.miss=0;s.info='Новый район · выберите помощь';save()
+}
+for(let [j,id] of ['wind','homes','brace'].entries())$(id).onclick=()=>{
+ if(s.mode!=='city'||!s.extended)return
+ s.service=j;s.info=['Ветер слабее на 55%','На 2 жильца больше за этаж','Допуск наклона +14'][j];save()
+}
+$('calm').onclick=()=>{if(s.extended&&s.mode==='swing'&&!paused&&s.stock){s.armed=!s.armed;save()}}
+$('out').onclick=()=>{
+ hold();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='WindHouse.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('load').onclick=()=>{hold();$('file').click()}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];e.target.value=''
+ if(!f)return
+ try{
+ if(f.size>75000)throw Error()
+ let state=decode(await f.text())
+ if(confirm('Заменить город?')){s=state;paused=active();hudKey='';notice='';save();scrollTo(0,0)}
+ }catch{$('save').textContent='Файл повреждён · город сохранён'}
 }
 $('go').onclick=act;$('pause').onclick=toggle;$('retry').onclick=again
 $('reset').onclick=()=>{if(confirm('Очистить квартал? Рекорд сохранится.')){s=fresh();paused=false;save()}}
 document.querySelector('canvas').onpointerdown=e=>{e.preventDefault();if(s.mode!=='won')act()}
 onkeydown=e=>{
+ if(e.code==='KeyC'&&!e.repeat)$('calm').click()
  if(!['Space','KeyP','KeyR'].includes(e.code))return
  e.preventDefault();if(!e.repeat)e.code==='KeyP'?toggle():e.code==='KeyR'?again():act()
 }
@@ -187,7 +254,7 @@ function line(x,y,a,b,col,w=2){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.m
 function text(v,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(v,x,y)}
 function sky(){
  let g=c.createLinearGradient(0,0,0,555)
- g.addColorStop(0,'#459ac2');g.addColorStop(.63,'#ffdfac');g.addColorStop(1,'#e38370')
+ g.addColorStop(0,['#459ac2','#384a70','#1a3859'][district()]);g.addColorStop(.63,['#ffdfac','#88bcc9','#c5e9f7'][district()]);g.addColorStop(1,'#e38370')
  box(0,0,420,560,g)
  dot(323,123,75,'#fff6c733');dot(323,123,49,'#fff4bd')
  for(let j=0;j<6;j++){
@@ -219,38 +286,51 @@ function floorAt(x,y,k,index){
  if(k===1||k===3)box(a+7,y-30,2,17,'#adcbcc')
  if(k===2)box(a-2,y-13,20,5,'#fff0c6')
  }
+ if(k>=4){
+ box(x-w/2,y-8,w,5,k>=8?'#edf8ff':'#ffd672')
+ if(k%2===0)for(let j=0;j<3;j++)box(x-w/2+8+j*22,y-15,18,4,k>=8?'#c6edff':'#2a635c')
+ else for(let j of [-1,1])box(x+j*(w/2-7)-2,y-H,4,H,'#ffffff70')
+ }
  if(k===3)box(x-w/2,y-9,w,5,'#fcf2cc')
 }
 function tree(x,y){
  box(x-3,y-18,6,20,'#87564e');dot(x,y-25,15,'#225b59');dot(x-4,y-30,12,'#599e6a');dot(x-6,y-34,6,'#96c76f')
 }
 function city(){
+ let first=district()*4
  box(0,233,420,250,'#80aa7e');box(0,471,420,16,'#e3c99a')
  for(let x of [0,190,390])box(x,233,x===190?40:30,237,'#51616b')
  for(let y of [310,442]){box(0,y,420,25,'#51616b');for(let j=0;j<420;j+=28)box(j,y+11,13,2,'#f6d68d')}
  for(let i=0;i<4;i++){
- let x=i%2?309:111,y=i<2?291:422,h=s.done[i]
+ let x=i%2?309:111,y=i<2?291:422,h=s.done[first+i]
  box(x-64,y-24,128,33,'#e3cd9b')
  if(h){
- c.save();c.translate(x,y);c.scale(.56,i<2?.44:.29)
- h.forEach((o,j)=>floorAt(o.x*.45,-j*H,i,j))
+ c.save();c.translate(x,y);c.scale(.56,min(i<2?.44:.29,(i<2?164:104)/(h.length*H)))
+ h.forEach((o,j)=>floorAt(o.x*.45,-j*H,first+i,j))
  let top=h.at(-1).x*.45
- poly([[top-70,-h.length*H],[top,-h.length*H-32],[top+70,-h.length*H]],lots[i].trim)
+ poly([[top-70,-h.length*H],[top,-h.length*H-32],[top+70,-h.length*H]],lots[first+i].trim)
  c.restore()
  }else{
- box(x-57,y-55,114,49,i===s.done.length?'#ffce77':'#1c3948')
- text(i===s.done.length?'Стройка':'Участок '+(i+1),x,y-24,14,i===s.done.length?'#203949':'#d7edd8')
+ box(x-57,y-55,114,49,first+i===s.done.length?'#ffce77':'#1c3948')
+ text(first+i===s.done.length?'Стройка':'Участок '+(first+i+1),x,y-24,14,first+i===s.done.length?'#203949':'#d7edd8')
  }
  tree(x-67,y);tree(x+63,y+5)
  }
  box(12,15,396,85,'#173348ee')
- text(s.mode==='won'?'Квартал заселён!':'Береговой квартал',210,50,25,'#ffe0a0')
- text(s.done.length+' / 4 домов  ·  '+totals().people+' жильцов',210,80,17,'#c4fff4')
+ text(s.mode==='won'?(s.extended?'Город заселён!':'Квартал заселён!'):districts[district()],210,50,25,'#ffe0a0')
+ text(s.done.length+' / '+count()+' домов  ·  '+totals().people+' жильцов',210,80,17,'#c4fff4')
  box(37,500,346,43,'#12334be8')
- text(s.mode==='won'?'Победа · 25 этажей':plot().name+' · '+plot().n+' этажей',210,528,19,'#fff2d3')
+ text(s.mode==='won'?(s.extended?'Победа · 89 этажей':'Победа · 25 этажей'):plot().name+' · '+plot().n+' этажей',210,528,19,'#fff2d3')
 }
 function build(){
  let n=s.stack.length,k=s.done.length,p=plot(),y=roof(),base=y+n*H,t=s.t*dt,drift=sway(t)
+ if(k>=4){
+ for(let j=0;j<(k>9?98:50);j++){
+ let y=(j*73+t*(k<8?260:46))%550,x=(j*89+60*sin(y/100+j)+t*(k>9?115:20))%420
+ if(k<8)line(x,y,x-5,y+14,'#d1efffaa',1.5)
+ else dot(x,y,1+j%3*.6,'#ffffffbb')
+ }
+ }
  box(0,base,420,90,'#6c9f70');box(0,base+35,420,28,'#546778')
  box(mid-p.w/2-12,base,p.w+24,20,'#485666');box(mid-p.w/2-12,base,p.w+24,6,'#fae6c1')
  tree(29,base+17);tree(393,base+10)
@@ -277,22 +357,32 @@ function build(){
  }
  box(8,8,404,34,'#153047e8')
  text(p.name+'   '+n+'/'+p.n+'  ·  '+n*3+' м',210,31,17,'#fff5da')
- if(paused||s.mode==='lost'){
+ if(paused||s.mode==='lost'||s.mode==='audit'){
  box(30,202,360,104,'#142e44f5')
- text(paused?'Пауза':'Третий промах',210,245,26,'#ffd080')
+ text(paused?'Пауза':s.mode==='audit'?'Дом не принят':'Третий промах',210,245,26,'#ffd080')
  text(paused?'Продолжите, когда готовы':'Готовые дома сохранены',210,279,17,'white')
  }
 }
 function ui(){
- let id=[s.mode,paused,s.info,s.stack.length,s.done.length,s.miss,best].join('/')
+ let id=[s.mode,paused,s.info,s.stack.length,s.done.length,s.miss,best,s.service,s.stock,s.armed,s.extended].join('/')
  if(hudKey===id)return
  hudKey=id
  let a=totals()
+ let k=min(s.done.length,count()-1)
+ $('zone').textContent=districts[district()]+' · '+s.done.length+'/'+count()+' домов'+(s.mode==='won'?'':' · '+weather[k])
+ $('service').hidden=!s.extended||s.mode!=='city'
+ for(let [j,id] of ['wind','homes','brace'].entries())$(id).className=s.service===j?'chosen':''
+ $('tour').hidden=s.extended||s.mode!=='won'
+ $('requirements').hidden=!s.extended||s.mode==='won'
+ $('requirements').textContent=!s.extended?'':plot().name+' · '+s.stack.length+'/'+plot().n+' эт. · жильцы '+current()+'/'+plot().goal+' · наклон '+Math.ceil(abs(mean(s.stack)))+' ≤ '+limit()
+ $('calm').hidden=!s.extended||!active()
+ $('calm').disabled=paused||!s.stock||s.mode!=='swing'
+ $('calm').textContent=(s.armed?'✓ Штиль включён':'C · Штиль')+' × '+s.stock
  $('score').textContent=a.points;$('pop').textContent=a.people;$('miss').textContent=s.miss+' / 3'
  $('best').textContent='Рекорд '+best
- $('bar').style.width=((s.done.length+s.stack.length/plot().n)*25)+'%'
+ $('bar').style.width=((s.done.length+s.stack.length/plot().n)*100/count())+'%'
  $('msg').textContent=s.info||(s.mode==='city'?'Следующий участок · '+plot().name:'Совместите точку с центром опоры')
- $('go').textContent=paused?'Продолжить':{city:'Строить',swing:'Сбросить',fall:'В полёте',miss:'Промах',lost:'Повторить',won:'Новый квартал'}[s.mode]
+ $('go').textContent=paused?'Продолжить':{city:'Строить',swing:'Сбросить',fall:'В полёте',miss:'Промах',lost:'Повторить',audit:'К выбору',won:'Новый квартал'}[s.mode]
  $('go').disabled=!paused&&!!s.drop
  $('pause').disabled=!active()||paused
  $('retry').disabled=['city','won'].includes(s.mode)

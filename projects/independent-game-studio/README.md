@@ -49,3 +49,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Дом на ветру 1.0 • 2026-12-24 Baku
 
 [Offline build](games/wind-house/README.md) for concept 08 on this branch. Earlier counts are historical. [Chromium QA PASS](games/wind-house/STATUS.md). No deployment or formal release. SHA-256 fa31e06f8ccfa147491afe663f62ff7bcf3688ee5923b00ce9ac95d43a572234
+
+## Wind House 1.1 · 24 декабря 2026
+
+[Три района и погода](games/wind-house/README.md). [Проверки Chromium](games/wind-house/STATUS.md). Кандидат на ручную проверку. SHA-256 cb521db5f65df46e27e5d36f0eddbe041cd4c3831a9c5f8a0c7a942e0fb48444

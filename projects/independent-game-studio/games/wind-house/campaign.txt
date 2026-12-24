@@ -1,0 +1,17 @@
+360 [360, 745.1875]
+800 [800, 285.1875]
+PASS legacy airborne and won, JSON roundtrip, bad import, mobile
+1 ['city', {'points': 850, 'people': 50}]
+2 ['city', {'points': 1975, 'people': 115}]
+3 ['city', {'points': 3700, 'people': 210}]
+4 ['won', {'points': 6025, 'people': 335}]
+5 ['city', {'points': 7150, 'people': 410}]
+6 ['city', {'points': 8575, 'people': 490}]
+7 ['city', {'points': 10600, 'people': 600}]
+8 ['city', {'points': 12925, 'people': 743}]
+9 ['city', {'points': 14350, 'people': 823}]
+10 ['city', {'points': 16375, 'people': 933}]
+11 ['city', {'points': 19000, 'people': 1093}]
+12 ['won', {'points': 22225, 'people': 1263}]
+PASS keyboard 89 floors controlled frames, reload every lot and replay
+PASS population, tilt, retry, services and 30/60/120 Hz across 8 new sites

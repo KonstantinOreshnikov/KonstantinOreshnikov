@@ -140,7 +140,7 @@
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
     },
-    {"id": "wind-house", "canonical_path": "projects/independent-game-studio/games/wind-house", "current_verified_release": null, "latest_development_candidate": "1.0", "source_path": "projects/independent-game-studio/games/wind-house/WindHouse.html", "sha256": "fa31e06f8ccfa147491afe663f62ff7bcf3688ee5923b00ce9ac95d43a572234", "qa_status": "Offline Chromium PASS, physical devices untested"}
+    {"id": "wind-house", "canonical_path": "projects/independent-game-studio/games/wind-house", "current_verified_release": null, "latest_development_candidate": "1.1", "source_path": "projects/independent-game-studio/games/wind-house/WindHouse.html", "sha256": "cb521db5f65df46e27e5d36f0eddbe041cd4c3831a9c5f8a0c7a942e0fb48444", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }
