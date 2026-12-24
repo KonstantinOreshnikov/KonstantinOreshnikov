@@ -1,0 +1,278 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Парные огни • Ночная пристань</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff5e3;background:radial-gradient(ellipse at 40% 20%,#323257,#10142c 74%);font:16px system-ui;min-height:100svh}
+main{margin:auto;width:min(100%,755px);padding:14px;display:grid;grid-template-columns:minmax(0,360px) minmax(245px,1fr);gap:18px}
+canvas{width:100%;display:block;border-radius:19px;border:2px solid #78688e}
+aside{display:flex;flex-direction:column;gap:14px}
+h1{font-size:clamp(22px,4vw,36px);margin:0;color:#ffce83;letter-spacing:-1px}
+header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+section div,#preview{background:#222441;padding:10px;border-radius:12px;flex:1;font-size:14px}
+b{display:block;color:#84edd8;font:bold 22px monospace}#preview{display:flex;align-items:center;justify-content:space-between;flex:none}
+#pair{font-size:26px;letter-spacing:4px}button{flex:1;background:#3b395d;color:white;min-height:48px;border:1px solid #72698f;font:bold 16px system-ui;border-radius:12px;cursor:pointer;user-select:none;touch-action:manipulation}
+button:active{background:#726598}#go{background:#ffd285;color:#242439;flex:1.4}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#pad button{font-size:23px}#pad #drop{grid-column:2/4;background:#77dec9;color:#132535;font-size:16px}
+p,small{font-size:15px;line-height:1.48;color:#cccbe3;margin:0}#msg{color:#ffcc84;min-height:22px;font-weight:bold}
+@media(max-width:650px) and (orientation:portrait){main{padding:7px;gap:7px;grid-template-columns:minmax(0,1fr) 116px}aside{display:contents}header,nav,#pad,p,small{grid-column:1/3}header{grid-row:1}canvas{grid-column:1;grid-row:2/6;width:min(100%,28svh);justify-self:center}section{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch}section div,#preview{padding:6px}#preview{grid-column:2;grid-row:3;display:block}#pair{display:block}#msg{grid-column:2;grid-row:4;font-size:14px}#pad button,button{min-height:44px}b{font-size:18px}small,p{font-size:14px}}
+@media(orientation:landscape) and (max-height:680px){main{grid-template-columns:46svh 1fr;gap:9px;padding:6px}aside{gap:5px}section div,#preview{padding:4px}button{min-height:44px}h1{font-size:21px}}
+</style>
+<main><canvas width=640 height=1280 aria-label="Восемь столбцов и шестнадцать рядов фонарей"></canvas>
+<aside><header><h1>Парные огни</h1><span id=place></span></header>
+<section><div>Уровень<b id=level></b></div><div>Метки<b id=count></b></div><div>Очки<b id=points></b></div></section>
+<div id=preview>Следом <span id=pair></span></div><div id=msg role=status></div>
+<nav><button id=go>Начать</button><button id=again>↻ Уровень</button><button id=new>Сначала</button></nav>
+<div id=pad><button id=left aria-label="Влево">◀︎</button><button id=turn aria-label="Повернуть">↻</button><button id=right aria-label="Вправо">▶︎</button><button id=down aria-label="На шаг вниз">▼</button><button id=drop>Сбросить вниз</button></div>
+<p>Помогите светлячкам Луме и Тишу погасить фонари в золотых рамках. Соедините четыре или больше одинаковых знаков по горизонтали или вертикали.</p>
+<p>Целые пары держатся вместе. Когда один огонь гаснет, второй падает. За каждую следующую волну каскада очки умножаются.</p>
+<small>← → сдвиг · ↑ поворот · ↓ шаг вниз · пробел сброс · P пауза · Enter старт</small><small id=save></small></aside></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
+c.scale(2,2)
+const colors=['#ff899b','#6be7d4','#ffcf61'],sign=['●','◆','▲'],names=['Причал','Каналы','Пагода','Фестиваль','Рассвет']
+const interval=[1000,820,675,540,420],key='twinlights.1',dirs=[[1,0],[0,1],[-1,0],[0,-1]]
+let s,paused=false,stamp=0,note='',sig=''
+function rng(a,n){a.seed=(Math.imul(1664525,a.seed)+1013904223)>>>0;return Math.floor(a.seed*n/4294967296)}
+function pair(a){let x=rng(a,3);return [x,(x+1+rng(a,2))%3]}
+function stage(n=0,seed=42,bank=0){
+ let a={v:1,n,seed,initial:seed,bank,score:bank,phase:'ready',board:Array(128).fill(null),piece:null,chain:0,timer:0,serial:0}
+ let order=[[3,4],[1,2,5,6],[0,2,3,5,6],[0,1,3,4,6,7],[0,1,2,3,4,5,6,7]][n]
+ a.next=pair(a)
+ let offset=rng(a,3),flip=rng(a,2)?1:2
+ order.forEach((x,i)=>{
+ let color=n===0?a.next[i]:(offset+i*flip)%3
+ let height=n<2?3:2+rng(a,2)
+ for(let y=16-height;y<16;y++)a.board[8*y+x]={color,id:0}
+ })
+ return a
+}
+function coords(p){
+ let [dx,dy]=dirs[p.rot]
+ return [[p.x,p.y],[p.x+dx,p.y+dy]]
+}
+function fits(p,a=s){return coords(p).every(([x,y])=>x>=0&&x<8&&y>=0&&y<16&&!a.board[8*y+x])}
+function remaining(a=s){return a.board.filter(o=>o&&o.id===0).length}
+function lines(board){
+ let hits=new Set()
+ for(let i=0;i<128;i++)if(board[i])for(let d of [1,8]){
+ let end=d===1?i-i%8+8:128,k=i
+ while(k<end&&board[k]?.color===board[i].color)k+=d
+ if(k-i>=4*d)for(let j=i;j<k;j+=d)hits.add(j)
+ }
+ return hits
+}
+function valid(a){
+ const int=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m
+ const duo=v=>Array.isArray(v)&&v.length===2&&v.every(k=>int(k,2))&&v[0]!==v[1]
+ if(!a||a.v!==1||!int(a.n,4)||!int(a.seed,4294967295)||!int(a.initial,4294967295)||!int(a.score,1e9)||!int(a.bank,a.score)||!int(a.serial,1e7)||!int(a.chain,32)||!duo(a.next))return false
+ if(!['ready','fall','flash','settle','lost','clear','won'].includes(a.phase)||!Number.isFinite(a.timer)||a.timer<0||a.timer>1000)return false
+ if(!Array.isArray(a.board)||a.board.length!==128)return false
+ let original=stage(a.n,a.initial),ids=new Map()
+ for(let i=0;i<128;i++){
+ let o=a.board[i]
+ if(o===null)continue
+ if(!o||!int(o.color,2)||!int(o.id,a.serial))return false
+ if(!o.id){if(original.board[i]?.color!==o.color)return false;continue}
+ if(ids.has(o.id)){
+ let prev=ids.get(o.id)
+ if(prev===-1||!(i-prev===8||i-prev===1&&i%8!==0)||a.board[prev].color===o.color)return false
+ ids.set(o.id,-1)
+ }else ids.set(o.id,i)
+ }
+ let p=a.piece
+ if(a.phase==='fall')return !!p&&int(p.rot,3)&&int(p.x,7)&&int(p.y,15)&&duo(p.colors)&&fits(p,a)&&remaining(a)>0&&!lines(a.board).size
+ if(p!==null)return false
+ if(a.phase==='flash')return lines(a.board).size>0&&a.chain>0
+ if(a.phase==='settle')return true
+ if(a.phase==='lost')return !!(a.board[3]||a.board[4])&&remaining(a)>0
+ if(a.phase==='ready')return a.serial===0&&remaining(a)===remaining(original)
+ return !remaining(a)&&a.phase===(a.n===4?'won':'clear')
+}
+function restore(){
+ for(let k of [key,key+'.bak']){
+ try{let raw=localStorage.getItem(k)
+ if(!raw)continue
+ let a=JSON.parse(raw)
+ if(valid(a)){if(k!==key)note='Загружена резервная копия. ';return a}
+ note='Повреждённая запись пропущена. '
+ }catch{note='Запись недоступна. '}
+ }
+ return stage()
+}
+s=restore()
+const active=()=>['fall','flash','settle'].includes(s.phase)
+paused=active()
+function save(){
+ try{
+ let raw=JSON.stringify(s),old=localStorage.getItem(key)
+ if(raw!==old){
+ if(old)try{if(valid(JSON.parse(old)))localStorage.setItem(key+'.bak',old)}catch{}
+ localStorage.setItem(key,raw)
+ }
+ $('save').textContent=note+'Автосохранение · 1.0'
+ }catch{$('save').textContent='Нет доступа к сохранению'}
+}
+function spawn(){
+ s.timer=0;s.chain=0
+ let p={x:3,y:0,rot:0,colors:s.next}
+ if(!fits(p)){s.phase='lost';s.piece=null;return}
+ s.piece=p;s.next=pair(s);s.phase='fall'
+}
+function shift(dx,dy){
+ let p={...s.piece,x:s.piece.x+dx,y:s.piece.y+dy}
+ if(!fits(p))return false
+ s.piece=p;return true
+}
+function rotate(){
+ for(let [dx,dy] of [[0,0],[-1,0],[1,0],[0,-1],[0,1]]){
+ let p={...s.piece,rot:(s.piece.rot+1)%4,x:s.piece.x+dx,y:s.piece.y+dy}
+ if(fits(p)){s.piece=p;return true}
+ }
+ return false
+}
+function gravity(){
+ let groups=new Map()
+ for(let i=127;i>=0;i--){
+ let id=s.board[i]?.id
+ if(!id)continue
+ if(!groups.has(id))groups.set(id,[])
+ groups.get(id).push(i)
+ }
+ let moved=false
+ for(let [id,list] of groups){
+ if(list.every(i=>i<120&&(!s.board[i+8]||s.board[i+8].id===id))){
+ for(let i of list){s.board[i+8]=s.board[i];s.board[i]=null}
+ moved=true
+ }
+ }
+ return moved
+}
+function scan(){
+ s.timer=0
+ if(lines(s.board).size){s.chain++;s.phase='flash'}
+ else if(!remaining())s.phase=s.n===4?'won':'clear'
+ else spawn()
+}
+function lock(){
+ let p=s.piece;s.serial++
+ coords(p).forEach(([x,y],i)=>s.board[8*y+x]={color:p.colors[i],id:s.serial})
+ s.piece=null;scan()
+}
+function advance(){
+ s.timer=0
+ if(s.phase==='fall'){if(!shift(0,1))lock()}
+ else if(s.phase==='flash'){
+ for(let i of lines(s.board)){s.score+=(s.board[i].id?20:100)*s.chain;s.board[i]=null}
+ s.phase='settle'
+ }else if(s.phase==='settle'&&!gravity())scan()
+}
+function action(k){
+ if(paused||s.phase!=='fall')return
+ if(k==='left'||k==='right')shift(k==='left'?-1:1,0)
+ if(k==='down')advance()
+ if(k==='turn')rotate()
+ if(k==='drop'){while(shift(0,1)){}lock()}
+ save()
+}
+function start(){
+ if(active())paused=!paused
+ else{
+ if(s.phase==='clear')s=stage(s.n+1,s.seed,s.score)
+ else if(s.phase==='lost')s=stage(s.n,s.initial,s.bank)
+ else if(s.phase==='won')s=stage(0,Date.now()>>>0)
+ paused=false;spawn()
+ }
+ save()
+}
+function reset(all){
+ if(active()&&!confirm(all?'Сбросить всё прохождение?':'Повторить текущий уровень?'))return
+ s=all?stage(0,Date.now()>>>0):stage(s.n,s.initial,s.bank);paused=false;note='';save()
+}
+$('go').onclick=start;$('new').onclick=()=>reset(true);$('again').onclick=()=>reset(false)
+for(let k of ['left','right','turn','down','drop'])$(k).onclick=()=>action(k)
+const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'turn',ArrowDown:'down',Space:'drop'}
+onkeydown=e=>{
+ if(e.code in keys){e.preventDefault();if(!e.repeat||['left','right','down'].includes(keys[e.code]))action(keys[e.code])}
+ if(['Enter','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)start()}
+}
+function pause(){if(active())paused=true;save()}
+onblur=pause;onpagehide=pause;document.onvisibilitychange=()=>{if(document.hidden)pause()}
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function text(v,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(v,x,y)}
+function tile(i,o,flash=false,ghost=false){
+ let x=i%8*40+20,y=Math.floor(i/8)*40+20,col=colors[o.color]
+ if(ghost){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(x-14,y-14,28,28);return}
+ if(o.id===0){
+ box(x-19,y-19,38,38,'#ffda83');box(x-17,y-17,34,34,'#362845')
+ box(x-7,y-19,14,4,'#fffbbe');box(x-7,y+15,14,4,'#fffbbe')
+ }
+ let r=o.id?17:14
+ dot(x,y+2,r,'#17172f');dot(x,y,r,flash?'#fff':col)
+ dot(x-6,y-8,3,'#fff9')
+ text(sign[o.color],x,y+6,16,'#25223e')
+}
+function draw(t){
+ let g=c.createLinearGradient(0,0,0,640)
+ g.addColorStop(0,'#10142e');g.addColorStop(.65,['#3e3261','#264672','#472a4b','#71314a','#7b4a65'][s.n]);g.addColorStop(1,'#ce7967')
+ box(0,0,320,640,g)
+ for(let j=0;j<48;j++)dot(j*71%320,j*j%421,1,'#ffeecc80')
+ dot(237,157,46,'#ffe6a114');dot(237,157,34,'#ffe6a12d')
+ for(let j=0;j<9;j++){
+ let x=j*42-12,y=450+28*Math.sin(j*5)
+ box(x,y,40,200,'#18193270')
+ for(let i=0;i<6;i++)box(x-6+i*4,y-4-i*4,52-i*8,4,'#13163466')
+ for(let i=0;i<3;i++)box(x+5+i*11,y+8,5,9,'#ffbb7945')
+ }
+ for(let i=0;i<128;i++)box(i%8*40,Math.floor(i/8)*40,39,39,'#080f231a')
+ for(let i=0;i<8;i++)box(i*40,0,1,640,'#eeeeff13')
+ for(let i=0;i<16;i++)box(0,i*40,320,1,'#eeeeff13')
+ let hits=s.phase==='flash'?lines(s.board):new Set()
+ function links(i,j){let x=i%8*40+20,y=Math.floor(i/8)*40+20
+ box(x-6,y-6,j===i+1?52:12,j===i+8?52:12,'#e8deff')}
+ s.board.forEach((o,i)=>{
+ if(!o?.id)return
+ if(i%8!==7&&s.board[i+1]?.id===o.id)links(i,i+1)
+ if(s.board[i+8]?.id===o.id)links(i,i+8)
+ })
+ s.board.forEach((o,i)=>{if(o)tile(i,o,hits.has(i)&&s.timer%160<95)})
+ if(s.piece){
+ let p={...s.piece}
+ while(fits({...p,y:p.y+1}))p.y++
+ for(let ghost of [true,false]){
+ let ix=coords(ghost?p:s.piece).map(([x,y])=>x+8*y)
+ if(!ghost)links(Math.min(...ix),Math.max(...ix))
+ ix.forEach((i,j)=>tile(i,{id:-1,color:p.colors[j]},false,ghost))
+ }
+ }
+ let title=paused?'Пауза':{ready:names[s.n],clear:'Огни погасли',lost:'Вход закрыт',won:'Пристань спит'}[s.phase]
+ if(title){
+ box(14,182,292,150,'#10142eed');box(14,182,292,3,'#ffd586')
+ for(let j=0;j<2;j++){
+ let x=126+j*68,y=223+4*Math.sin(t/400+j*3)
+ for(let d of [-1,1]){dot(x+d*16,y-7,9,'#dbf0ff77');dot(x+d*6,y-16,3,colors[j])}
+ dot(x,y,15,colors[j]);for(let d of [-1,1])dot(x+d*6,y-1,2.6,'#11152f')
+ }
+ text(title,160,276,25,'#ffd686')
+ text(s.phase==='ready'?'Лума и Тиш · '+(s.n+1)+' / 5':s.score+' очков',160,307,16,'#fff2db')
+ }
+}
+function hud(){
+ let k=[s.n,s.phase,s.score,s.chain,paused,s.next,remaining()].join('/')
+ if(sig===k)return
+ sig=k;$('place').textContent=names[s.n];$('level').textContent=s.n+1+' / 5';$('count').textContent=remaining();$('points').textContent=s.score
+ $('pair').innerHTML=s.next.map(i=>'<span style="color:'+colors[i]+'">'+sign[i]+'</span>').join('')
+ $('go').textContent=paused?'Продолжить':active()?'Ⅱ Пауза':{ready:'Начать',lost:'Повторить',clear:'Дальше',won:'Новая игра'}[s.phase]
+ $('msg').textContent=paused?'На паузе':s.phase==='lost'?'Вход закрыт':s.phase==='won'?'Победа!':s.phase==='clear'?'Пройдено':s.chain?'Каскад ×'+s.chain:'Темп '+(s.n+1)+' / 5'
+}
+function frame(t){
+ let dt=Math.min(150,t-stamp);stamp=t
+ if(!paused&&active()){
+ s.timer+=dt
+ let limit=s.phase==='fall'?interval[s.n]:s.phase==='flash'?370:95
+ if(s.timer>=limit){advance();save()}
+ }
+ draw(t);hud();requestAnimationFrame(frame)
+}
+save();requestAnimationFrame(frame)
+</script></html>

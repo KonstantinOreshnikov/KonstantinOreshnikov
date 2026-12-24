@@ -61,3 +61,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 
 ## Genesis of Worlds — owner playtest / release readiness HOLD
 [14 pre-v1.0 work packages and future ideas](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). v0.9 Mars Beginner owner completion verified by screenshot; ×5 freezes reported; UX/acceptance open. Main v0.9; separate PR #42 automated CI PASS, not merged. Documentation only; no implementation until owner command.
+
+## Парные огни 1.0 • 2026-12-24 Baku
+
+[Offline build](games/twin-lights/README.md) for concept 03 on this branch. Earlier counts are historical. [Chromium QA PASS](games/twin-lights/STATUS.md). No deployment or formal release. SHA-256 27e9127b3081fe9dbc486f199a61a79e24b93cfd71196f4f5cdd0d28edc0a996

@@ -1,0 +1,6 @@
+42 [(0, 'clear', 1, 640, 0), (1, 'clear', 2, 1920, 0), (2, 'clear', 6, 3440, 0), (3, 'clear', 9, 5040, 0), (4, 'won', 14, 7200, 0)]
+1 [(0, 'clear', 1, 640, 0), (1, 'clear', 4, 1920, 0), (2, 'clear', 10, 3280, 0), (3, 'clear', 13, 4880, 0), (4, 'won', 22, 7720, 0)]
+7 [(0, 'clear', 1, 640, 0), (1, 'clear', 4, 1920, 0), (2, 'clear', 23, 3680, 0), (3, 'clear', 10, 5280, 0), (4, 'won', 44, 9240, 0)]
+2026 [(0, 'clear', 1, 640, 0), (1, 'clear', 3, 1920, 0), (2, 'clear', 4, 3440, 0), (3, 'clear', 9, 4960, 0), (4, 'won', 12, 7120, 0)]
+PASS cross, wrap, walls, floor, occupied spawn, bond, orphan, flash and gravity reload, cascade x2
+PASS backup recovery, six double-corruption fixtures, zero page errors

@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Парные огни 1.0 • 2026-12-24 Baku
+
+[Offline build](games/twin-lights/README.md) for concept 03 on this branch. Earlier counts are historical. [Chromium QA PASS](games/twin-lights/STATUS.md). No deployment or formal release. SHA-256 27e9127b3081fe9dbc486f199a61a79e24b93cfd71196f4f5cdd0d28edc0a996
