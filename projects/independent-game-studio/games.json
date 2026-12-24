@@ -140,7 +140,7 @@
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
     },
-    {"id": "twin-lights", "canonical_path": "projects/independent-game-studio/games/twin-lights", "current_verified_release": null, "latest_development_candidate": "1.1", "source_path": "projects/independent-game-studio/games/twin-lights/TwinLights.html", "sha256": "e0bfebacdc009f6c73f1aad1eb1aefbb0ecd8483218a9c704fdcd976647eb7e9", "qa_status": "Offline Chromium PASS, physical devices untested"}
+    {"id": "twin-lights", "canonical_path": "projects/independent-game-studio/games/twin-lights", "current_verified_release": null, "latest_development_candidate": "1.1.1", "source_path": "projects/independent-game-studio/games/twin-lights/TwinLights.html", "sha256": "d1444c2df981b6dc6820e2abebb67755e4c2ecbf621bee2ad07a548aad88a950", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }

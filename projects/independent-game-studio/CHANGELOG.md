@@ -141,3 +141,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Twin Lights 1.1 · 24 декабря 2026
 
 [Десять остановок, резерв и пошаговая игра](games/twin-lights/README.md). [Проверки Chromium](games/twin-lights/STATUS.md). Кандидат на ручную проверку. SHA-256 e0bfebacdc009f6c73f1aad1eb1aefbb0ecd8483218a9c704fdcd976647eb7e9
+
+## Twin Lights 1.1.1
+
+[Изменения](games/twin-lights/CHANGELOG.md). [QA](games/twin-lights/STATUS.md). SHA-256 d1444c2df981b6dc6820e2abebb67755e4c2ecbf621bee2ad07a548aad88a950

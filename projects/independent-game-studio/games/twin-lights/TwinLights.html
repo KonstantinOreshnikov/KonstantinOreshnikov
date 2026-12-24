@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Парные огни • Две пристани 1.1</title>
+<title>Twin Lights</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fff5e3;background:radial-gradient(ellipse at 40% 20%,#323257,#10142c 74%);font:16px system-ui;min-height:100svh}
 main{margin:auto;width:min(100%,755px);padding:14px;display:grid;grid-template-columns:minmax(0,360px) minmax(245px,1fr);gap:18px}
@@ -21,19 +21,49 @@ p,small{font-size:15px;line-height:1.48;color:#cccbe3;margin:0}#msg{color:#ffcc8
 footer{display:flex;gap:6px}#goal{color:#8ce8dc;font-size:14px}
 @media(max-width:650px) and (orientation:portrait){#route,footer,#goal{grid-column:1/-1}#goal{grid-column:2;grid-row:5;font-size:13px}#route{grid-row:6}main{gap:6px}#msg{min-height:18px}canvas{width:min(100%,26svh)}}
 @media(orientation:landscape) and (max-height:490px){button,#tools button{min-height:34px;font-size:14px}#pad button{font-size:17px}aside{gap:4px}#msg,#goal{font-size:13px;min-height:15px}#route span{padding:1px 0}#preview{padding:1px 6px}b{font-size:17px}}
+body{background:radial-gradient(ellipse at 35% 40%,#35315c,#0a1027 76%)}
+main{width:min(100%,885px);grid-template-columns:minmax(0,min(48svh,445px)) minmax(275px,390px);padding:12px;gap:24px;justify-content:center}
+canvas{border:1px solid #a69be0;box-shadow:0 14px 70px #06091ca8}
+aside{gap:11px;min-width:0}h1{font-weight:900;color:#ffe6a4}
+#place{color:#b4c1fa}#lobby{font-size:15px}
+section div,#preview,details{border:1px solid #47466b;background:#1d2142}
+#preview{display:grid;grid-template-columns:1fr 1fr;gap:9px;text-align:center;color:#eeeaff;font-weight:700}
+#preview>div+div{border-left:1px solid #57567e}
+#pair,#reserve{display:flex;align-items:center;justify-content:center;gap:3px;height:48px;letter-spacing:0}
+.orb{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:radial-gradient(circle at 35% 17%,white,var(--ink) 39%,var(--ink) 60%,#1a1744 115%);color:#121431;font:bold 23px/1 system-ui;box-shadow:0 0 10px #ffffff20}
+#go{background:linear-gradient(#ffe6a5,#ffbd59)}
+#pad #drop{background:linear-gradient(#a3fff3,#5cd2be)}
+#msg,#goal{font-size:16px}#goal{color:#f9d891}
+details{border-radius:12px;padding:0 10px}summary{cursor:pointer;padding:11px 0;font-weight:700}details p,details small{display:block;padding-bottom:10px}
+#route{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:10px}
+#route span{font-size:16px;padding:8px 0;background:#303254;color:#c2c3d8}
+#route .now{background:#534471;color:white}#route .medal{color:#ffda78}
+#tools button{min-height:45px}
+@media(max-width:650px) and (orientation:portrait){
+main{padding:5px;grid-template-columns:minmax(0,1fr) 96px;gap:5px}
+canvas{width:min(100%,33svh);align-self:center}section{gap:5px}section div{padding:6px}b{font-size:17px}
+#preview{display:grid;grid-template-columns:1fr;gap:5px;padding:5px 1px;font-size:13px}
+#preview>div+div{border:0;border-top:1px solid #4b4b72;padding-top:6px}
+.orb{width:39px;height:39px;font-size:21px}
+#msg,#goal{font-size:14px;line-height:1.25;padding:4px}#msg{align-self:center}
+#tools button,button{min-height:44px}details{grid-column:1/3}h1{font-size:25px}
+#again,#new{font-size:14px}
+}
+@media(orientation:landscape) and (max-height:680px){
+main{grid-template-columns:47svh minmax(0,1fr);gap:9px;padding:5px}aside{gap:4px}#preview{padding:2px;font-size:13px}#preview>div{display:flex;align-items:center;justify-content:space-evenly}#pair,#reserve{height:35px}.orb{width:32px;height:32px;font-size:18px}#tools button{min-height:35px}#msg,#goal{font-size:13px}}
 </style>
 <main><canvas width=640 height=1280 aria-label="Восемь столбцов и шестнадцать рядов фонарей"></canvas>
-<aside><header><h1>Парные огни</h1><span id=place></span></header>
+<aside><header><h1>Twin Lights</h1><span id=place></span></header>
 <section><div>Уровень<b id=level></b></div><div>Метки<b id=count></b></div><div>Очки<b id=points></b></div></section>
-<div id=route aria-label="Прогресс"></div><div id=preview>Следом <span id=pair></span></div><div id=msg role=status></div>
+<div id=preview><div>Следом<span id=pair></span></div><div>Резерв<span id=reserve></span></div></div><div id=msg role=status></div>
 <div id=goal></div><nav><button id=go>Начать</button><button id=again>↻ Уровень</button><button id=new>Сначала</button></nav>
 <div id=pad><button id=left aria-label="Влево">◀︎</button><button id=turn aria-label="Повернуть">↻</button><button id=right aria-label="Вправо">▶︎</button><button id=down aria-label="На шаг вниз">▼</button><button id=drop>Сбросить вниз</button></div>
 <nav id=tools><button id=hold>Резерв</button><button id=pace>Темп</button></nav>
-<p>Помогите светлячкам Луме и Тишу погасить фонари в золотых рамках. Соедините четыре или больше одинаковых знаков по горизонтали или вертикали.</p>
+<details id=levels><summary>Путь · <span id=award></span></summary><div id=route aria-label="Прогресс"></div><small>✓ Пройдено · ★ Награда за число пар</small></details><details id=help><summary>Правила и клавиши</summary><p>Помогите светлячкам Луме и Тишу погасить фонари в золотых рамках. Соедините четыре или больше одинаковых знаков по горизонтали или вертикали.</p>
 <p>Целые пары держатся вместе. Когда один огонь гаснет, второй падает. За каждую следующую волну каскада очки умножаются.</p>
 <p>С уровня 6 <i>✦</i> гасит соседей по кресту, лёд <i>Ⅱ</i> выдерживает первый удар. На уровнях 6–10 за серию от двух волн — ещё 150 очков за каждую волну после первой. Уложитесь в указанное число пар для звезды.</p>
 <small>C — отложить пару или обменять её один раз за ход. T — переключить пошаговое падение. </small>
-<small>← → сдвиг · ↑ поворот · ↓ шаг вниз · пробел сброс · P пауза · Enter старт</small><small id=save></small><footer><button id=out>Скачать JSON</button><button id=load>Открыть JSON</button><input id=file hidden type=file accept=".json"></footer></aside></main>
+<small>← → сдвиг · ↑ поворот · ↓ шаг вниз · пробел сброс · P пауза · Enter старт</small></details><small id=save></small><footer><button id=out>Скачать JSON</button><button id=load>Открыть JSON</button><input id=file hidden type=file accept=".json"></footer></aside></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
@@ -143,7 +173,7 @@ function save(){
  if(old)try{if(valid(JSON.parse(old)))localStorage.setItem(key+'.bak',old)}catch{}
  localStorage.setItem(key,raw)
  }
- $('save').textContent=note+'Автосохранение · 1.1'
+ $('save').textContent=note+'Автосохранение · 1.1.1'
  }catch{$('save').textContent='Нет доступа к сохранению'}
 }
 function spawn(){
@@ -256,7 +286,9 @@ $('file').onchange=async e=>{
  }catch{$('save').textContent='Неверный файл · партия сохранена'}
 }
 const keys={KeyC:'hold',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'turn',ArrowDown:'down',Space:'drop'}
+for(let el of [$('levels'),$('help')])el.ontoggle=()=>{if(el.open){pause();$(el.id==='help'?'levels':'help').open=false}}
 onkeydown=e=>{
+ if(e.target.tagName==='SUMMARY'&&['Space','Enter'].includes(e.code))return
  if(e.code==='KeyT'&&!e.repeat)$('pace').click()
  if(e.code in keys){e.preventDefault();if(!e.repeat||['left','right','down'].includes(keys[e.code]))action(keys[e.code])}
  if(['Enter','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)start()}
@@ -266,29 +298,66 @@ onblur=pause;onpagehide=pause;document.onvisibilitychange=()=>{if(document.hidde
 function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function text(v,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(v,x,y)}
+function soft(x,y,w,h,r,col){
+ c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+}
+function halo(x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');dot(x,y,r,g)
+}
+function jewel(x,y,r,col){
+ let g=c.createRadialGradient(x-r*.34,y-r*.52,0,x,y,r)
+ g.addColorStop(0,'#fff');g.addColorStop(.39,col);g.addColorStop(.74,col);g.addColorStop(1,'#33234e')
+ dot(x,y,r,g);dot(x-r*.45,y-r*.57,r*.14,'#ffffffdb')
+}
+function symbol(x,y,k,color){
+ c.fillStyle=color;c.beginPath()
+ if(k===0)c.arc(x,y,6.5,0,7)
+ else for(let [u,v] of k===1?[[0,-9],[8,0],[0,9],[-8,0]]:[[0,-8],[8,6],[-8,6]])c.lineTo(x+u,y+v)
+ c.closePath();c.fill()
+}
 function tile(i,o,flash=false,ghost=false){
  let x=i%8*40+20,y=Math.floor(i/8)*40+20,col=colors[o.color]
- if(ghost){c.strokeStyle=col;c.lineWidth=2;c.strokeRect(x-14,y-14,28,28);return}
+ if(ghost){
+ c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();c.arc(x,y,17,0,7);c.stroke()
+ symbol(x,y,o.color,col+'88');c.restore();return
+ }
+ halo(x,y,28,col+'80')
  if(o.id===0){
- box(x-19,y-19,38,38,'#ffda83');box(x-17,y-17,34,34,'#362845')
- box(x-7,y-19,14,4,'#fffbbe');box(x-7,y+15,14,4,'#fffbbe')
+ soft(x-19,y-19,38,38,8,o.ice?'#a7f6ff':'#ffcd63')
+ soft(x-17,y-17,34,34,7,'#322445')
+ for(let k of [-1,1])soft(x-6,y+17*k-1.5,12,3,1,'#fffbd8')
  }
- let r=o.id?17:14
- dot(x,y+2,r,'#17172f');dot(x,y,r,flash?'#fff':col)
- dot(x-6,y-8,3,'#fff9')
- text(sign[o.color],x,y+6,16,'#25223e')
+ let r=o.id?19:16
+ if(flash){halo(x,y,34,'#fff3a4');dot(x,y,r,'#fff')}
+ else jewel(x,y,r,col)
+ symbol(x,y+1,o.color,'#18132f')
  if(o.star||o.ice){
- box(x+3,y-20,16,16,o.ice?'#9ae9ff':'#ffdf78')
- text(o.ice?'Ⅱ':'✦',x+11,y-7,14,'#211833')
- if(o.ice){box(x-19,y-19,4,38,'#a2ebff');box(x-19,y+15,38,4,'#a2ebff')}
+ soft(x+2,y-20,18,16,4,o.ice?'#9ae9ff':'#ffdf78')
+ text(o.ice?'Ⅱ':'✦',x+11,y-7,15,'#17142d')
+ if(o.ice){soft(x-19,y-17,4,35,2,'#a2ebff');soft(x-17,y+14,34,5,2,'#a2ebff')}
  }
+}
+function sprite(x,y,k,t){
+ c.save();c.translate(x,y)
+ let col=colors[k];halo(0,0,46,col+'aa')
+ for(let d of [-1,1]){
+ c.save();c.scale(d,1);c.rotate(.1*Math.sin(t/180))
+ for(let j of [-1,1]){c.beginPath();c.ellipse(20,5+j*6,14,6,j*.54,0,7);c.fillStyle='#c4edffab';c.fill()}
+ c.beginPath();c.moveTo(5,-10);c.quadraticCurveTo(4,-23,12,-23);c.strokeStyle=col;c.lineWidth=2;c.stroke();dot(12,-23,3,col);c.restore()
+ }
+ jewel(0,1,18,col)
+ for(let d of [-1,1]){dot(d*7,0,3.3,'#171632');dot(d*7-1,-1,1,'white')}
+ c.strokeStyle='#24152e';c.beginPath();c.arc(0,4,4,0,Math.PI);c.stroke();c.restore()
 }
 function draw(t){
  let g=c.createLinearGradient(0,0,0,640)
  g.addColorStop(0,'#10142e');g.addColorStop(.65,['#3e3261','#264672','#472a4b','#71314a','#7b4a65','#35547f','#1d6880','#6a4488','#327471','#843757'][s.n]);g.addColorStop(1,'#ce7967')
  box(0,0,320,640,g)
  for(let j=0;j<48;j++)dot(j*71%320,j*j%421,1,'#ffeecc80')
- dot(237,157,46,'#ffe6a114');dot(237,157,34,'#ffe6a12d')
+ halo(237,157,97,'#ffe3a788');dot(237,157,32,'#ffe6a142')
+ for(let i=0;i<9;i++){let x=(i*123+7)%320,y=344+24*Math.sin(i*7)+6*Math.cos(t/2000+i)
+ halo(x,y,13,'#ffdc754a');dot(x,y,1.5,'#fff4ac')}
  for(let j=0;j<9;j++){
  let x=j*42-12,y=450+28*Math.sin(j*5)
  box(x,y,40,200,'#18193270')
@@ -317,13 +386,17 @@ function draw(t){
  }
  }
  let title=paused?'Пауза':{ready:names[s.n],clear:'Огни погасли',lost:'Вход закрыт',won:'Пристань спит'}[s.phase]
- if(title){
- box(14,182,292,150,'#10142eed');box(14,182,292,3,'#ffd586')
- for(let j=0;j<2;j++){
- let x=126+j*68,y=223+4*Math.sin(t/400+j*3)
- for(let d of [-1,1]){dot(x+d*16,y-7,9,'#dbf0ff77');dot(x+d*6,y-16,3,colors[j])}
- dot(x,y,15,colors[j]);for(let d of [-1,1])dot(x+d*6,y-1,2.6,'#11152f')
+ if(s.phase==='flash'){
+ for(let i of lit){
+ let x=i%8*40+20,y=Math.floor(i/8)*40+20
+ for(let j=0;j<6;j++){let a=j*Math.PI/3+s.timer/350,r=15+s.timer*.045
+ dot(x+r*Math.cos(a),y+r*Math.sin(a),1.8,'#fff5b3')}
  }
+ }
+ if(title){
+ soft(18,173,284,150,25,'#101432ee')
+ soft(92,174,136,3,1,'#ffe6a3')
+ for(let j=0;j<2;j++)sprite(113+j*94,220+4*Math.sin(t/400+j*3),j,t)
  text(title,160,276,25,'#ffd686')
  text(s.phase==='ready'?'Лума и Тиш · '+(s.n+1)+' / 10':s.score+' очков',160,307,16,'#fff2db')
  }
@@ -333,14 +406,17 @@ function hud(){
  if(sig===k)return
  sig=k;$('place').textContent=names[s.n];$('level').textContent=s.n+1+' / 10';$('count').textContent=remaining();$('points').textContent=s.score
  let done=s.n+Number(['clear','won'].includes(s.phase))
- $('route').innerHTML=names.map((name,i)=>'<span title="'+name+'" class="'+(i<done?'done ':'')+(i===s.n?'now ':'')+(s.medals&(1<<i)?'medal':'')+'">'+(s.medals&(1<<i)?'★':i<done?'✓':i+1)+'</span>').join('')
+ $('route').innerHTML=names.map((name,i)=>'<span title="'+name+'" class="'+(i<done?'done ':'')+(i===s.n?'now ':'')+(s.medals&(1<<i)?'medal':'')+'">'+((i+1)+(s.medals&(1<<i)?'★':i<done?'✓':''))+'</span>').join('')
  $('goal').textContent='Пар '+s.serial+' · ★ ≤ '+par[s.n]
  $('pace').textContent=s.calm?'Шаги → Авто':'Авто → Шаги'
  $('hold').disabled=paused||s.phase!=='fall'||s.used
- $('hold').innerHTML='Резерв '+(s.stash?s.stash.map(i=>'<span style="color:'+colors[i]+'">'+sign[i]+'</span>').join(''):'—')
- $('pair').innerHTML=s.next.map(i=>'<span style="color:'+colors[i]+'">'+sign[i]+'</span>').join('')
+ let icons=p=>p.map(i=>'<span class="orb" style="--ink:'+colors[i]+'">'+sign[i]+'</span>').join('')
+ $('hold').textContent=s.stash?'Обменять':'В резерв'
+ $('reserve').innerHTML=s.stash?icons(s.stash):'—'
+ $('pair').innerHTML=icons(s.next)
+ $('award').textContent='★ '+(s.medals.toString(2).split('1').length-1)+' / 10'
  $('go').textContent=paused?'Продолжить':active()?'Ⅱ Пауза':{ready:'Начать',lost:'Повторить',clear:'Дальше',won:'Новая игра'}[s.phase]
- $('msg').textContent=paused?'На паузе':s.phase==='lost'?'Вход закрыт':s.phase==='won'?'Победа!':s.phase==='clear'?'Пройдено':s.chain?'Каскад ×'+s.chain:s.calm?'По шагам':interval[s.n]+' мс / шаг'
+ $('msg').textContent=paused?'На паузе':s.phase==='ready'?'4 в ряд → гасим метки':s.phase==='lost'?'Вход закрыт':s.phase==='won'?'Победа!':s.phase==='clear'?'Пройдено':s.chain?'Каскад ×'+s.chain:s.calm?'По шагам':interval[s.n]+' мс / шаг'
 }
 function frame(t){
  let dt=Math.min(150,t-stamp);stamp=t
