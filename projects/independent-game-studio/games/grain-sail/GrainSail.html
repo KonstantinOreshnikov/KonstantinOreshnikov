@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Зерно и парус · 0.1</title>
+<title>Зерно и парус · 0.2</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% 15%,#274b48,#10272d 80%);color:#fff3d9;font:15px system-ui;min-height:100vh}
 main{max-width:1150px;margin:auto;padding:15px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -17,7 +17,7 @@ aside,section,#panel,#banner,#inspect,#help{display:flex;flex-direction:column;g
 #grid button{background:transparent;border:2px solid transparent;min-height:0;padding:0}
 #grid .picked,#grid button:focus-visible{border-color:#fff5ad;background:#fff3a417}
 #grid button:hover{border-color:#ffffff8c}
-#tabs{display:grid;grid-template-columns:1fr 1fr 1fr}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr)}#tabs button{padding:4px;font-size:13px}#panel svg{flex:none}#panel button{line-height:1.35}
 #choices{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 #choices button{text-align:left}#choices span{font-weight:400;font-size:13px;display:block}
 #banner{margin-bottom:10px;border-color:#d0a15c}
@@ -36,7 +36,7 @@ footer{margin:11px 0}hr{width:100%;border:0;border-top:1px solid #35555a}
 <div id=inspect></div>
 <div id=hint role=status></div>
 </section>
-<aside><nav id=tabs><button id=build>Стройка</button><button id=trade>Рынок</button><button id=voyage>Рейс</button></nav>
+<aside><nav id=tabs><button id=build>Стройка</button><button id=trade>Рынок</button><button id=voyage>Рейс</button><button id=league>Союз</button></nav>
 <div id=panel></div><hr><div id=goal></div><div id=forecast></div></aside></article>
 <section style="margin-top:12px"><div class=row><h2>Летопись</h2><small id=saved></small></div><div id=log></div></section>
 <footer class=row><button id=manual>Сохранить копию</button><button id=restore>Загрузить копию</button><button id=restart>Новое поселение</button></footer>
@@ -44,13 +44,13 @@ footer{margin:11px 0}hr{width:100%;border:0;border-top:1px solid #35555a}
 <p>Нажмите на клетку, затем на постройку. Западная опушка даёт лесорубу ещё 2 дерева, пойма в двух восточных столбцах даёт ещё 1 лён. Яркая точка означает, что работник на месте. В каждом производстве одно рабочее место. Назначайте и освобождайте людей на карте. На старте все хлебные мастерские уже работают.</p>
 <p>За день сначала идут заготовки, помол, выпечка и ткачество. Затем жители едят по хлебу на двоих с округлением вверх. Каждые четыре дня нужен отрез ткани на четырёх. Сытость даёт +2 настроения, голод −22. Одежда даёт +6 или −12 при нехватке. При настроении от 70 и свободном жилье каждые три дня приезжает человек. При голоде или настроении ниже 25 один уезжает. Последний уехавший означает поражение.</p>
 <p>Подать — монета за троих жителей на берегу с округлением вниз. Каждая мастерская и причал стоят монету в день даже без работника. Три вечера подряд в долгу ведут к банкротству. Выбор на 5-й и 13-й день останавливает часы. День вручную останавливает автопрокрутку. 1× — 3 секунды на день, 3× — одна секунда.</p>
-<p>Отправьте корабль не позднее 26-го дня. Из команды нужны двое свободных. В море они не платят подати и не едят из амбара. После возвращения они снова свободны. Отсчёт ведётся по завершённым дням. После победы можно продолжить без срока.</p></div></details>
+<p>Отправьте корабль не позднее 26-го дня. Из команды нужны двое свободных. В море они не платят подати и не едят из амбара. После возвращения они снова свободны. Отсчёт ведётся по завершённым дням. После победы можно продолжить без срока. На вкладке «Союз» откройте поселения. Каждый работающий цех занимает одного человека. Для устойчивой торговли постройте вторую избу, продавайте излишки и оставляйте одного моряка. При нехватке рабочих снимите их кнопкой в цехе. Цеха получают сырьё после деревни, перед ужином. Ледостав и ярмарка наступают на 5-й и 11-й день союза.</p></div></details>
 </main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
 ctx.scale(2,2)
-const key='grain.sail.01',resources=['wood','grain','flour','bread','flax','cloth'],labels={wood:'Дерево',grain:'Зерно',flour:'Мука',bread:'Хлеб',flax:'Лён',cloth:'Ткань'}
+const key='grain.sail.02',resources=['wood','grain','flour','bread','flax','cloth'],labels={wood:'Дерево',grain:'Зерно',flour:'Мука',bread:'Хлеб',flax:'Лён',cloth:'Ткань'}
 const prices=[1,1,2,1,2,5]
 const kinds=[
  ['Луг',0,0,'Свободная земля'],
@@ -65,38 +65,149 @@ const kinds=[
 ]
 const events=[
  ['Засуха','Три дня нивы дадут на 2 зерна меньше. Деревенский колодец можно углубить.','Углубить · 4 дерева','Беречь лес · принять засуху'],
- ['Шторм','На пристани прохудился навес. Если не укрыть товар, пропадут до 10 хлеба и 2 ткани.','Нанять плотника · 7 монет','Спасти людей · потерять товар']
+ ['Шторм','На пристани прохудился навес. Если не укрыть товар, пропадут до 10 хлеба и 2 ткани.','Нанять плотника · 7 монет','Спасти людей · потерять товар'],
+ ['Ледостав','На три дня остановится движение судов. Потратьте 2 инструмента на расчистку фарватера или ждите оттепели.','Расчистить · 2 инструмента','Переждать'],
+ ['Ярмарка','Устройте пир за 8 хлеба и получите +15 настроения или сдайте площадь за 14 монет с потерей 8 настроения.','Пир · −8 хлеба','Сдать площадь · +14 монет']
 ]
 let s,tab='build',pick=3,qty=1,good='cloth',message='',speed=0,clock=null
 const {min,max,ceil,floor,abs}=Math
+function charter(){return {age:0,sites:[false,false],jobs:[false,false,false,false],tech:[false,false],ore:0,tools:0,canvas:0,sails:0,route:-1,eta:0,sent:[0,0],reserve:true,storm:0,award:false}}
+const busy=a=>a.guild?a.guild.jobs.filter(Boolean).length:0
+const coast=a=>a.guild?.eta?1:0
+const products=['ore','tools','canvas','sails']
+const ports=['Рудный мыс','Льняной остров']
+const recipes=['Штольня · +3 руды','Кузня · 3 руды + 2 дерева → 2 инструмента','Белильня · 2 ткани → 2 полотна','Парусная · 2 полотна + 1 дерево → 1 парус']
+const needs=[[4,0,4,3,42],[1,2,5,4,65]]
+function guildValid(a,int){
+ let g=a.guild
+ if(g===null)return a.event<2
+ let flags=(arr,n)=>Array.isArray(arr)&&arr.length===n&&arr.every(x=>typeof x==='boolean')
+ if(!g||!a.freeplay||!a.back||!a.land||!count(a,8)||!flags(g.jobs,4)||!flags(g.sites,2)||!flags(g.tech,2)||!flags([g.reserve,g.award],2))return false
+ if(!products.every(k=>int(g[k],1e9))||!int(g.age,a.day)||!int(g.storm,3)||!int(g.route,1,-1)||!int(g.eta,4)||!!g.eta!==(g.route>=0))return false
+ if(!Array.isArray(g.sent)||g.sent.length!==2||!g.sent.every(n=>int(n,g.age)))return false
+ if(g.jobs.some((b,i)=>b&&!g.sites[i>>1])||g.sites[1]&&!g.sites[0]||g.eta&&!g.sites[g.route])return false
+ return a.event<2||g.age===[5,11][a.event-2]
+}
+function order(a,id){
+ if(!playable(a)||!a.freeplay)return false
+ let g=a.guild
+ if(id==='join'&&!g&&a.back&&count(a,8)){a.guild=charter();log(a,'Подписан устав союза');return true}
+ if(!g)return false
+ for(let i=0;i<2;i++){
+ if(id==='site'+i&&!g.sites[i]){
+ if(i&&(!g.sites[0]||g.tools<2)||!pay(a,8,i?18:12))return false
+ if(i)g.tools-=2
+ g.sites[i]=true;log(a,'Заложено поселение · '+ports[i]);return true
+ }
+ if(id==='tech'+i&&!g.tech[i]&&g.sites[i]){
+ if(i?g.sails<1:g.tools<2)return false
+ if(!pay(a,0,i?24:15))return false
+ if(i)g.sails--;else g.tools-=2
+ g.tech[i]=true;log(a,i?'Составлены карты морей':'Освоена ковка');return true
+ }
+ if(id==='ship'+i){
+ let [u,v,b,d]=needs[i]
+ if(!g.sites[i]||g.eta||free(a)<1||g.tools<u||g.sails<v||a.bread<b)return false
+ g.tools-=u;g.sails-=v;a.bread-=b;g.route=i;g.eta=d-Number(g.tech[1])
+ log(a,'Товар отправлен · '+ports[i]);return true
+ }
+ }
+ for(let j=0;j<4;j++)if(id==='job'+j&&g.sites[j>>1]){
+ if(!g.jobs[j]&&!free(a))return false
+ g.jobs[j]=!g.jobs[j];log(a,recipes[j].split(' ·')[0]+(g.jobs[j]?' работает':' остановлена'));return true
+ }
+ if(id==='reserve'){g.reserve=!g.reserve;log(a,g.reserve?'Ткань для жителей защищена':'Белильня может взять всю ткань');return true}
+ return false
+}
+function guildDay(a,w){
+ let g=a.guild
+ g.age++
+ if(g.jobs[0])g.ore+=3
+ if(g.jobs[1]){
+ if(g.ore>=3&&a.wood>=2){g.ore-=3;a.wood-=2;g.tools+=2+Number(g.tech[0])}
+ else w.push('кузня ждёт руду или дерево')
+ }
+ if(g.jobs[2]){
+ if(a.cloth>=2+(g.reserve?ceil(shore(a)/4):0)){a.cloth-=2;g.canvas+=2}
+ else w.push(g.reserve?'белильня ждёт ткань сверх резерва':'белильне нужны 2 ткани')
+ }
+ if(g.jobs[3]){
+ if(g.canvas>=2&&a.wood){g.canvas-=2;a.wood--;g.sails++}
+ else w.push('парусная ждёт полотно или дерево')
+ }
+ if(g.storm){g.storm--;w.push('ледостав · судно ждёт')}
+ else if(g.eta&&!--g.eta){
+ let i=g.route;g.route=-1;g.sent[i]++;a.coin+=needs[i][4];w.push(ports[i]+' +'+needs[i][4]+' мон.')
+ }
+}
+function league(a){
+ let g=a.guild
+ if(g.age===5||g.age===11){a.event=g.age===5?2:3;return}
+ if(!g.award&&g.sent.every(x=>x>=2)&&g.tech.every(Boolean)&&a.pop>=11&&a.coin>=60&&a.mood>=65){
+ g.award=true;a.phase='union';a.reason='Оба поселения признали ваш торговый союз';log(a,a.reason)
+ }
+}
+function guildPanel(){
+ let g=s.guild
+ if(!g){
+ $('panel').innerHTML='<h2>Союз островов</h2><p>После зимней победы продолжите игру. Для союза нужен причал. Откроются два поселения, исследования и торговля. Каждое поселение стоит 1 монету в день.</p>'+button('join','Основать союз',!playable(s)||!s.freeplay||!count(s,8),'gold')
+ click('join',()=>commit(order(s,'join')))
+ return
+ }
+ let ids=[]
+ function action(id,title){
+ ids.push(id)
+ return button(id,title,!order(structuredClone(s),id))
+ }
+ let map='<svg viewBox="0 0 330 104" width="100%" role="img" aria-label="Морские пути"><rect width="330" height="104" rx="12" fill="#15465c"/><path d="M50 50L167 24M50 50L276 68" stroke="#b0e4db" stroke-width="2" fill="none" stroke-dasharray="5 5"/>'
+ for(let [i,x,y,title] of [[-1,43,48,'Заводь'],[0,164,26,'Рудный мыс'],[1,274,66,'Остров']]){
+ let col=i<0||g.sites[i]?'#a2cb81':'#697b82'
+ map+='<g transform="translate('+x+' '+y+')"><ellipse rx="28" ry="12" fill="'+col+'"/><path d="M-11 4V-8H10V4" fill="#ffde99"/><path d="M-16 -7L0 -21L16 -7Z" fill="#cc6953"/><text y="29" fill="white" text-anchor="middle" font-size="12">'+title+'</text></g>'
+ }
+ if(g.eta)map+='<g transform="translate('+(g.route?178:101)+' '+(g.route?58:35)+')"><path d="M-11 1H12L6 7H-6Z" fill="#ffa84f"/><path d="M0 -17L10 -1H0Z" fill="white"/></g>'
+ let h='<h2>Союз · день '+g.age+'</h2>'+map+'</svg><b>Руда '+g.ore+' · инструменты '+g.tools+' · полотно '+g.canvas+' · паруса '+g.sails+'</b><p>Свободны '+free(s)+' · содержание −'+g.sites.filter(Boolean).length+'/день. '+(g.eta?'В море · '+ports[g.route]+' · ещё '+g.eta+' дн.':'Судно готово · нужен 1 свободный житель')+(g.storm?' · ледостав '+g.storm+' дн.':'')+'</p>'
+ for(let i=0;i<2;i++){
+ h+='<h3>'+ports[i]+' · рейсов '+g.sent[i]+'</h3>'
+ if(!g.sites[i]){h+=action('site'+i,i?'Заселить · 8 дер. + 18 мон. + 2 инстр.':'Заселить · 8 дер. + 12 мон.');continue}
+ for(let j of [2*i,2*i+1])h+=action('job'+j,(g.jobs[j]?'■ Снять · ':'+ Рабочий · ')+(j===1&&g.tech[0]?recipes[j].replace('2 инструмента','3 инструмента'):recipes[j]))
+ if(i)h+=action('reserve','Резерв одежды · '+(g.reserve?'вкл. ('+ceil(shore(s)/4)+')':'выкл.'))
+ let [u,v,b,d,c]=needs[i]
+ h+=action('ship'+i,'В рейс · '+u+' инстр. '+(v?'+ 2 паруса ':'')+'+ '+b+' хлеба → '+c+' мон. / '+(d-Number(g.tech[1]))+' дн.')
+ h+=g.tech[i]?'<b>✓ '+(i?'Карты · рейсы на день короче':'Ковка · +1 инструмент в день')+'</b>':action('tech'+i,i?'Карты −1 день · 1 парус + 24 мон.':'Ковка +1 инстр. · 2 инстр. + 15 мон.')
+ }
+ $('panel').innerHTML=h+button('portDay','+ День · казна '+s.coin+' · хлеб '+s.bread,!playable(s),'gold')
+ click('portDay',()=>{stop();day();if(!playable(s))$('banner').scrollIntoView()})
+ for(let id of ids)click(id,()=>commit(order(s,id)))
+}
 function fresh(){
  let tile=Array(35).fill(0)
  tile[7]=1;tile[8]=2;tile[9]=3;tile[10]=4
- return {v:1,day:0,phase:'play',event:-1,tile,pop:6,mood:72,coin:35,wood:16,grain:3,flour:0,bread:12,flax:0,cloth:2,land:false,help:false,debt:0,trip:0,back:false,dry:0,log:['Заложите льняное поле и ткацкую. Продажа ткани оплатит причал.'],reason:'',freeplay:false}
+ return {v:2,guild:null,day:0,phase:'play',event:-1,tile,pop:6,mood:72,coin:35,wood:16,grain:3,flour:0,bread:12,flax:0,cloth:2,land:false,help:false,debt:0,trip:0,back:false,dry:0,log:['Заложите льняное поле и ткацкую. Продажа ткани оплатит причал.'],reason:'',freeplay:false}
 }
 const shops=a=>a.tile.filter(i=>abs(i)>0&&abs(i)<=6).length
 const count=(a,k)=>a.tile.filter(i=>abs(i)===k).length
-const beds=a=>6+3*count(a,7),shore=a=>a.pop-(a.trip?2:0),free=a=>shore(a)-a.tile.filter(i=>i>0&&i<=6).length
+const beds=a=>6+3*count(a,7),shore=a=>a.pop-(a.trip?2:0)-coast(a),free=a=>shore(a)-busy(a)-a.tile.filter(i=>i>0&&i<=6).length
 const food=a=>ceil(shore(a)/2),need=a=>ceil(a.pop/2)*7
-const levy=a=>floor(shore(a)/3)-shops(a)-count(a,8)
+const levy=a=>floor(shore(a)/3)-shops(a)-count(a,8)-(a.guild?.sites.filter(Boolean).length||0)
 const playable=a=>['play','free'].includes(a.phase)&&a.event===-1
 const ready=a=>a.back&&a.pop>=8&&a.bread>=need(a)&&a.coin>=0
 function valid(a){
  const int=(n,h,l=0)=>Number.isInteger(n)&&n>=l&&n<=h
- if(!a||a.v!==1||!int(a.day,1e7)||!['play','won','lost','free'].includes(a.phase)||!int(a.event,1,-1)||!int(a.pop,111)||!int(a.mood,100)||!int(a.coin,1e9,-1e6)||!int(a.debt,3)||!int(a.dry,3)||!int(a.trip,4))return false
+ if(!a||a.v!==2||!int(a.day,1e7)||!['play','won','lost','free','union'].includes(a.phase)||!int(a.event,3,-1)||!int(a.pop,111)||!int(a.mood,100)||!int(a.coin,1e9,-1e6)||!int(a.debt,3)||!int(a.dry,3)||!int(a.trip,4))return false
  if(!resources.every(k=>int(a[k],1e9))||!['back','land','help','freeplay'].every(k=>typeof a[k]==='boolean')||typeof a.reason!=='string'||!Array.isArray(a.log)||a.log.length>12||!a.log.every(l=>typeof l==='string'))return false
  if(!Array.isArray(a.tile)||a.tile.length!==35||!a.tile.every((i,j)=>int(i,8,-6)&&(!i||a.land||j%7<4)&&(i!==8||j%7===6)))return false
- if(a.pop>beds(a)||free(a)<0||count(a,8)>1||a.trip&&(!count(a,8)||a.back)||a.event!==-1&&a.day!==[5,13][a.event])return false
+ if(!guildValid(a,int)||a.phase==='union'&&!a.guild?.award)return false
+ if(a.pop>beds(a)||free(a)<0||count(a,8)>1||a.trip&&(!count(a,8)||a.back)||a.event>=0&&a.event<2&&a.day!==[5,13][a.event])return false
  if(a.phase!=='lost'&&(!a.pop||a.debt>=3)||a.phase==='play'&&a.day>=30||a.phase==='free'&&!a.freeplay||a.phase==='won'&&!ready(a))return false
  return true
 }
-function read(k){try{let a=JSON.parse(localStorage.getItem(k));return valid(a)?a:null}catch{return null}}
-s=read(key)||read(key+'.bak')||fresh()
+function read(k){try{let a=JSON.parse(localStorage.getItem(k));if(a?.v===1){a.v=2;a.guild=null}return valid(a)?a:null}catch{return null}}
+s=read(key)||read(key+'.bak')||read('grain.sail.01')||read('grain.sail.01.bak')||fresh()
 function save(){
  try{
  let old=read(key),raw=JSON.stringify(s)
  if(old&&JSON.stringify(old)!==raw)localStorage.setItem(key+'.bak',JSON.stringify(old))
- localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.1'
+ localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2'
  }catch{$('saved').textContent='Без локального сохранения'}
 }
 function log(a,t){a.log.unshift('День '+a.day+' · '+t);a.log.length=min(a.log.length,12)}
@@ -114,7 +225,7 @@ function toggle(a,j){
 }
 function remove(a,j){
  let k=abs(a.tile[j])
- if(!playable(a)||!k||k===7&&a.pop>beds(a)-3||k===8&&a.trip)return false
+ if(!playable(a)||!k||k===7&&a.pop>beds(a)-3||k===8&&(a.trip||a.guild))return false
  a.tile[j]=0;a.wood+=floor(kinds[k][1]/2);log(a,'Разборка · '+kinds[k][0]);return true
 }
 function expand(a){
@@ -139,7 +250,16 @@ function sail(a){
 }
 function choice(a,yes){
  if(a.event<0)return false
- if(a.event===0){
+ if(a.event===2){
+ if(yes&&a.guild.tools<2)return false
+ if(yes)a.guild.tools-=2;else a.guild.storm=3
+ log(a,yes?'Фарватер расчищен':'Три дня без навигации')
+ }else if(a.event===3){
+ if(yes&&a.bread<8)return false
+ if(yes){a.bread-=8;a.mood=min(100,a.mood+15)}
+ else{a.coin+=14;a.mood=max(0,a.mood-8)}
+ log(a,yes?'Жители празднуют':'Площадь сдана купцам')
+ }else if(a.event===0){
  if(yes&&!pay(a,4,0))return false
  if(!yes)a.dry=3
  log(a,yes?'Колодец углублён':'Засуха на три дня')
@@ -166,6 +286,7 @@ function next(a){
  if(!playable(a))return false
  a.day++
  let warnings=produce(a),ration=food(a),tax=levy(a),fed=a.bread>=ration
+ if(a.guild)guildDay(a,warnings)
  a.bread=max(0,a.bread-ration);a.coin+=tax
  a.mood+=fed?2:-22
  if(!fed)warnings.push('не хватило хлеба')
@@ -176,7 +297,8 @@ function next(a){
  }
  a.mood=min(100,max(0,a.mood))
  if((!fed||a.mood<25)&&shore(a)>0){
- a.pop--;warnings.push('уехал житель')
+ a.pop--;if(a.guild)for(let j=3;j>=0&&free(a)<0;j--)a.guild.jobs[j]=false
+ warnings.push('уехал житель')
  for(let j=34;j>=0&&free(a)<0;j--)if(a.tile[j]>0&&a.tile[j]<=6)a.tile[j]*=-1
  }else if(fed&&a.day%3===0&&a.mood>=70&&a.pop<beds(a)){a.pop++;warnings.push('новый житель')}
  if(a.dry)a.dry--
@@ -187,6 +309,7 @@ function next(a){
  if(!a.pop||a.debt>=3){a.phase='lost';a.reason=a.pop?'Три дня в долгу':'Поселение опустело'}
  else if(!a.freeplay&&ready(a)){a.phase='won';a.reason='Шхуна дома, зимний запас собран'}
  else if(!a.freeplay&&a.day>=30){a.phase='lost';a.reason='Зима пришла раньше завершения подготовки'}
+ else if(a.guild)league(a)
  else if(a.day===5||a.day===13)a.event=a.day===5?0:1
  return true
 }
@@ -280,7 +403,7 @@ function render(){
  $('auto').textContent=speed===1?'Ⅱ Стоп':'▶ 1×';$('fast').textContent=speed===3?'Ⅱ Стоп':'▶ 3×'
  for(let id of ['auto','fast','day'])$(id).disabled=!live
  $('stock').innerHTML=[['Казна',s.coin],['Жители',s.pop+'/'+beds(s)],['Настрой',s.mood+'%'],...resources.map(k=>[labels[k],s[k]])].map(([l,n])=>'<div>'+l+'<b>'+n+'</b></div>').join('')
- $('workers').textContent='Свободны '+free(s)+' из '+shore(s)+(s.trip?' · 2 в море':'')
+ $('workers').textContent='Свободны '+free(s)+' из '+shore(s)+(s.trip?' · 2 в море':coast(s)?' · 1 в море':'')+(busy(s)?' · '+busy(s)+' на островах':'')
  draw()
  for(let j=0;j<35;j++){
  $('t'+j).className=pick===j?'picked':''
@@ -289,13 +412,14 @@ function render(){
  let terrain=x===0?'Опушка':x===6?'Берег':x===5?'Пойма':'Луг'
  let job=k===1&&x===0?'+6 дерева':k===5&&x>=5?'+4 льна':kinds[k][3]
  $('inspect').innerHTML='<h3>'+(x+1)+'×'+(floor(pick/7)+1)+' · '+terrain+(k?' · '+kinds[k][0]:'')+'</h3>'+
- (locked?button('unlock','Выкупить пойму · 12 монет',!live||s.coin<12):k?'<p>'+job+(k<=6?(s.tile[pick]>0?' · работает':' · нет работника'):'')+'</p><nav>'+(k<=6?button('staff',s.tile[pick]>0?'Освободить':'Назначить',!live||s.tile[pick]<0&&!free(s)):'')+button('remove','Разобрать · +'+floor(kinds[k][1]/2)+' дерева',!live||k===7&&s.pop>beds(s)-3||k===8&&!!s.trip)+'</nav>':'<p>Выберите постройку на вкладке «Стройка».</p>')
+ (locked?button('unlock','Выкупить пойму · 12 монет',!live||s.coin<12):k?'<p>'+job+(k<=6?(s.tile[pick]>0?' · работает':' · нет работника'):'')+'</p><nav>'+(k<=6?button('staff',s.tile[pick]>0?'Освободить':'Назначить',!live||s.tile[pick]<0&&!free(s)):'')+button('remove','Разобрать · +'+floor(kinds[k][1]/2)+' дерева',!live||k===7&&s.pop>beds(s)-3||k===8&&!!(s.trip||s.guild))+'</nav>':'<p>Выберите постройку на вкладке «Стройка».</p>')
  click('unlock',()=>commit(expand(s)))
  click('staff',()=>{if(toggle(s,pick)){message=s.tile[pick]>0?'Работник назначен':'Работник свободен';save();render()}})
  click('remove',()=>{stop();if(confirm('Разобрать постройку? Вернётся половина дерева с округлением вниз.'))commit(remove(s,pick));else render()})
  $('hint').textContent=message||(s.debt?'До банкротства '+(3-s.debt)+' дн. Продайте товар до следующего вечера.':s.day===0?'Начните с поля льна и ткацкой на свободных участках.':s.log[0])
- for(let id of ['build','trade','voyage'])$(id).className=tab===id?'active':''
- if(tab==='build'){
+ for(let id of ['build','trade','voyage','league'])$(id).className=tab===id?'active':''
+ if(tab==='league')guildPanel()
+ else if(tab==='build'){
  $('panel').innerHTML='<p>Цена в дереве и монетах. Работник назначается при наличии свободных рук.</p><div id=choices>'+kinds.slice(1).map(([name,w,c],i)=>button('b'+(i+1),name+'<span>'+w+' дер. · '+c+' мон.</span>',!live||locked||!!k||s.wood<w||s.coin<c||i===7&&(x!==6||!!count(s,8)))).join('')+'</div><small>Двор → дерево. Нива → зерно → мука → хлеб. Лён → ткань. Причал доступен у восточного берега.</small>'
  for(let i=1;i<=8;i++)click('b'+i,()=>commit(build(s,pick,i)))
  }else if(tab==='trade'){
@@ -309,28 +433,32 @@ function render(){
  click('sail',()=>commit(sail(s)))
  }
  $('goal').innerHTML='<h3>К зиме · '+(s.freeplay?'свободная игра':'осталось '+(30-s.day)+' дн.')+'</h3><p>'+(s.back?'✓ Рейс завершён':s.trip?'Шхуна · '+s.trip+' дн.':'Нужен рейс')+' · '+s.pop+'/8 жителей · хлеб '+s.bread+'/'+need(s)+' · казна ≥ 0</p>'
- let forecast=structuredClone(s),stalls=produce(forecast)
+ if(s.guild){
+ let g=s.guild
+ $('goal').innerHTML='<h3>'+(g.award?'✓ Союз признан':'Грамота союза')+'</h3><p>Рейсы · мыс '+g.sent[0]+'/2, остров '+g.sent[1]+'/2 · исследования '+g.tech.filter(Boolean).length+'/2 · жители '+s.pop+'/11 · казна '+s.coin+'/60 · настрой '+s.mood+'/65</p>'
+ }else if(s.freeplay)$('goal').textContent='Продолжайте свободно или откройте вкладку «Союз» для новых целей.'
+ let forecast=structuredClone(s),stalls=produce(forecast);if(s.guild)guildDay(forecast,stalls)
  $('forecast').innerHTML='<h3>Завтра</h3><p>Хлеб +'+(forecast.bread-s.bread)+' / еда −'+food(s)+' · казна '+(levy(s)>=0?'+':'')+levy(s)+(s.trip===1?' и +28 за рейс':'')+' · '+((s.day+1)%4===0?'одежда −'+ceil(shore(s)/4):'одежда через '+(4-s.day%4)+' дн.')+'</p><small>'+(s.dry?'Засуха · '+s.dry+' дн. ':'')+stalls.join(' · ')+'</small>'
  $('log').replaceChildren(...s.log.map(t=>{let p=document.createElement('div');p.textContent=t;return p}))
  $('banner').hidden=live
  if(s.event>=0){
  let [name,desc,y,n]=events[s.event]
- $('banner').innerHTML='<h2>'+name+'</h2><p>'+desc+'</p><nav>'+button('yes',y,s.event?s.coin<7:s.wood<4)+button('no',n)+'</nav>'
+ $('banner').innerHTML='<h2>'+name+'</h2><p>'+desc+'</p><nav>'+button('yes',y,s.event===3?s.bread<8:s.event===2?s.guild.tools<2:s.event?s.coin<7:s.wood<4)+button('no',n)+'</nav>'
  click('yes',()=>commit(choice(s,true)));click('no',()=>commit(choice(s,false)))
  }else if(!live){
- $('banner').innerHTML='<h2>'+(s.phase==='won'?'Победа · Зима встречена':'Поселение потеряно')+'</h2><p id=reason></p>'+button('ending',s.phase==='won'?'Продолжить без срока':'Начать заново')
+ $('banner').innerHTML='<h2>'+(s.phase==='union'?'Победа · Грамота союза':s.phase==='won'?'Победа · Зима встречена':'Поселение потеряно')+'</h2><p id=reason></p>'+button('ending',s.phase==='union'?'Продолжить торговлю':s.phase==='won'?'Продолжить без срока':'Начать заново')
  $('reason').textContent=s.reason
- click('ending',()=>{if(s.phase==='won'){s.phase='free';s.freeplay=true;message='Свободная игра';save();render()}else restart()})
+ click('ending',()=>{if(s.phase==='won'||s.phase==='union'){tab='league';s.phase='free';s.freeplay=true;message='Свободная игра';save();render()}else restart()})
  }
 }
 function restart(){stop();s=fresh();tab='build';pick=3;message='';save();render()}
 for(let i=0;i<35;i++){
  let b=document.createElement('button');b.id='t'+i;b.onclick=()=>{pick=i;tab='build';message='';render()};$('grid').append(b)
 }
-for(let id of ['build','trade','voyage'])click(id,()=>{tab=id;message='';render()})
+for(let id of ['build','trade','voyage','league'])click(id,()=>{tab=id;message='';render()})
 click('day',()=>{stop();day()});click('auto',()=>auto(1));click('fast',()=>auto(3))
 click('manual',()=>{stop();render();try{localStorage.setItem(key+'.manual',JSON.stringify(s));$('saved').textContent='Копия · день '+s.day}catch{$('saved').textContent='Ошибка записи'}})
-click('restore',()=>{stop();let a=read(key+'.manual');if(a&&confirm('Загрузить копию за день '+a.day+'?')){s=a;message='Копия загружена';save()}else if(!a)message='Нет исправной копии';render()})
+click('restore',()=>{stop();let a=read(key+'.manual')||read('grain.sail.01.manual');if(a&&confirm('Загрузить копию за день '+a.day+'?')){s=a;message='Копия загружена';save()}else if(!a)message='Нет исправной копии';render()})
 click('restart',()=>{stop();if(confirm('Начать новое поселение? Ручная копия сохранится.'))restart();else render()})
 onblur=()=>{stop();render()};onpagehide=()=>{stop();save()}
 onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat&&playable(s)){stop();day()}}}

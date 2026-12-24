@@ -137,3 +137,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Зерно и парус 0.1 • 2026-12-24 Baku
 
 [Offline build](games/grain-sail/README.md) for concept 09 on this branch. Earlier counts are historical. [Chromium QA PASS](games/grain-sail/STATUS.md). No deployment or formal release. SHA-256 e574196c683c78c4b7474d4b3e32d6261ac315b453143d85f3e548236c761d72
+
+## Grain & Sail 0.2 · 24 декабря 2026
+
+[Союз островов](games/grain-sail/README.md). [Проверки Chromium](games/grain-sail/STATUS.md). Кандидат на ручную проверку. SHA-256 849c3fa13d07a3b7cc7fbc6a4bfc61ac70c1c01af974785b5ae5e7060b697594

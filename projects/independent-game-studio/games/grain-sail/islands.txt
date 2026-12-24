@@ -1,0 +1,5 @@
+PASS migration, bankruptcy, manual restore, debt rescue, winter False [36, 31, 7]
+union ['union', 31, 12, 152, 100, {'age': 17, 'sites': [True, True], 'jobs': [True, True, True, True], 'tech': [True, True], 'ore': 0, 'tools': 33, 'canvas': 0, 'sails': 6, 'route': -1, 'eta': 0, 'sent': [2, 2], 'reserve': True, 'storm': 0, 'award': True}]
+['PASS reserve, ice, fair, workforce, 5 malformed states and long economies', [[0, 5032, 60147, 12, 22, [2502, 2]], [1, 5032, 67936, 12, 24, [154, 1567]], [2, 5032, 67936, 12, 24, [154, 1567]]]]
+PASS migration, bankruptcy, manual restore, debt rescue, winter True [36, 31, 7]
+union ['union', 31, 12, 152, 100, {'age': 17, 'sites': [True, True], 'jobs': [True, True, True, True], 'tech': [True, True], 'ore': 0, 'tools': 33, 'canvas': 0, 'sails': 6, 'route': -1, 'eta': 0, 'sent': [2, 2], 'reserve': True, 'storm': 0, 'award': True}]
