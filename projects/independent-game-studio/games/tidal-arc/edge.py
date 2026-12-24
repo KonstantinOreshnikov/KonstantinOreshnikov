@@ -56,10 +56,10 @@ with sync_playwright() as pw:
   let n=0
   while(!s.end&&n<50){
    if(!valid(s))throw Error('invalid '+i)
-   let [a,p,b]=side()?bot():[[12,20,false],[75,100,true],[45,100,false],[26,71,true]][(i+n)%4]
+   let [a,p,b,pulse]=side()?bot():[[12,20,false],[75,100,true],[45,100,false],[26,71,true]][(i+n)%4]
    let path=trace(a,p)
    if(!path.length||path.length>=599)throw Error('trace')
-   hit(path.at(-1),b);n++
+   hit(path.at(-1),b,pulse);n++
   }
   if(!s.end||!valid(s))throw Error('stall '+i)
   log.push([i,n,s.end])

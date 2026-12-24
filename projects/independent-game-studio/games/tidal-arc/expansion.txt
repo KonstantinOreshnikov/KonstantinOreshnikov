@@ -1,0 +1,6 @@
+PASS old-key migration False
+PASS local duel impulse reload restart export import invalid file
+[[0, 0, -13, 11, 'Победа'], [0, 0, 14, 12, 'Поражение'], [0, 1, -13, 3, 'Победа'], [0, 1, 14, 3, 'Победа'], [1, 0, -13, 8, 'Поражение'], [1, 0, 14, 8, 'Победа'], [1, 1, -13, 5, 'Победа'], [1, 1, 14, 5, 'Победа'], [2, 0, -13, 7, 'Победа'], [2, 0, 14, 7, 'Победа'], [2, 1, -13, 3, 'Победа'], [2, 1, 14, 3, 'Победа'], [3, 0, -13, 6, 'Поражение'], [3, 0, 14, 10, 'Победа'], [3, 1, -13, 7, 'Победа'], [3, 1, 14, 5, 'Победа']]
+PASS old-key migration True
+PASS local duel impulse reload restart export import invalid file
+PASS captain and both widths, no page errors
