@@ -16,7 +16,7 @@ const url=f=>require('node:url').pathToFileURL(path.resolve(f)).href;
  assert.equal(expected.planet.year,1);
  await page.goto(url(process.env.GOW_HTML||'play/GenesisOfWorlds_v0.9.5.html'));
  await page.evaluate(old=>{
-   localStorage.removeItem('gow-v095-campaign-book');
+   localStorage.removeItem(storage);
    localStorage.setItem('gow-v09-campaign-book',old);
  },old);
  await page.reload();

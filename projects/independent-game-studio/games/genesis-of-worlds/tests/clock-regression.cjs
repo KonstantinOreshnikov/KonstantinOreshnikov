@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const html=fs.readFileSync(__dirname+'/../play/GenesisOfWorlds_v0.9.5.html','utf8');
+const html=fs.readFileSync(process.env.GOW_HTML||__dirname+'/../play/GenesisOfWorlds_v0.9.5.html','utf8');
 const clock=html.slice(html.indexOf('let clockTimer'),html.indexOf('function setScreen'));
 let now=0,timer=0,changes,years=0;
 const pending=new Map();
