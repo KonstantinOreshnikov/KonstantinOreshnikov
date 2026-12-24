@@ -53,3 +53,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Spark Yard 1.1 · 24 декабря 2026
 
 [Пять арен, три цели и маршрут](games/spark-yard/README.md). [Chromium PASS и ограничения](games/spark-yard/STATUS.md). Кандидат на ручную проверку. SHA-256 210c4463fd9fbcf41ff81efeaa4cf8277fc13a33768ce73f42ec1c765889a575
+
+## Spark Yard 1.1.1
+
+[Поле, персонажи и зоны действия](games/spark-yard/CHANGELOG.md). [QA](games/spark-yard/STATUS.md). SHA-256 832b2983082a957246a3bfd2754798a0c1c62df05f09b1f8e1fe603a0e57837e
