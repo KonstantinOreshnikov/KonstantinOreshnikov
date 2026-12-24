@@ -53,3 +53,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Iron Bastion 1.1 · 24 декабря 2026
 
 [Шесть рубежей, модули и перенос партии](games/iron-bastion/README.md). [Chromium PASS и ограничения](games/iron-bastion/STATUS.md). Кандидат на ручную проверку. SHA-256 7d293a05e522f33651641320df2d70c75c166255bae5d5d2492b011a710fb9f1
+
+## Iron Bastion 1.1.1
+
+[Отрисовка и управление](games/iron-bastion/CHANGELOG.md). [QA](games/iron-bastion/STATUS.md). SHA-256 c288db8b734105cf978a08d074cb2016a4f145672a5c6503b782d65c2db92d19

@@ -1,5 +1,5 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Iron Bastion · Шесть рубежей · 1.1</title>
+<title>Iron Bastion</title>
 <style>
 *{box-sizing:border-box}body{background:radial-gradient(ellipse at 28% 40%,#233332,#0b1217 75%);margin:0;color:#f2f3e7;font:16px system-ui;min-height:100vh}
 main{margin:auto;width:min(100%,1020px);padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
@@ -20,10 +20,28 @@ aside{display:flex;flex-direction:column;gap:12px}#hud{display:grid;grid-templat
 footer{display:flex;gap:5px}footer button{flex:1;font-size:13px}
 @media(max-width:480px){header{flex-wrap:wrap}nav{flex:1}select{flex:1}h1{font-size:16px}canvas{max-width:48svh}button,select{min-height:38px}#route{order:-1}}
 @media(orientation:landscape) and (max-height:500px){button,select{min-height:32px;padding:4px}#pad button{min-height:37px}#status{font-size:12px}#route span{padding:2px}aside{gap:4px}}
+body{background:radial-gradient(ellipse at top,#193848,#081320 78%);color:#eef6ff}
+main{max-width:100%;width:min(1196px,calc(100svh + 296px));padding:10px;gap:10px 18px;grid-template-columns:minmax(0,1fr) 344px}
+canvas{image-rendering:auto;border:1px solid #58768a;box-shadow:0 12px 38px #0005}
+h1{font:900 32px system-ui;letter-spacing:-1px}
+#goal{color:#ffd07b;font-weight:750;font-size:17px;text-align:center}
+header{display:grid;grid-template-columns:auto 1fr auto}
+aside{min-width:0;gap:9px}
+#hud div{background:#172e3e;border-color:#43849c}#hud div:nth-child(3){border-color:#ffbd54}#hp{color:#ffcb69}
+b{font-size:25px}button,select{background:#193244;border-color:#36556c}#go,#fire{background:linear-gradient(#ffda81,#ffa82e);font-size:18px}
+#pad button{min-height:54px}#fire{font-size:18px}
+@media(max-width:740px) and (orientation:portrait){
+main{padding:5px 0;gap:5px}header{display:flex;padding:0 6px;flex-wrap:wrap}h1{font-size:20px}#goal{order:3;width:100%;font-size:14px}
+canvas{max-width:100%;width:min(100%,52svh)}aside>*{margin-inline:5px}#go{width:auto}b{font-size:18px}#hud div{font-size:12px}#pad button{min-height:46px}#route{order:0}#pad{order:0}
+#route,#status,#perk,#go,#pulse,#pad{flex-shrink:0}
+}
+@media(orientation:landscape) and (max-height:660px){
+main{width:100%;grid-template-columns:min(82svh,51vw) minmax(0,1fr);gap:5px;padding:4px}h1{font-size:20px}#goal{font-size:13px}b{font-size:16px}aside{gap:4px}#pad button{min-height:37px}
+}
 </style>
 <main>
-<header><h1>IRON <i>BASTION</i></h1><nav><select id=arena aria-label="Арена"><option>01 Доки</option><option>02 Карьер</option><option>03 Шлюзы</option><option>04 Кольцо</option><option>05 Разлом</option><option>06 Цитадель</option></select><button id=reset>↻ Новая</button></nav></header>
-<canvas width=720 height=720 aria-label="Защитите генератор внизу поля"></canvas>
+<header><h1>Iron <i>Bastion</i></h1><div id=goal></div><nav><select id=arena aria-label="Арена"><option>01 Доки</option><option>02 Карьер</option><option>03 Шлюзы</option><option>04 Кольцо</option><option>05 Разлом</option><option>06 Цитадель</option></select><button id=reset>↻ Новая</button></nav></header>
+<canvas width=1080 height=1080 aria-label="Защитите генератор внизу поля"></canvas>
 <aside>
 <div id=hud><div>Волна<b id=wave></b></div><div>Враги<b id=count></b></div><div>Генератор<b id=hp></b></div><div>Броня<b id=life></b></div></div>
 <div id=route aria-label="Рубежи кампании"></div>
@@ -31,14 +49,15 @@ footer{display:flex;gap:5px}footer button{flex:1;font-size:13px}
 <div id=status role=status></div>
 <div id=buy hidden><button id=l>1 · Лево</button><button id=r>2 · Право</button><button id=fix>3 · Ремонт</button><button id=wall>4 · Барьер</button><button id=charge>5 · Разряд</button><button id=plate>6 · Броня</button></div>
 <button id=forward hidden>Следующий рубеж →</button><button id=go>Начать оборону</button>
-<button id=pulse>Разряд</button><div id=pad><button id=up data-k=0>▲</button><button id=west data-k=3>◀</button><button data-k=2>▼</button><button data-k=1>▶</button><button id=fire data-k=4>Огонь</button></div>
+<button id=pulse>Разряд</button><div id=pad><button id=up data-k=0>▲</button><button id=west data-k=3>◀︎</button><button data-k=2>▼</button><button data-k=1>▶︎</button><button id=fire data-k=4>Огонь</button></div>
 <p>Пройдите 6 рубежей в любом порядке. На новых картах 4 волны. E — разряд снимает вражеские снаряды и на 2 с отключает танки на поле. Ваш танк бирюзовый. Для поворота на месте зажмите «Огонь», затем направление. Бежевые стены пробиваются, сталь держит удар.</p>
 <p><i>＋</i> Ремонт брони · <i>◇</i> Щит на 6 с<br>Красный разведчик быстр, фиолетовый тяжёлый танк выдержит три попадания. Жёлтый сапёр сносит кирпичи на ходу, белый командир выдерживает 5 попаданий. Барьер поглощает два удара по базе.</p>
 <small>WASD или стрелки · пробел — огонь · P — пауза · Enter — старт<br><span id=save></span></small>
 <footer><button id=out>Скачать JSON</button><button id=load>Загрузить</button><input id=file type=file accept=".json" hidden></footer></aside></main>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
+const $=id=>document.getElementById(id);let ctx=document.querySelector('canvas').getContext('2d')
+ctx.scale(1.5,1.5)
 const base=217,delta=[-15,1,15,-1],key='ironBastion.v11',held=new Set(),X=i=>i%15,Y=i=>Math.floor(i/15)
 let s,fx=[],paused=true,stamp=0,acc=0,warning=''
 function near(i,d){
@@ -63,7 +82,7 @@ function fresh(map,seed,marks=0,perk=0){
 }
 function rnd(n){s.seed=(Math.imul(1664525,s.seed)+1013904223)>>>0;return Math.floor(s.seed/4294967296*n)}
 function save(){
- try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1'}
+ try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1.1'}
  catch{$('save').textContent='Хранилище недоступно'}
 }
 function valid(a){
@@ -311,63 +330,117 @@ function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
 function disk(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
 function text(t,x,y,size,color='#fff'){ctx.fillStyle=color;ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y)}
 function at(i,fn){ctx.save();ctx.translate(X(i)*48+24,Y(i)*48+24);fn();ctx.restore()}
+function grad(y,h,...colors){
+ let g=ctx.createLinearGradient(0,y,0,y+h)
+ colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g
+}
+function shell(w,h,b,color,y=0){
+ ctx.beginPath()
+ for(let [a,c] of [[-w+b,-h],[w-b,-h],[w,-h+b],[w,h-b],[w-b,h],[-w+b,h],[-w,h-b],[-w,-h+b]])ctx.lineTo(a,c+y)
+ ctx.closePath();ctx.fillStyle=color;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle='#07101c';ctx.stroke()
+}
+function ring(r,col,w=2){
+ ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke()
+}
+function halo(r,col){
+ let g=ctx.createRadialGradient(0,0,1,0,0,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');disk(0,0,r,g)
+}
 function tank(o){
- let mine=o===s.p,col=mine?'#51e8c9':o.boss?'#ffffff':o.sapper?'#ffd15e':o.heavy?'#d191ff':'#ff715e'
+ let mine=o===s.p,col=mine?'#25ffe2':o.boss?'#ffffff':o.sapper?'#ffd15e':o.heavy?'#d191ff':'#ff5445'
  at(o.i,()=>{
- disk(2,4,22,'#050b12a0')
- if(o.shield){disk(0,0,24,'#56ead144');ctx.strokeStyle='#8affe7';ctx.lineWidth=2;ctx.stroke()}
+ halo(37,col+'66')
+ if(o.shield)ring(24,'#94faff',3)
  ctx.rotate(o.d*Math.PI/2)
- for(let k of [-1,1]){
- rect(k*14-5,-18,10,37,'#090f18')
- for(let j=-16;j<18;j+=7)rect(k*14-4,j,8,4,'#526275')
- rect(k*14-4,-15,8,6,col)
- rect(k*14-3,12,6,4,'#ffac4d')
+ shell(22,21,6,'#030912cc',2)
+ for(let a of [-16,16]){
+ ctx.save();ctx.translate(a,0)
+ shell(6,20,3,'#162535')
+ for(let j=-17;j<=17;j+=5)rect(-5,j,10,4,grad(j,4,'#99afbb','#243241','#080e1d'))
+ rect(-5,-14,10,11,col);rect(-4,-16,8,4,'#fffde8');rect(-4,13,8,4,'#ff633e');ctx.restore()
  }
- rect(-11,-16,22,32,col);rect(-9,-13,18,26,'#243343')
- rect(-4,-25,8,22,'#0c161d');rect(-3,-24,6,19,col)
- if(o.heavy){rect(-13,-10,26,21,col);rect(-7,-26,14,6,col)}
- else disk(0,0,10,col)
- disk(0,1,6,'#13202b');rect(-3,-3,6,3,'#e8ffff')
+ shell(14,20,mine?5:10,grad(-20,40,'#ffffff',col,col,'#16202d'))
+ for(let j=11;j<19;j+=3)rect(-8,j,16,2,'#182431')
+ shell(o.heavy?15:12,12,o.heavy?3:8,grad(-12,24,'#e4ffff','#43596a','#131f2b'))
+ for(let x of o.boss?[-6,6]:[0]){
+ rect(x-5,-26,10,23,'#091420');rect(x-3,-25,6,20,col);rect(x-2,-24,2,16,'#fff')
+ rect(x-5,-26,10,5,'#b1c8d4');rect(x-4,-25,8,2,'#162333')
+ }
+ disk(0,0,9,col);disk(0,1,6,'#0a2031');disk(-1,-1,3,'#ffffff')
+ if(mine){ctx.beginPath();ctx.moveTo(-9,-26);ctx.lineTo(0,-33);ctx.lineTo(9,-26);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.stroke()}
  })
  if(o.heavy||o.sapper)at(o.i,()=>{for(let j=0;j<o.hp;j++)rect(-4*o.hp+8*j,19,6,3,col)})
 }
+let terrain='',layer=document.createElement('canvas'),tracks=[],previous
+layer.width=layer.height=1080
 function field(){
- let floor=['#20323c','#3b302e','#203b36','#332d48','#234557','#462a34'][s.map]
- rect(0,0,720,720,'#101a23')
+ let id=s.map+s.cells.join('')
+ if(terrain!==id){
+ terrain=id
+ let screen=ctx;ctx=layer.getContext('2d');ctx.setTransform(1.5,0,0,1.5,0,0)
+ let floor=['#213949','#483532','#204039','#342e4d','#234557','#462a34'][s.map]
+ rect(0,0,720,720,floor)
  s.cells.forEach((v,i)=>at(i,()=>{
- rect(-23,-23,47,47,floor)
- rect(-21,-21,3,3,'#ffffff22')
- if(!v){
- if(X(i)===7||Y(i)===11){rect(-18,-3,10,4,'#ffcd761f');rect(8,-3,10,4,'#ffcd761f')}
- if([1,7,13].includes(i))text('▼',0,5,24,'#ff826b')
- return
+ rect(-24,-24,48,48,grad(-24,48,'#ffffff09','#010b1766'))
+ rect(-24,-24,48,1,'#080f1966');rect(-24,-24,1,48,'#080f1966')
+ for(let j=1;j<=18;j++)rect((i*31+j*j*17)%44-22,(i*19+j*23)%43-21,j%4+1,1,'#ffffff0c')
+ if(X(i)===7||Y(i)===11){
+ if(X(i)===7)ctx.rotate(Math.PI/2)
+ for(let k of [-18,18])rect(-17,k,32,2,'#f7bc5e52')
+ if(X(i)===7)ctx.rotate(-Math.PI/2)
  }
- rect(-23,-22,46,46,'#101820')
+ if([1,7,13].includes(i)){halo(28,'#ff574b88');text('▼',0,6,24,'#ff8671')}
+ if(!v)return
+ rect(-23,-17,47,46,'#02091999')
  if(v===2){
- rect(-21,-22,42,40,'#81929d');rect(-18,-18,36,34,'#526473')
- for(let k of [-15,12])for(let j of [-14,10])rect(k,j,4,4,'#a7c3ca')
- rect(-8,-5,16,8,'#354856')
- }else for(let j=0;j<3;j++)for(let x=j%2?-22:-33;x<22;x+=23){
- let l=Math.max(-22,x),w=Math.min(x+21,22)-l
- rect(l,j*15-22,w,13,(j+i)%2?'#b47851':'#c18c63');rect(l,j*15-22,w,3,'#e4af7b')
+ shell(23,23,5,grad(-23,46,'#d7f1ff','#6e849c','#263443'))
+ shell(19,18,4,grad(-19,40,'#8096ae','#3e5264'),-2)
+ for(let x of [-15,15])for(let y of [-15,12]){disk(x,y,2.4,'#17263a');disk(x,y-1,1.5,'#e2f6ff')}
+ for(let y=-7;y<9;y+=6){rect(-10,y,20,4,'#172636');rect(-10,y+4,20,1,'#aec9dd')}
+ }else{
+ rect(-23,-23,46,46,'#422526')
+ for(let j=0;j<3;j++)for(let x=j===1?-34:-22;x<22;x+=23){
+ let l=Math.max(x,-22),w=Math.min(x+22,22)-l,y=j*15-22
+ rect(l,y,w,14,grad(y,14,'#ffdfa5',i%3?'#de9253':'#edaa68','#b56039','#68332a'))
+ rect(l,y,1,12,'#ffcf8a');rect(l+3,y+5,w*.35,1,'#73391f55')
+ }
  }
  }))
+ ctx=screen
+ }
+ ctx.drawImage(layer,0,0,720,720)
+ if(previous!==s){previous=s;tracks=[]}
+ if(!tracks.length||tracks.at(-1).i!==s.p.i){
+ tracks.push({i:s.p.i,d:s.p.d});if(tracks.length>6)tracks.shift()
+ }
+ tracks.forEach((t,j)=>{if(!s.cells[t.i])at(t.i,()=>{
+ ctx.globalAlpha=(j+1)*.08;ctx.rotate(t.d*Math.PI/2)
+ for(let x of [-20,10])for(let y=-20;y<24;y+=8)rect(x,y,10,5,'#070d17')
+ })})
  at(base,()=>{
- rect(-21,-21,42,42,'#a9712c');rect(-18,-18,36,36,'#362e27')
- if(s.bar)for(let i=0;i<s.bar;i++)rect(-20+i*10,-22,8,5,'#5cf2ff')
- disk(0,0,15,s.hp?'#f4b949':'#51382c');text('ϟ',0,10,30,'#291f1d')
+ halo(53,'#ffb340dd');shell(23,23,6,'#ffb42e');shell(20,20,6,'#282332')
+ ring(16,'#ffab25',3);halo(20,s.hp?'#ffac29':'#321819')
+ ctx.beginPath();for(let [x,y] of [[3,-14],[-10,2],[-1,2],[-4,14],[10,-3],[2,-3]])ctx.lineTo(x,y)
+ ctx.fillStyle='#ffffcf';ctx.fill()
+ for(let i=0;i<s.bar;i++)rect(-20+i*10,-23,8,5,'#5cf2ff')
  })
  for(let o of s.loot)at(o.i,()=>{disk(0,0,16,'#092529');text(o.type?'◇':'+',0,10,29,'#9affbd')})
  for(let o of s.en){tank(o);if(s.freeze)at(o.i,()=>disk(0,0,21,'#60e9ff70'))}
  tank(s.p)
- for(let a of s.shots)at(a.i,()=>{disk(0,0,10,a.mine?'#54eccc66':'#ff554488');disk(0,0,6,a.mine?'#aafff1':'#ff8b54');disk(0,0,3,'white')})
- for(let o of fx)at(o.i,()=>{for(let j=0;j<9;j++){let r=(8-o.t)*4;rect(Math.cos(j*7)*r,Math.sin(j*7)*r,o.t,o.t,o.color)}})
+
+ for(let a of s.shots)at(a.i,()=>{
+ ctx.rotate(a.d*Math.PI/2);let c=a.mine?'#49fff1':'#ff592a'
+ halo(21,c);rect(-4,0,8,23,grad(0,23,c,c+'00'));disk(0,0,5,'#fff')
+ })
+ for(let o of fx)at(o.i,()=>{
+ let r=(8-o.t)*5
+ halo(r+18,'#ffb030aa');ring(r,o.color,1+o.t*.4)
+ for(let j=0;j<10;j++){ctx.rotate(1.9);rect(-1,r*(j%3+2)*.35,3,o.t+3,'#fff6c0')}
+ })
  let title={start:'Защитите генератор',shop:'Волна отражена',win:s.marks===63?'Кампания завершена':'Рубеж удержан',lose:s.hp?'Танк потерян':'Генератор разрушен',play:paused?'Пауза':''}[s.mode]
- if(title){
- rect(0,282,720,148,'#071016ed');rect(0,282,720,4,'#f9bd5c')
- text(title,360,349,42,'#ffe5af')
- text(({start:waves(s.map)+' волны  /  '+quota(s.map)+' танков',shop:'Выберите усиление или продолжайте',play:'Продолжите, когда будете готовы'})[s.mode]||'Уничтожено '+s.kills+' из '+quota(s.map),360,395,25)
- }
+ let label=title||'Защитите генератор'
+ let goal='⚡ '+label+' · '+s.kills+' / '+quota(s.map)
+ if($('goal').textContent!==goal)$('goal').textContent=goal
 }
 let lastHUD=''
 function hud(){
@@ -388,10 +461,11 @@ function hud(){
  $('buy').hidden=s.mode!=='shop';$('fix').disabled=s.hp===6
  $('status').textContent=warning||(s.mode==='shop'?'Обломки '+s.scrap+' · 3 за выбор. Барьер +2, разряд +1, ремонт базы или брони +3':s.p.shield?'Щит · '+(s.p.shield/20).toFixed(1)+' с':'Сбито '+s.kills+' / '+quota(s.map)+' · Обломки '+s.scrap)
 }
+let drawn,number=-1,stop
 function frame(t){
  acc+=Math.min(150,t-stamp);stamp=t
  while(acc>=50){if(!paused)tick();acc-=50}
- field();hud();requestAnimationFrame(frame)
+ if(drawn!==s||number!==s.tick||stop!==paused+s.mode+s.bar+s.freeze+s.p.i+s.p.d+s.shots.length){field();drawn=s;number=s.tick;stop=paused+s.mode+s.bar+s.freeze+s.p.i+s.p.d+s.shots.length}hud();requestAnimationFrame(frame)
 }
 save();requestAnimationFrame(frame)
 </script></html>
