@@ -141,3 +141,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Solar Ricochet 1.1 · 24 декабря 2026
 
 [Двенадцать панно, призмы и серии](games/solar-ricochet/README.md). [Chromium PASS и ограничения](games/solar-ricochet/STATUS.md). Кандидат на ручную проверку. SHA-256 03dba99773947e2d9c716e4e43a707a54dd420928732fb69352501a8d2ca86db
+
+## Solar Ricochet 1.1.1
+
+[Поле, карта и справка](games/solar-ricochet/CHANGELOG.md). [QA](games/solar-ricochet/STATUS.md). SHA-256 df1616cf557e930951289a3f76c977822c0ba0de319ce806b7c4f8cf96e03796

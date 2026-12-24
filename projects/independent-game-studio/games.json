@@ -140,7 +140,7 @@
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
     },
-    {"id": "solar-ricochet", "canonical_path": "projects/independent-game-studio/games/solar-ricochet", "current_verified_release": null, "latest_development_candidate": "1.1", "source_path": "projects/independent-game-studio/games/solar-ricochet/SolarRicochet.html", "sha256": "03dba99773947e2d9c716e4e43a707a54dd420928732fb69352501a8d2ca86db", "qa_status": "Offline Chromium PASS, physical devices untested"}
+    {"id": "solar-ricochet", "canonical_path": "projects/independent-game-studio/games/solar-ricochet", "current_verified_release": null, "latest_development_candidate": "1.1.1", "source_path": "projects/independent-game-studio/games/solar-ricochet/SolarRicochet.html", "sha256": "df1616cf557e930951289a3f76c977822c0ba0de319ce806b7c4f8cf96e03796", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }
