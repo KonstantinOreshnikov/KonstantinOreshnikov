@@ -1,0 +1,151 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Город у дельты</title>
+<style>
+*{box-sizing:border-box}body{background:#091e30;color:#e7f4ed;font:15px/1.4 system-ui;margin:auto;max-width:1060px;padding:12px}header,nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}h1{font:italic bold clamp(21px,4vw,36px) Georgia;margin:0 auto 0 0}button,select{border:1px solid #3b6276;background:#21435a;color:inherit;border-radius:9px;font:bold 14px system-ui;padding:10px;touch-action:manipulation;cursor:pointer}button:hover{border-color:white}.on,#tick{color:#092634;background:#ffc56b}button:disabled{opacity:.5}main{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}article,aside,#end{background:#123247;border-radius:15px;padding:12px}#hud,#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}#hud{grid-template-columns:repeat(6,1fr)}#hud div{background:#163b51;padding:8px;border-radius:9px}b{color:#75ead4}#hud b{display:block;font-size:19px}#map{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:#366463;border-radius:9px;overflow:hidden}#map button{padding:0;border:0;border-radius:0;position:relative}svg{display:block;width:100%}#map button:hover,#map button:focus{outline:3px solid white;outline-offset:-3px}small{display:block;color:#b0cfd9}h3,p{margin:8px 0}#msg,#end{color:#ffd592}#end{margin-bottom:8px;border:1px solid}#tools button{padding:7px 1px;font-size:13px}footer{margin-top:12px}summary{cursor:pointer}#note{min-height:44px}#end button{margin-left:10px}
+@media(max-width:760px){main{display:block}#hud{grid-template-columns:repeat(3,1fr)}#hud div{padding:3px 7px;font-size:12px}#hud b{display:inline;margin-left:4px;font-size:14px}article,aside{padding:7px}body{padding:6px;font-size:14px}#tools{grid-template-columns:repeat(4,1fr)}button,select{padding:8px 5px}#tools button{font-size:12px}aside{margin-top:6px}}
+</style>
+<header><h1>Город у дельты</h1><strong id=date></strong><button id=tick>Месяц →</button><button id=auto>▶</button></header>
+<div id=hud></div><div hidden id=end></div>
+<main><article><div id=map></div><p id=msg role=status></p><div id=tools></div><small id=note></small></article>
+<aside><nav>Налог <select id=tax aria-label=Налог><option>6</option><option>10</option><option>16</option><option>22</option></select>% <select id=fund aria-label=Службы><option value=0>Экономия</option><option value=1>Службы 100%</option><option value=2>Службы 150%</option></select></nav>
+<div id=report></div><button id=aid>Резерв +100 · раз при казне &lt; 30</button>
+<h3>План развития</h3><div id=goal></div><p id=last></p><small id=status></small></aside></main>
+<footer><nav><button id=copy>Сохранить копию</button><button id=load>Загрузить</button><button id=reset>Новый город</button></nav>
+<details><summary>Как управлять городом</summary>
+Начните с жилья и торговли вдоль дороги. Выберите инструмент, затем клетку. Для победы нужен действующий экоцех и подключённое здание на новом берегу. Въезд слева питает сеть по дорогам в четырёх направлениях. Здания работают вплотную к сети. Красная точка означает разрыв. Обслуживание оплачивается и при простое. Продлите дорогу к реке после выкупа берега.
+<p>Школа, парк и клиника повышают комфорт в пределах 2, 4 или 6 шагов по горизонтали и вертикали в сумме, в зависимости от бюджета. Учитывается доля домов в охвате каждого вида. Каждый завод даёт 20 выбросов, парк снимает 4, экоцех даёт 2. Перестройка занимает два расчёта.</p>
+При комфорте от 55 город растёт до предела жилья и рабочих мест. Ниже 45 жители уезжают. Работает половина населения. Налог поступает с занятых. План нужно выполнить за 24 месяца. Три месяца подряд с отрицательной казной означают банкротство. Пробел проводит месяц. Автосохранение в этом браузере.</details></footer>
+<script>
+const $=id=>document.getElementById(id),key='delta.city',names=['Осмотр','Дорога','Жильё','Торговля','Завод','Школа','Клиника','Парк','Экоцех','Снос','Берег','Ремонт'],cost=[0,5,24,28,32,36,40,18,45,0,65],tips=['Узнайте состояние клетки и доступ к сети','Соедините клетки со въездом слева. Расход 1','250 мест · расход 1','140 рабочих мест · расход 2','260 рабочих мест · расход 3','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','Нажмите на завод. Через два месяца 230 мест · расход 3','Возврат трети цены. Въезд защищён','Нажмите на закрытый участок справа. Открывает 12 клеток']
+function fresh(){
+ let m=Array(48).fill(0);m.fill(1,24,30);m[16]=m[17]=2;m[18]=4;m[32]=3
+ return {v:2,m,t:0,p:360,c:310,tax:10,f:1,land:false,aid:false,d:0,state:'play',last:''}
+}
+function read(k){
+ try{
+ let a=JSON.parse(localStorage.getItem(k))
+ if(a.v===1){a.v=2;a.f=1;a.aid=true}
+ if(a.v!==2||!Array.isArray(a.m)||a.m.length!==48||a.m[24]!==1||!a.m.every((n,i)=>Number.isInteger(n)&&(n>=0&&n<=8||n===11||n===12)&&(!n||a.land||i%8<6)))return
+ if(![6,10,16,22].includes(a.tax)||![0,1,2].includes(a.f)||typeof a.land!=='boolean'||typeof a.aid!=='boolean'||typeof a.last!=='string'||!['play','won','debt','time','free'].includes(a.state))return
+ if(![a.t,a.c,a.p,a.d].every(Number.isSafeInteger)||a.t<0||a.t>1e7||Math.abs(a.c)>1e10||a.p<0||a.p>12000||a.d<0||a.d>3||a.state==='play'&&a.t>=24||a.d===3&&a.state!=='debt')return
+ return a
+ }catch{}
+}
+let s=read(key)||read(key+'B')||fresh(),tool=0,msg='Выберите жильё и нажмите пустую клетку у дороги.',timer
+function save(k=key){
+ try{let old=read(k);if(k===key&&old&&JSON.stringify(old)!==JSON.stringify(s))localStorage.setItem(key+'B',JSON.stringify(old))
+ localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.1':'Копия записана'}
+ catch{$('status').textContent='Запись недоступна'}
+}
+const dist=(i,j)=>Math.abs(i%8-j%8)+Math.abs((i>>3)-(j>>3)),live=()=>['play','free'].includes(s.state)
+function model(a){
+ let m=a.m,r=new Set([24])
+ for(let j of r)for(let i of [j-8,j+8,j-1,j+1])if(m[i]===1&&dist(i,j)===1)r.add(i)
+ let active=m.map((k,i)=>k===1?r.has(i):!!k&&[...r].some(j=>dist(i,j)===1))
+ let ids=k=>m.flatMap((v,i)=>v===k&&active[i]?[i]:[]),n=k=>ids(k).length
+ let h=ids(2),cap=h.length*250,jobs=n(3)*140+n(4)*260+n(8)*230,workers=Math.floor(a.p/2),busy=Math.min(workers,jobs)
+ let radius=2+2*a.f,reach=[5,6,7].map(k=>h.filter(i=>ids(k).some(j=>dist(i,j)<=radius)).length)
+ let smoke=Math.max(0,20*n(4)+2*n(8)-4*n(7)),bonus=Math.round(11*reach.reduce((x,y)=>x+y,0)/(h.length||1))
+ let bad=Math.round(smoke*.6),tax=(a.tax-10)*3,un=Math.ceil(35*(workers-busy)/(workers||1)),crowd=a.p>cap?20:0
+ let mood=Math.max(0,Math.min(100,69+bonus-bad-tax-un-crowd))
+ let income=Math.floor(busy*a.tax/100),out=m.reduce((v,k)=>v+([0,1,1,2,3,3+3*a.f,3+3*a.f,3+3*a.f,3,0,0,2,2][k]),0)
+ let ceiling=Math.min(cap,jobs*2),growth=a.p>cap?-Math.min(150,a.p-cap):mood<45?-Math.min(a.p,80):mood>=55?Math.max(0,Math.min(mood>=70?135:85,ceiling-a.p)):0
+ return {active,cap,jobs,busy,radius,reach,smoke,bonus,bad,tax,un,crowd,mood,income,out,net:income-out,growth,clean:n(8),east:active.some((v,i)=>v&&i%8>=6&&m[i]>1)}
+}
+function win(a,b){return a.p>=1000&&b.mood>=70&&b.net>0&&a.c>=0&&b.clean&&b.east&&b.smoke<=10}
+function step(a){
+ if(!['play','free'].includes(a.state))return
+ let b=model(a);a.p+=b.growth;a.c+=b.net;a.t++;a.d=a.c<0?a.d+1:0
+ a.m=a.m.map(k=>k===12?11:k===11?8:k)
+ a.last='Месяц '+a.t+' · жители '+sign(b.growth)+' · казна '+sign(b.net)
+ if(a.d===3)a.state='debt'
+ else if(a.state==='play'&&win(a,model(a)))a.state='won'
+ else if(a.state==='play'&&a.t>=24)a.state='time'
+}
+function place(i){
+ let k=s.m[i],locked=i%8>=6&&!s.land
+ if(!live()||!tool)return locked?'Закрытый берег':names[Math.min(k,11)]+' · '+(k>8?(k-10)+' мес.':k?model(s).active[i]?'в сети':'нет связи со въездом':'свободно')
+ if(tool===10&&!locked)return 'Нужна закрытая клетка'
+ if(locked&&tool!==10)return 'Сначала выкупите берег'
+ if(tool===9){
+ if(!k||i===24)return 'Снос недоступен'
+ s.c+=Math.floor(cost[k>8?4:k]/3);s.m[i]=0;return 'Участок очищен'
+ }
+ if(tool===8?k!==4:k!==0)return 'Нужен '+(tool===8?'обычный завод':'свободный участок')
+ if(s.c<cost[tool])return 'Не хватает средств'
+ s.c-=cost[tool]
+ if(tool===10)s.land=true
+ else s.m[i]=tool===8?12:tool
+ return names[tool]+' · −'+cost[tool]+(tool!==10&&!model(s).active[i]?' · нет дороги до въезда':'')
+}
+const sign=n=>n>0?'+'+n:n
+function art(i,k,on){
+ let x=i%8,locked=x>=6&&!s.land
+ let rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
+ let v=rect(0,0,64,64,locked?'#31657a':x===7?'#75bcb3':(i+x+(i>>3))%3?'#81b79b':'#91c5a3')
+ function tree(x,y){return rect(x-2,y,4,12,'#685641')+'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#227964"/><circle cx="'+(x-2)+'" cy="'+(y-3)+'" r="5" fill="#43a36c"/>'}
+ if(locked)v+='<path d="M0 18Q16 7 32 18T64 18M0 48Q16 37 32 48T64 48" fill="none" stroke="#5593a8"/><text x="32" y="38" text-anchor="middle" fill="white" font-size="21">+</text>'
+ else if(k===1){
+ v+=rect(19,19,26,26,'#425562')
+ for(let j of [i-1,i+1,i-8,i+8])if(dist(i,j)===1&&s.m[j]===1){
+ let h=Math.abs(i-j)===1,a=h?(j<i?0:32):19,b=h?19:j<i?0:32
+ v+=rect(a,b,h?32:26,h?26:32,'#425562')+rect(a+(h?9:12),b+(h?12:9),h?12:2,h?2:12,'#ffe197')
+ }
+ if(i===24)v+='<path fill="#ffd362" d="M3 29H20V22L32 32L20 42V35H3Z"/>'
+ }else if(k===7||!k){
+ if(k)v+='<path stroke="#ffdfa2" stroke-width="7" fill="none" d="M22 64Q60 40 10 0"/>'
+ if(k||i%3===0)v+=tree(14,32)+tree(25,22)
+ if(k||i%5===0)v+=tree(49,38)
+ }else{
+ let c=['','','#ffbc72','#6ac9ea','#bc7962','#ac9bfa','#fb8880','','#39d6ac'][k]||'#ffd154',y=k===2?9:22
+ v+=rect(13,48,46,9,'#609380')+rect(10,y,43,33+20-y,c)+rect(43,y,10,53-y,'#315166')+rect(9,y,45,5,'#f9efd9')
+ for(let b=y+9;b<48;b+=10)for(let a=14;a<39;a+=10)v+=rect(a,b,6,6,'#224556')
+ if(k===4||k===8)v+=rect(33,6,9,16,'#425869')+rect(33,9,9,4,c)
+ if(k===6)v+=rect(24,10,7,21,'white')+rect(17,17,21,7,'white')
+ if(k===3)v+=rect(6,32,40,6,'#fff2bd')
+ if(k===5)v+=rect(17,8,2,14,'#28445a')+rect(19,8,13,8,c)
+ if(k>8)v+='<path d="M8 48L48 22" stroke="#ffd655" stroke-width="8" stroke-dasharray="6 3"/>'
+ v+=tree(54,46)
+ }
+ if(k&&!on)v+='<circle cx="53" cy="11" r="8" fill="#e53151" stroke="white" stroke-width="2"/>'
+ return '<svg viewBox="0 0 64 64">'+v+'</svg>'
+}
+function stop(){clearInterval(timer);timer=null;$('auto').textContent='▶'}
+function paint(){
+ let b=model(s),off=!live()
+ $('date').textContent=s.t+(s.state==='free'?' мес.':' / 24')
+ $('hud').innerHTML=[['Казна',s.c],['Баланс',sign(b.net)],['Жители',s.p],['Места',b.jobs],['Комфорт',b.mood+'%'],['Выбросы',b.smoke]].map(([n,v])=>'<div>'+n+' <b>'+v+'</b></div>').join('')
+ s.m.forEach((k,i)=>{
+ let el=$('m'+i);el.innerHTML=art(i,k,b.active[i]);el.title=(i%8+1)+'×'+(1+(i>>3))+' '+(i%8>=6&&!s.land?'Берег':k?names[Math.min(k,11)]:'Пусто');el.setAttribute('aria-label',el.title)
+ })
+ $('msg').textContent=msg;$('note').textContent=tips[tool]
+ for(let i=0;i<=10;i++)$('b'+i).className=tool===i?'on':''
+ for(let id of ['tick','auto','tax','fund'])$(id).disabled=off
+ $('tax').value=s.tax;$('fund').value=s.f
+ $('aid').disabled=off||s.aid||s.c>=30
+ let why=s.p>b.cap?'Нет жилья в сети':b.mood<45?'Отток из-за низкого комфорта':b.mood<55?'Для роста нужен комфорт 55%':s.p>=b.cap?'Нужно больше жилья':s.p>=2*b.jobs?'Нужны рабочие места':'Есть жильё и работа'
+ $('report').innerHTML='<h3>Прогноз · '+sign(b.growth)+' жителей</h3>'+why+'<br>Жильё '+s.p+'/'+b.cap+' · занято '+b.busy+'/'+b.jobs+' мест<p>Налоги +'+b.income+' · расходы −'+b.out+(s.d?' · долг '+s.d+'/3':'')+'</p><small>Комфорт от 69 · службы +'+b.bonus+' · налог '+sign(-b.tax)+' · смог −'+b.bad+' · безработица −'+b.un+' · теснота −'+b.crowd+'</small><p>Охват домов из '+b.cap/250+' · радиус '+b.radius+'<br>Школа '+b.reach[0]+' · клиника '+b.reach[1]+' · парк '+b.reach[2]+'</p>'
+ $('goal').innerHTML=[[s.p>=1000,'1000 жителей'],[b.mood>=70,'комфорт 70%'],[b.net>0&&s.c>=0,'профицит без долга'],[b.east,'здание в сети на берегу'],[b.clean&&b.smoke<=10,'экоцех и выбросы ≤ 10']].map(([ok,t])=>(ok?'<b>✓ '+t+'</b>':'○ '+t)).join(' · ')
+ $('last').textContent=s.last
+ $('end').hidden=!off
+ if(off){
+ stop();$('end').innerHTML=({won:'Победа · город устойчив',debt:'Банкротство · три месяца долга',time:'Срок истёк · план не выполнен'})[s.state]+'<button id=again>'+(s.state==='won'?'Свободная игра':'Сначала')+'</button>'
+ $('again').onclick=()=>{if(s.state==='won')s.state='free';else s=fresh();change('Новый этап')}
+ }
+}
+function change(t){msg=t;save();paint()}
+function tick(){if(!live())return;step(s);if(s.d)stop();change(s.d?'Долг! Откройте резерв или сократите расходы.':s.last)}
+function add(parent,id,t,fn){let el=document.createElement('button');el.id=id;el.textContent=t;el.onclick=fn;$(parent).append(el)}
+for(let i=0;i<48;i++)add('map','m'+i,'',()=>{stop();change(place(i))})
+cost.forEach((c,i)=>add('tools','b'+i,names[i]+(c?' '+c:''),()=>{stop();tool=i;msg=tips[i];paint()}))
+$('tick').onclick=()=>{stop();tick()}
+$('auto').onclick=()=>{if(timer)return stop();timer=setInterval(tick,1600);$('auto').textContent='Ⅱ'}
+$('tax').onchange=()=>{s.tax=+$('tax').value;change('Новый налог '+s.tax+'%')}
+$('fund').onchange=()=>{s.f=+$('fund').value;change('Бюджет служб изменён')}
+$('aid').onclick=()=>{s.aid=true;s.c+=100;change('Резерв использован')}
+$('copy').onclick=()=>{stop();save(key+'M')}
+$('load').onclick=()=>{stop();let a=read(key+'M');if(a&&confirm('Вернуть месяц '+a.t+'?')){s=a;change('Копия загружена')}else if(!a)$('status').textContent='Нет исправной копии'}
+$('reset').onclick=()=>{stop();if(confirm('Начать заново? Ручная копия останется.')){s=fresh();tool=0;change('Новый город')}}
+onblur=stop
+onkeydown=e=>{if(e.code==='Space'&&e.target===document.body&&!e.repeat){e.preventDefault();stop();tick()}}
+save();paint()
+</script></html>

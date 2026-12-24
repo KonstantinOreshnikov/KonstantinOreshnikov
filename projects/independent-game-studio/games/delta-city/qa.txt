@@ -1,0 +1,20 @@
+138.0.7204.0
+PASS high tax exodus and low tax recovery
+PASS road break repair manual
+[7, 1000, 151, 'play', 15, 87]
+[7, 1000, 8, 'play', 5, 91]
+[9, 1000, 18, 'won', 12, 97]
+PASS growth retrofit reload victory +2000
+[2, 500, -83, 'play', -41, 69]
+PASS fiscal recovery bankruptcy deadline
+PASS synthetic v1 migration backup fallback
+PASS high tax exodus and low tax recovery
+PASS road break repair manual
+[7, 1000, 151, 'play', 15, 87]
+[7, 1000, 8, 'play', 5, 91]
+[9, 1000, 18, 'won', 12, 97]
+PASS growth retrofit reload victory +2000
+[2, 500, -83, 'play', -41, 69]
+PASS fiscal recovery bankruptcy deadline
+PASS synthetic v1 migration backup fallback
+PASS no page errors

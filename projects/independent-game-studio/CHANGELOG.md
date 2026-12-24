@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Город у дельты 0.1 • 2026-12-24 Baku
+
+[Offline candidate](games/delta-city/README.md) for concept 10 on this branch. Earlier counts are historical. [Chromium QA PASS](games/delta-city/STATUS.md). No deployment or formal release. SHA-256 717a663c1286a892cc5e9c2cc23698d51d0d30ebc7d4a3dd64646cace3be877c

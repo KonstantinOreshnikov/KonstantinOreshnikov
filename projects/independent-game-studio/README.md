@@ -45,3 +45,7 @@ Each game README has a **How the project changed** section with linked milestone
 **Before starting work in a new chat:** read [GAME_REGISTRY.md](GAME_REGISTRY.md), the selected game's `STATUS.md`, its technical authority and QA. Check current branch HEAD and actual artifact. Log discrepancies rather than guessing the latest version. On a significant release update registry and status together, verify file and hash, then read back. GitHub does not automatically synchronize chat context.
 
 [Migration provenance and conflicts](MIGRATION_REPORT.md) · [History](CHANGELOG.md) · [Machine-readable registry](games.json).
+
+## Город у дельты 0.1 • 2026-12-24 Baku
+
+[Offline candidate](games/delta-city/README.md) for concept 10 on this branch. Earlier counts are historical. [Chromium QA PASS](games/delta-city/STATUS.md). No deployment or formal release. SHA-256 717a663c1286a892cc5e9c2cc23698d51d0d30ebc7d4a3dd64646cace3be877c
