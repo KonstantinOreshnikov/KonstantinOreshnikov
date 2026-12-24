@@ -49,3 +49,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Солнечный рикошет 1.0 • 2026-12-24 Baku
 
 [Offline build](games/solar-ricochet/README.md) for concept 06 on this branch. Earlier counts are historical. [Chromium QA PASS](games/solar-ricochet/STATUS.md). No deployment or formal release. SHA-256 e1a88e5830793e6d45a838111450a01fcb856b2fe0d63e37dca2deadecf15230
+
+## Solar Ricochet 1.1 · 24 декабря 2026
+
+[Двенадцать панно, призмы и серии](games/solar-ricochet/README.md). [Chromium PASS и ограничения](games/solar-ricochet/STATUS.md). Кандидат на ручную проверку. SHA-256 03dba99773947e2d9c716e4e43a707a54dd420928732fb69352501a8d2ca86db

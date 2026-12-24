@@ -29,7 +29,7 @@
  s.balls[0]=ball(120,545);tick()
  ok(s.lives===3&&s.balls.length===1,'multiball')
  s.wide=1;tick();ok(half()===42,'expiry')
- for(let i=0;i<6;i++)ok(panels[i].every(r=>r.length===8),'width')
+ for(let i=0;i<12;i++)ok(panels[i].every(r=>r.length===8),'width')
  loadStage(create(3,4500,2));start();s.points+=200;repeat()
  ok(s.n===3&&s.points===4500&&s.lives===2,'checkpoint')
  return velocities

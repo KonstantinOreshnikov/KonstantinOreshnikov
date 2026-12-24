@@ -1,0 +1,15 @@
+PASS active 1.0 migration and old layouts
+PASS migrated final, life refill, JSON, exact reload and invalid import
+[1, 'clear', 3, 6850, 5575]
+[2, 'clear', 3, 21000, 5643]
+[3, 'clear', 3, 29150, 10007]
+[4, 'clear', 3, 50950, 2536]
+[5, 'clear', 3, 75150, 12727]
+[6, 'clear', 3, 115200, 5759]
+[7, 'clear', 3, 129150, 3929]
+[8, 'clear', 3, 154550, 3445]
+[9, 'clear', 3, 177100, 6811]
+[10, 'clear', 3, 204050, 4960]
+[11, 'clear', 3, 235600, 6553]
+[12, 'won', 3, 275350, 5255]
+PASS browser UI all 12 and restart

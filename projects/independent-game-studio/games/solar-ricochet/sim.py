@@ -9,10 +9,11 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  ev=p.evaluate
  print('PASS physics, steering speeds',ev(Path('physics.js').read_text()))
+ print('PASS prism, cascade, streak cap, shield, slow and 5 FPS schedules',ev(Path('extra.js').read_text()))
  for i in range(4):
   logs=ev(Path('sim.js').read_text(),i)
   print(i,logs)
-  assert len(logs)==6 and logs[-1][1]=='won' and ev('valid(s)')
+  assert len(logs)==12 and logs[-1][1]=='won' and ev('valid(s)')
  p.reload()
  p.wait_for_function('stamp>0&&s.mode==="won"')
  p.screenshot(path='win.png')

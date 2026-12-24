@@ -1,10 +1,10 @@
 seed=>{
  loadStage(create())
  let time=0,returns=0,results=[],last=0
- for(let n=0;n<6;n++){
+ for(let n=0;n<12;n++){
  if(s.n!==n)throw Error('wrong panel')
  start()
- while(s.mode==='play'&&time<150000){
+ while(s.mode==='play'&&time<500000){
  let b=s.balls.slice().sort((a,b)=>b.y-a.y)[0]
  if(b.vy>0){
  let t=(PY-R-b.y)/b.vy,x=b.x+t*b.vx
