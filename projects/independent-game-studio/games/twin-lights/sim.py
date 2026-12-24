@@ -9,7 +9,7 @@ with sync_playwright() as w:
  for seed in [42,1,7,2026]:
   logs=ev(Path('solve.js').read_text(),seed)
   print(seed,[(n,mode,len(path),score,left) for n,mode,path,score,left in logs])
-  assert len(logs)==5 and logs[-1][1]=='won'
+  assert len(logs)==10 and logs[-1][1]=='won'
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
  snap=ev(Path('edges.js').read_text())

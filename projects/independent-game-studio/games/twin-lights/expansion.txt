@@ -1,0 +1,5 @@
+PASS active 1.0 migration and five boards
+360 [0, 43, 686, 800]
+800 [0, 6, 348, 360]
+PASS old finale, step mode, hold, exchange, JSON, reload, auto, layouts
+PASS star propagation, ice, chain multiplier, bonus, medals and invalid states

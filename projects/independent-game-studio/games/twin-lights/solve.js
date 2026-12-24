@@ -1,7 +1,7 @@
 seed=>{
  s=stage(0,seed);paused=false
  let report=[]
- for(let level=0;level<5;level++){
+ for(let level=0;level<10;level++){
  spawn()
  let route=[]
  for(let step=0;step<130&&s.phase==='fall';step++){

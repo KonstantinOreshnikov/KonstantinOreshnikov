@@ -1,8 +1,13 @@
-138.0.7204.0 2026-12-24 00:11:29.509891+00:00
+138.0.7204.0 2026-12-24 10:56:15.139342+00:00
 PASS touch move turn fall pause reload restart win loss replay and both orientations
 keyboard 0 ['clear', 640] 640
 keyboard 1 ['clear', 1920] 1920
 keyboard 2 ['clear', 3440] 3440
 keyboard 3 ['clear', 5040] 5040
-keyboard 4 ['won', 7200] 7200
+keyboard 4 ['clear', 7200] 7200
+keyboard 5 ['clear', 9340] 9340
+keyboard 6 ['clear', 11990] 11990
+keyboard 7 ['clear', 14430] 14430
+keyboard 8 ['clear', 17220] 17220
+keyboard 9 ['won', 20150] 20150
 PASS full campaign keyboard and final replay

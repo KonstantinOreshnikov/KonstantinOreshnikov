@@ -48,6 +48,7 @@ with sync_playwright() as w:
     print('keyboard',n,ev('[s.phase,s.score]'),score)
     assert ev('s.phase')==mode and ev('s.score')==score
     if n==2:p.screenshot(path='third.png')
+    if n>=5:p.screenshot(path='level'+str(n+1)+'.png')
    assert ev('s.phase==="won"')
    p.reload();p.wait_for_function('stamp>0&&s.phase==="won"')
    p.screenshot(path='won.png')

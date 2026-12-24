@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Парные огни • Ночная пристань</title>
+<title>Парные огни • Две пристани 1.1</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#fff5e3;background:radial-gradient(ellipse at 40% 20%,#323257,#10142c 74%);font:16px system-ui;min-height:100svh}
 main{margin:auto;width:min(100%,755px);padding:14px;display:grid;grid-template-columns:minmax(0,360px) minmax(245px,1fr);gap:18px}
@@ -15,34 +15,47 @@ button:active{background:#726598}#go{background:#ffd285;color:#242439;flex:1.4}#
 p,small{font-size:15px;line-height:1.48;color:#cccbe3;margin:0}#msg{color:#ffcc84;min-height:22px;font-weight:bold}
 @media(max-width:650px) and (orientation:portrait){main{padding:7px;gap:7px;grid-template-columns:minmax(0,1fr) 116px}aside{display:contents}header,nav,#pad,p,small{grid-column:1/3}header{grid-row:1}canvas{grid-column:1;grid-row:2/6;width:min(100%,28svh);justify-self:center}section{grid-column:2;grid-row:2;flex-direction:column;align-items:stretch}section div,#preview{padding:6px}#preview{grid-column:2;grid-row:3;display:block}#pair{display:block}#msg{grid-column:2;grid-row:4;font-size:14px}#pad button,button{min-height:44px}b{font-size:18px}small,p{font-size:14px}}
 @media(orientation:landscape) and (max-height:680px){main{grid-template-columns:46svh 1fr;gap:9px;padding:6px}aside{gap:5px}section div,#preview{padding:4px}button{min-height:44px}h1{font-size:21px}}
+#route{display:flex;gap:4px}#route span{flex:1;padding:4px 0;text-align:center;border-radius:6px;background:#333354;font:600 13px system-ui}
+#route .medal{color:#ffcf61}#route .done{background:#175657}#route .now{outline:2px solid #ffd285}
+#tools button,footer button{font-size:14px;min-height:39px}button:disabled{opacity:.55}
+footer{display:flex;gap:6px}#goal{color:#8ce8dc;font-size:14px}
+@media(max-width:650px) and (orientation:portrait){#route,footer,#goal{grid-column:1/-1}#goal{grid-column:2;grid-row:5;font-size:13px}#route{grid-row:6}main{gap:6px}#msg{min-height:18px}canvas{width:min(100%,26svh)}}
+@media(orientation:landscape) and (max-height:490px){button,#tools button{min-height:34px;font-size:14px}#pad button{font-size:17px}aside{gap:4px}#msg,#goal{font-size:13px;min-height:15px}#route span{padding:1px 0}#preview{padding:1px 6px}b{font-size:17px}}
 </style>
 <main><canvas width=640 height=1280 aria-label="Восемь столбцов и шестнадцать рядов фонарей"></canvas>
 <aside><header><h1>Парные огни</h1><span id=place></span></header>
 <section><div>Уровень<b id=level></b></div><div>Метки<b id=count></b></div><div>Очки<b id=points></b></div></section>
-<div id=preview>Следом <span id=pair></span></div><div id=msg role=status></div>
-<nav><button id=go>Начать</button><button id=again>↻ Уровень</button><button id=new>Сначала</button></nav>
+<div id=route aria-label="Прогресс"></div><div id=preview>Следом <span id=pair></span></div><div id=msg role=status></div>
+<div id=goal></div><nav><button id=go>Начать</button><button id=again>↻ Уровень</button><button id=new>Сначала</button></nav>
 <div id=pad><button id=left aria-label="Влево">◀︎</button><button id=turn aria-label="Повернуть">↻</button><button id=right aria-label="Вправо">▶︎</button><button id=down aria-label="На шаг вниз">▼</button><button id=drop>Сбросить вниз</button></div>
+<nav id=tools><button id=hold>Резерв</button><button id=pace>Темп</button></nav>
 <p>Помогите светлячкам Луме и Тишу погасить фонари в золотых рамках. Соедините четыре или больше одинаковых знаков по горизонтали или вертикали.</p>
 <p>Целые пары держатся вместе. Когда один огонь гаснет, второй падает. За каждую следующую волну каскада очки умножаются.</p>
-<small>← → сдвиг · ↑ поворот · ↓ шаг вниз · пробел сброс · P пауза · Enter старт</small><small id=save></small></aside></main>
+<p>С уровня 6 <i>✦</i> гасит соседей по кресту, лёд <i>Ⅱ</i> выдерживает первый удар. На уровнях 6–10 за серию от двух волн — ещё 150 очков за каждую волну после первой. Уложитесь в указанное число пар для звезды.</p>
+<small>C — отложить пару или обменять её один раз за ход. T — переключить пошаговое падение. </small>
+<small>← → сдвиг · ↑ поворот · ↓ шаг вниз · пробел сброс · P пауза · Enter старт</small><small id=save></small><footer><button id=out>Скачать JSON</button><button id=load>Открыть JSON</button><input id=file hidden type=file accept=".json"></footer></aside></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
 c.scale(2,2)
-const colors=['#ff899b','#6be7d4','#ffcf61'],sign=['●','◆','▲'],names=['Причал','Каналы','Пагода','Фестиваль','Рассвет']
-const interval=[1000,820,675,540,420],key='twinlights.1',dirs=[[1,0],[0,1],[-1,0],[0,-1]]
+const colors=['#ff899b','#6be7d4','#ffcf61'],sign=['●','◆','▲'],names=['Причал','Каналы','Пагода','Фестиваль','Рассвет','Созвездие','Ледоход','Мосты','Полярный зал','Небосвод']
+const interval=[1000,820,675,540,420,540,490,455,415,380],par=[1,5,12,15,25,9,14,16,18,24],key='twinlights.11',dirs=[[1,0],[0,1],[-1,0],[0,-1]]
 let s,paused=false,stamp=0,note='',sig=''
 function rng(a,n){a.seed=(Math.imul(1664525,a.seed)+1013904223)>>>0;return Math.floor(a.seed*n/4294967296)}
 function pair(a){let x=rng(a,3);return [x,(x+1+rng(a,2))%3]}
-function stage(n=0,seed=42,bank=0){
- let a={v:1,n,seed,initial:seed,bank,score:bank,phase:'ready',board:Array(128).fill(null),piece:null,chain:0,timer:0,serial:0}
- let order=[[3,4],[1,2,5,6],[0,2,3,5,6],[0,1,3,4,6,7],[0,1,2,3,4,5,6,7]][n]
+function stage(n=0,seed=42,bank=0,calm=false,medals=0){
+ let a={v:11,stash:null,used:false,calm,medals,n,seed,initial:seed,bank,score:bank,phase:'ready',board:Array(128).fill(null),piece:null,chain:0,timer:0,serial:0}
+ let order=[[3,4],[1,2,5,6],[0,2,3,5,6],[0,1,3,4,6,7],[0,1,2,3,4,5,6,7],[1,2,3,4,5,6],[0,1,3,4,6,7],[0,1,2,4,5,6,7],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7]][n]
  a.next=pair(a)
  let offset=rng(a,3),flip=rng(a,2)?1:2
  order.forEach((x,i)=>{
  let color=n===0?a.next[i]:(offset+i*flip)%3
- let height=n<2?3:2+rng(a,2)
+ let height=n<2?3:n<5?2+rng(a,2):n===5?3:n===6?(i%2?3:2):n===7?3-(x%3===0?1:0):n===8?2+Math.abs(x-4)%2:3-(x%3===1?1:0)
  for(let y=16-height;y<16;y++)a.board[8*y+x]={color,id:0}
+ if(n>=5){
+ if((n===5&&[2,5].includes(x))||(n===7&&[1,5,6].includes(x))||(n>=8&&[1,3,6].includes(x)))a.board[120+x].star=true
+ if((n===6&&i%2)||(n===7&&[0,7].includes(x))||(n===8&&[0,4,7].includes(x))||(n===9&&[0,2,4,5,7].includes(x)))a.board[120+x].ice=true
+ }
  })
  return a
 }
@@ -61,10 +74,17 @@ function lines(board){
  }
  return hits
 }
+function hits(board){
+ let list=lines(board)
+ for(let i of list)if(board[i].star){
+ for(let j of [i-8,i+8,i-1,i+1])if(board[j]&&Math.abs(j%8-i%8)<=1)list.add(j)
+ }
+ return list
+}
 function valid(a){
  const int=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m
  const duo=v=>Array.isArray(v)&&v.length===2&&v.every(k=>int(k,2))&&v[0]!==v[1]
- if(!a||a.v!==1||!int(a.n,4)||!int(a.seed,4294967295)||!int(a.initial,4294967295)||!int(a.score,1e9)||!int(a.bank,a.score)||!int(a.serial,1e7)||!int(a.chain,32)||!duo(a.next))return false
+ if(!a||a.v!==11||!int(a.n,9)||typeof a.calm!=='boolean'||typeof a.used!=='boolean'||!int(a.medals,1023)||!(a.stash===null||duo(a.stash))||a.used&&!a.stash||!int(a.seed,4294967295)||!int(a.initial,4294967295)||!int(a.score,1e9)||!int(a.bank,a.score)||!int(a.serial,1e7)||!int(a.chain,32)||!duo(a.next))return false
  if(!['ready','fall','flash','settle','lost','clear','won'].includes(a.phase)||!Number.isFinite(a.timer)||a.timer<0||a.timer>1000)return false
  if(!Array.isArray(a.board)||a.board.length!==128)return false
  let original=stage(a.n,a.initial),ids=new Map()
@@ -72,7 +92,12 @@ function valid(a){
  let o=a.board[i]
  if(o===null)continue
  if(!o||!int(o.color,2)||!int(o.id,a.serial))return false
- if(!o.id){if(original.board[i]?.color!==o.color)return false;continue}
+ if(!o.id){
+ let ref=original.board[i]
+ if(ref?.color!==o.color||o.star!==ref.star||o.ice!==undefined&&(!ref.ice||o.ice!==true))return false
+ continue
+ }
+ if(o.ice!==undefined||o.star!==undefined)return false
  if(ids.has(o.id)){
  let prev=ids.get(o.id)
  if(prev===-1||!(i-prev===8||i-prev===1&&i%8!==0)||a.board[prev].color===o.color)return false
@@ -86,14 +111,23 @@ function valid(a){
  if(a.phase==='settle')return true
  if(a.phase==='lost')return !!(a.board[3]||a.board[4])&&remaining(a)>0
  if(a.phase==='ready')return a.serial===0&&remaining(a)===remaining(original)
- return !remaining(a)&&a.phase===(a.n===4?'won':'clear')
+ return !remaining(a)&&a.phase===(a.n===9?'won':'clear')
+}
+function decode(raw){
+ let a=JSON.parse(raw)
+ if(a.v===1&&Number.isInteger(a.n)&&a.n>=0&&a.n<5){
+ if(a.phase==='won'&&a.n===4)a.phase='clear'
+ Object.assign(a,{v:11,stash:null,used:false,calm:false,medals:0})
+ }
+ if(!valid(a))throw Error()
+ return a
 }
 function restore(){
- for(let k of [key,key+'.bak']){
+ for(let k of [key,key+'.bak','twinlights.1','twinlights.1.bak']){
  try{let raw=localStorage.getItem(k)
  if(!raw)continue
- let a=JSON.parse(raw)
- if(valid(a)){if(k!==key)note='Загружена резервная копия. ';return a}
+ let a=decode(raw)
+ if(valid(a)){if(k!==key)note=k.startsWith('twinlights.1.')||k==='twinlights.1'?'Перенос 1.0. ':'Загружена резервная копия. ';return a}
  note='Повреждённая запись пропущена. '
  }catch{note='Запись недоступна. '}
  }
@@ -109,11 +143,11 @@ function save(){
  if(old)try{if(valid(JSON.parse(old)))localStorage.setItem(key+'.bak',old)}catch{}
  localStorage.setItem(key,raw)
  }
- $('save').textContent=note+'Автосохранение · 1.0'
+ $('save').textContent=note+'Автосохранение · 1.1'
  }catch{$('save').textContent='Нет доступа к сохранению'}
 }
 function spawn(){
- s.timer=0;s.chain=0
+ s.timer=0;s.chain=0;s.used=false
  let p={x:3,y:0,rot:0,colors:s.next}
  if(!fits(p)){s.phase='lost';s.piece=null;return}
  s.piece=p;s.next=pair(s);s.phase='fall'
@@ -150,7 +184,10 @@ function gravity(){
 function scan(){
  s.timer=0
  if(lines(s.board).size){s.chain++;s.phase='flash'}
- else if(!remaining())s.phase=s.n===4?'won':'clear'
+ else if(!remaining()){
+ if(s.serial<=par[s.n])s.medals|=1<<s.n
+ s.phase=s.n===9?'won':'clear'
+ }
  else spawn()
 }
 function lock(){
@@ -162,23 +199,37 @@ function advance(){
  s.timer=0
  if(s.phase==='fall'){if(!shift(0,1))lock()}
  else if(s.phase==='flash'){
- for(let i of lines(s.board)){s.score+=(s.board[i].id?20:100)*s.chain;s.board[i]=null}
+ if(s.n>=5&&s.chain>1)s.score+=150
+ for(let i of hits(s.board)){
+ let o=s.board[i]
+ if(o.ice){s.board[i]={color:o.color,id:0};s.score+=50*s.chain}
+ else{s.score+=(o.id?20:o.star?200:100)*s.chain;s.board[i]=null}
+ }
  s.phase='settle'
  }else if(s.phase==='settle'&&!gravity())scan()
 }
 function action(k){
  if(paused||s.phase!=='fall')return
+ if(k==='hold'&&!s.used){
+ let p={x:3,y:0,rot:0,colors:s.stash||s.next}
+ if(!fits(p))return
+ if(!s.stash)s.next=pair(s)
+ s.stash=s.piece.colors;s.piece=p;s.timer=0;s.used=true
+ }
  if(k==='left'||k==='right')shift(k==='left'?-1:1,0)
  if(k==='down')advance()
  if(k==='turn')rotate()
  if(k==='drop'){while(shift(0,1)){}lock()}
  save()
 }
+function showBoard(){if(innerWidth<=900)scrollTo(0,0)}
+onresize=showBoard
 function start(){
+ showBoard()
  if(active())paused=!paused
  else{
- if(s.phase==='clear')s=stage(s.n+1,s.seed,s.score)
- else if(s.phase==='lost')s=stage(s.n,s.initial,s.bank)
+ if(s.phase==='clear')s=stage(s.n+1,s.seed,s.score,s.calm,s.medals)
+ else if(s.phase==='lost')s=stage(s.n,s.initial,s.bank,s.calm,s.medals)
  else if(s.phase==='won')s=stage(0,Date.now()>>>0)
  paused=false;spawn()
  }
@@ -186,12 +237,27 @@ function start(){
 }
 function reset(all){
  if(active()&&!confirm(all?'Сбросить всё прохождение?':'Повторить текущий уровень?'))return
- s=all?stage(0,Date.now()>>>0):stage(s.n,s.initial,s.bank);paused=false;note='';save()
+ s=all?stage(0,Date.now()>>>0):stage(s.n,s.initial,s.bank,s.calm,s.medals);paused=false;note='';save()
 }
 $('go').onclick=start;$('new').onclick=()=>reset(true);$('again').onclick=()=>reset(false)
-for(let k of ['left','right','turn','down','drop'])$(k).onclick=()=>action(k)
-const keys={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'turn',ArrowDown:'down',Space:'drop'}
+for(let k of ['left','right','turn','down','drop','hold'])$(k).onclick=()=>action(k)
+$('pace').onclick=()=>{s.calm=!s.calm;if(s.phase==='fall')s.timer=0;save()}
+$('out').onclick=()=>{
+ pause();let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='TwinLights.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+$('load').onclick=()=>{pause();$('file').click()}
+$('file').onchange=async e=>{
+ let f=e.target.files[0];e.target.value=''
+ if(!f)return
+ try{
+ if(f.size>70000)throw Error()
+ let state=decode(await f.text())
+ if(confirm('Заменить партию и награды?')){s=state;sig='';note='';paused=active();save();showBoard()}
+ }catch{$('save').textContent='Неверный файл · партия сохранена'}
+}
+const keys={KeyC:'hold',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'turn',ArrowDown:'down',Space:'drop'}
 onkeydown=e=>{
+ if(e.code==='KeyT'&&!e.repeat)$('pace').click()
  if(e.code in keys){e.preventDefault();if(!e.repeat||['left','right','down'].includes(keys[e.code]))action(keys[e.code])}
  if(['Enter','KeyP'].includes(e.code)){e.preventDefault();if(!e.repeat)start()}
 }
@@ -211,10 +277,15 @@ function tile(i,o,flash=false,ghost=false){
  dot(x,y+2,r,'#17172f');dot(x,y,r,flash?'#fff':col)
  dot(x-6,y-8,3,'#fff9')
  text(sign[o.color],x,y+6,16,'#25223e')
+ if(o.star||o.ice){
+ box(x+3,y-20,16,16,o.ice?'#9ae9ff':'#ffdf78')
+ text(o.ice?'Ⅱ':'✦',x+11,y-7,14,'#211833')
+ if(o.ice){box(x-19,y-19,4,38,'#a2ebff');box(x-19,y+15,38,4,'#a2ebff')}
+ }
 }
 function draw(t){
  let g=c.createLinearGradient(0,0,0,640)
- g.addColorStop(0,'#10142e');g.addColorStop(.65,['#3e3261','#264672','#472a4b','#71314a','#7b4a65'][s.n]);g.addColorStop(1,'#ce7967')
+ g.addColorStop(0,'#10142e');g.addColorStop(.65,['#3e3261','#264672','#472a4b','#71314a','#7b4a65','#35547f','#1d6880','#6a4488','#327471','#843757'][s.n]);g.addColorStop(1,'#ce7967')
  box(0,0,320,640,g)
  for(let j=0;j<48;j++)dot(j*71%320,j*j%421,1,'#ffeecc80')
  dot(237,157,46,'#ffe6a114');dot(237,157,34,'#ffe6a12d')
@@ -227,7 +298,7 @@ function draw(t){
  for(let i=0;i<128;i++)box(i%8*40,Math.floor(i/8)*40,39,39,'#080f231a')
  for(let i=0;i<8;i++)box(i*40,0,1,640,'#eeeeff13')
  for(let i=0;i<16;i++)box(0,i*40,320,1,'#eeeeff13')
- let hits=s.phase==='flash'?lines(s.board):new Set()
+ let lit=s.phase==='flash'?hits(s.board):new Set()
  function links(i,j){let x=i%8*40+20,y=Math.floor(i/8)*40+20
  box(x-6,y-6,j===i+1?52:12,j===i+8?52:12,'#e8deff')}
  s.board.forEach((o,i)=>{
@@ -235,7 +306,7 @@ function draw(t){
  if(i%8!==7&&s.board[i+1]?.id===o.id)links(i,i+1)
  if(s.board[i+8]?.id===o.id)links(i,i+8)
  })
- s.board.forEach((o,i)=>{if(o)tile(i,o,hits.has(i)&&s.timer%160<95)})
+ s.board.forEach((o,i)=>{if(o)tile(i,o,lit.has(i)&&s.timer%160<95)})
  if(s.piece){
  let p={...s.piece}
  while(fits({...p,y:p.y+1}))p.y++
@@ -254,20 +325,26 @@ function draw(t){
  dot(x,y,15,colors[j]);for(let d of [-1,1])dot(x+d*6,y-1,2.6,'#11152f')
  }
  text(title,160,276,25,'#ffd686')
- text(s.phase==='ready'?'Лума и Тиш · '+(s.n+1)+' / 5':s.score+' очков',160,307,16,'#fff2db')
+ text(s.phase==='ready'?'Лума и Тиш · '+(s.n+1)+' / 10':s.score+' очков',160,307,16,'#fff2db')
  }
 }
 function hud(){
- let k=[s.n,s.phase,s.score,s.chain,paused,s.next,remaining()].join('/')
+ let k=[s.serial,s.stash,s.used,s.calm,s.medals,s.n,s.phase,s.score,s.chain,paused,s.next,remaining()].join('/')
  if(sig===k)return
- sig=k;$('place').textContent=names[s.n];$('level').textContent=s.n+1+' / 5';$('count').textContent=remaining();$('points').textContent=s.score
+ sig=k;$('place').textContent=names[s.n];$('level').textContent=s.n+1+' / 10';$('count').textContent=remaining();$('points').textContent=s.score
+ let done=s.n+Number(['clear','won'].includes(s.phase))
+ $('route').innerHTML=names.map((name,i)=>'<span title="'+name+'" class="'+(i<done?'done ':'')+(i===s.n?'now ':'')+(s.medals&(1<<i)?'medal':'')+'">'+(s.medals&(1<<i)?'★':i<done?'✓':i+1)+'</span>').join('')
+ $('goal').textContent='Пар '+s.serial+' · ★ ≤ '+par[s.n]
+ $('pace').textContent=s.calm?'Шаги → Авто':'Авто → Шаги'
+ $('hold').disabled=paused||s.phase!=='fall'||s.used
+ $('hold').innerHTML='Резерв '+(s.stash?s.stash.map(i=>'<span style="color:'+colors[i]+'">'+sign[i]+'</span>').join(''):'—')
  $('pair').innerHTML=s.next.map(i=>'<span style="color:'+colors[i]+'">'+sign[i]+'</span>').join('')
  $('go').textContent=paused?'Продолжить':active()?'Ⅱ Пауза':{ready:'Начать',lost:'Повторить',clear:'Дальше',won:'Новая игра'}[s.phase]
- $('msg').textContent=paused?'На паузе':s.phase==='lost'?'Вход закрыт':s.phase==='won'?'Победа!':s.phase==='clear'?'Пройдено':s.chain?'Каскад ×'+s.chain:'Темп '+(s.n+1)+' / 5'
+ $('msg').textContent=paused?'На паузе':s.phase==='lost'?'Вход закрыт':s.phase==='won'?'Победа!':s.phase==='clear'?'Пройдено':s.chain?'Каскад ×'+s.chain:s.calm?'По шагам':interval[s.n]+' мс / шаг'
 }
 function frame(t){
  let dt=Math.min(150,t-stamp);stamp=t
- if(!paused&&active()){
+ if(!paused&&active()&&!(s.calm&&s.phase==='fall')){
  s.timer+=dt
  let limit=s.phase==='fall'?interval[s.n]:s.phase==='flash'?370:95
  if(s.timer>=limit){advance();save()}

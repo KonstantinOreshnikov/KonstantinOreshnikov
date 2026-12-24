@@ -137,3 +137,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Парные огни 1.0 • 2026-12-24 Baku
 
 [Offline build](games/twin-lights/README.md) for concept 03 on this branch. Earlier counts are historical. [Chromium QA PASS](games/twin-lights/STATUS.md). No deployment or formal release. SHA-256 27e9127b3081fe9dbc486f199a61a79e24b93cfd71196f4f5cdd0d28edc0a996
+
+## Twin Lights 1.1 · 24 декабря 2026
+
+[Десять остановок, резерв и пошаговая игра](games/twin-lights/README.md). [Проверки Chromium](games/twin-lights/STATUS.md). Кандидат на ручную проверку. SHA-256 e0bfebacdc009f6c73f1aad1eb1aefbb0ecd8483218a9c704fdcd976647eb7e9
