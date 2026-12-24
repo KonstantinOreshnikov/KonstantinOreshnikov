@@ -1,0 +1,7 @@
+138.0.7204.0 2026-12-24 00:18:16.037447+00:00
+PASS mobile flight restore, defeat, replay, reset
+built 0 ['city', {'points': 850, 'people': 50}]
+built 1 ['city', {'points': 1631, 'people': 100}]
+built 2 ['city', {'points': 2782, 'people': 173}]
+built 3 ['won', {'points': 4004, 'people': 255}]
+PASS all four lots, victory, best score

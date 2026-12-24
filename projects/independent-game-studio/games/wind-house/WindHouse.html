@@ -1,0 +1,306 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Дом на ветру • Береговой квартал</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse at 25% 25%,#285461,#102334 78%);color:#fff9e6;min-height:100svh;margin:0;font:16px system-ui}
+main{margin:auto;padding:15px;display:grid;grid-template-columns:minmax(0,490px) minmax(280px,330px);gap:18px;max-width:875px}
+canvas{width:100%;border:2px solid #75aeb4;border-radius:19px;touch-action:manipulation;display:block}
+aside{display:flex;flex-direction:column;gap:13px}header,nav,section{display:flex;align-items:center;gap:7px;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,34px);margin:0;letter-spacing:-1px}section div{background:#102b3c;border-radius:12px;padding:10px;flex:1;font-size:14px}
+b{display:block;color:#7af1d4;font:bold 21px monospace;margin-top:4px}
+button{flex:1;background:#244659;color:#fff;border:1px solid #517389;min-height:46px;border-radius:12px;font:bold 15px system-ui;cursor:pointer;touch-action:manipulation}
+button:active{filter:brightness(1.25)}#go{background:#ffce77;color:#14283a;flex:2;font-size:17px}button:disabled{opacity:.6}
+p,small{margin:0;color:#c5dce3;font-size:15px;line-height:1.42}#msg{color:#ffdc92;min-height:24px;font-weight:bold}
+#progress{height:7px;border-radius:6px;background:#37586a;overflow:hidden}#bar{height:100%;background:#73e7ca}
+@media(max-width:700px) and (orientation:portrait){main{display:flex;flex-direction:column;padding:8px;gap:7px}aside{display:contents}header{order:-4}section{order:-3}#progress{order:-2}canvas{align-self:center;width:min(100%,43svh)}section div{padding:6px;font-size:13px}b{font-size:17px}button{font-size:14px}p,small{font-size:14px}#msg{font-size:14px}}
+@media(orientation:landscape) and (max-height:630px){main{grid-template-columns:68svh 1fr;gap:9px;padding:6px}aside{gap:6px}section div{padding:5px}h1{font-size:23px}#msg{font-size:14px}}
+</style>
+<main><canvas width=840 height=1120 aria-label="Береговой квартал. На стройке коснитесь поля для сброса"></canvas>
+<aside>
+<header><h1>Дом на ветру</h1><small id=best></small></header>
+<section><div>Жильцы<b id=pop></b></div><div>Очки<b id=score></b></div><div>Промахи<b id=miss></b></div></section>
+<div id=progress><div id=bar></div></div>
+<div id=msg role=status></div>
+<nav><button id=go>Строить</button><button id=pause>Пауза</button></nav>
+<nav><button id=retry>↻ Участок</button><button id=reset>Новый квартал</button></nav>
+<p>Застройте четыре участка до третьего промаха. Сбрасывайте этаж чуть заранее. Белая точка на крыше подскажет, куда он летит.</p>
+<p>Нужно опереть хотя бы половину этажа. Сдвиг башни усиливает качание. Точная серия успокаивает башню и приносит больше жильцов.</p>
+<small>Пробел или касание поля — сброс. P — пауза. R — повтор участка.</small><small id=save></small>
+</aside></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
+c.scale(2,2)
+const lots=[
+ {name:'Дом у парка',w:132,n:4,col:'#e99163',trim:'#a85045'},
+ {name:'Лофты',w:112,n:5,col:'#54b9ad',trim:'#256c79'},
+ {name:'Апартаменты',w:112,n:7,col:'#f2bd5e',trim:'#b87343'},
+ {name:'Маяк',w:92,n:9,col:'#a9a2f1',trim:'#67598e'}
+]
+const key='wind.house.v1',dt=1/120,H=42,mid=210,{sin,cos,abs,min,max,round,sqrt}=Math
+let s,paused=false,stamp=0,acc=0,best=0,notice='',hudKey=''
+function fresh(){return {v:1,mode:'city',done:[],stack:[],miss:0,t:0,streak:0,drop:null,info:''}}
+const plot=()=>lots[min(3,s.done.length)]
+const active=()=>['swing','fall','miss'].includes(s.mode)
+function totals(a=s){
+ let points=0,people=0
+ for(let list of [...a.done,a.stack])for(let o of list){points+=o.points;people+=o.people}
+ return {points,people}
+}
+function valid(a){
+ const int=(n,m)=>Number.isInteger(n)&&n>=0&&n<=m
+ const finite=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max
+ if(!a||a.v!==1||!['city','swing','fall','miss','lost','won'].includes(a.mode)||!int(a.miss,3)||!int(a.t,1e9)||!int(a.streak,9)||typeof a.info!=='string')return false
+ if(!Array.isArray(a.done)||a.done.length>4||!Array.isArray(a.stack)||a.streak>a.stack.length)return false
+ if((a.mode==='won')!==(a.done.length===4)||(a.mode==='lost')!==(a.miss===3))return false
+ if(['city','won'].includes(a.mode)&&a.stack.length)return false
+ for(let [k,list] of [...a.done,a.stack].entries()){
+ if(!Array.isArray(list)||(k<a.done.length?list.length!==lots[k].n:list.length>=(lots[k]?.n||1)))return false
+ for(let [j,o] of list.entries()){
+ if(!o||!finite(o.x,-113,113)||!int(o.points,500)||!int(o.people,20)||!o.people||abs(o.x-(list[j-1]?.x||0))>lots[k].w/2+.001)return false
+ }
+ }
+ if(a.mode==='fall'||a.mode==='miss'){
+ let d=a.drop
+ return !!d&&finite(d.x,-50,470)&&finite(d.y,40,a.mode==="fall"?max(296,490-H*a.stack.length):620)&&finite(d.vx,-160,160)&&finite(d.vy,-200,1200)&&finite(d.wind,-120,120)
+ }
+ return a.drop===null
+}
+function restore(){
+ for(let k of [key,key+'.bak'])try{
+ let raw=localStorage.getItem(k)
+ if(!raw)continue
+ let a=JSON.parse(raw)
+ if(valid(a)){if(k!==key)notice='Восстановлена копия. ';return a}
+ notice='Сохранение повреждено. '
+ }catch{notice='Запись недоступна. '}
+ return fresh()
+}
+s=restore();paused=active()
+try{best=Number(localStorage.getItem(key+'.record'))||0}catch{}
+function save(){
+ best=max(best,totals().points)
+ try{
+ let prev=localStorage.getItem(key),raw=JSON.stringify(s)
+ if(prev!==raw){
+ if(prev)try{if(valid(JSON.parse(prev)))localStorage.setItem(key+'.bak',prev)}catch{}
+ localStorage.setItem(key,raw)
+ }
+ localStorage.setItem(key+'.record',best)
+ $('save').textContent=notice+'Автосохранение · 1.0'
+ }catch{$('save').textContent='Хранилище недоступно'}
+}
+const roof=()=>max(296,490-H*s.stack.length)
+const mean=list=>list.reduce((a,o)=>a+o.x,0)/max(1,list.length)
+function sway(t){
+ let h=s.stack.length,imbalance=abs(mean(s.stack))
+ return sin(1.9*t)*min(21,h*.75+imbalance*.29)*(.72**min(s.streak,4))
+}
+function crane(t){
+ let k=s.done.length,h=s.stack.length,omega=1.67+.16*k+.025*h
+ let phase=t*omega+.72,angle=.69*sin(phase),rate=.69*omega*cos(phase)
+ return {x:mid+202*sin(angle),y:202*cos(angle)-67,vx:202*cos(angle)*rate*.14,vy:-202*sin(angle)*rate*.14,wind:sin(1.4*h+2*k)*k*22}
+}
+function project(d){
+ let seconds=(sqrt(d.vy*d.vy+2*1200*(roof()-d.y))-d.vy)/1200
+ return {x:d.x+d.vx*seconds+d.wind*seconds**2/2,seconds}
+}
+function judge(x){
+ let p=plot(),top=s.stack.at(-1)?.x||0,err=abs(x-top)
+ if(err>p.w/2||abs(x)>113)return null
+ let perfect=err<=p.w*.075
+ if(perfect)x=top
+ let mass=x
+ for(let j=s.stack.length-1;j>=0;j--){
+ mass+=s.stack[j].x
+ let base=s.stack[j-1]?.x||0
+ if(abs(mass/(s.stack.length+1-j)-base)>p.w/2)return null
+ }
+ let streak=perfect?s.streak+1:0
+ return {x,points:perfect?150+25*min(6,streak):round(100-90*err/p.w),people:perfect?10+min(streak,5):round(8-7*err/p.w),streak}
+}
+function land(x){
+ let o=judge(x)
+ if(!o){s.mode='miss';s.streak=0;s.info='Промах · секция соскользнула';return}
+ s.stack.push(o);s.drop=null;s.streak=o.streak
+ s.info=(o.streak?'Точно ×'+o.streak:'Уложено')+' · +'+o.people+' жильцов'
+ s.mode='swing'
+ if(s.stack.length===plot().n){
+ s.done.push(s.stack);s.stack=[];s.streak=0
+ s.mode=s.done.length===4?'won':'city'
+ s.info=s.mode==='won'?'Квартал готов!':'Дом заселён · готово '+s.done.length+' / 4'
+ }
+}
+function tick(){
+ if(!active()||paused)return
+ s.t++
+ if(s.mode==='fall'||s.mode==='miss'){
+ let d=s.drop,step=dt
+ if(s.mode==='fall')step=min(step,project(d).seconds)
+ d.x+=d.vx*step+d.wind*step*step/2;d.vx+=d.wind*step
+ d.y+=d.vy*step+600*step*step;d.vy+=1200*step
+ if(s.mode==='fall'&&d.y>=roof()-1e-7){
+ d.y=roof()
+ land(d.x-mid-sway(s.t*dt))
+ if(s.mode==='miss'){d.vx=d.x<mid?-75:75;d.wind=0}
+ save()
+ }else if(s.mode==='miss'&&d.y>620){
+ s.drop=null;s.miss++;s.mode=s.miss===3?'lost':'swing'
+ s.info=s.mode==='lost'?'Три промаха · повторите участок':'Промахов '+s.miss+' / 3'
+ save()
+ }
+ }
+ if(s.t%60===0)save()
+}
+function run(seconds){
+ acc+=seconds
+ while(acc+1e-10>=dt){tick();acc-=dt}
+}
+function retry(){
+ let debt=s.mode==="lost"?0:s.miss
+ s.stack=[];s.drop=null;s.streak=0;s.miss=debt;s.t=0;s.info='';s.mode='swing';paused=false;save()
+}
+function act(){
+ if(paused)paused=false
+ else if(s.mode==='city'){s.mode='swing';s.info='';s.t=0}
+ else if(s.mode==='swing'){s.drop=crane(s.t*dt);s.mode='fall'}
+ else if(s.mode==='lost')retry()
+ else if(s.mode==='won')s=fresh()
+ save()
+}
+function toggle(){if(active()){paused=!paused;save()}}
+function hold(){if(active())paused=true;save()}
+function again(){
+ if(s.mode==='lost'||active()&&confirm('Начать этот участок заново? Счёт участка сбросится, промахи сохранятся.'))retry()
+}
+$('go').onclick=act;$('pause').onclick=toggle;$('retry').onclick=again
+$('reset').onclick=()=>{if(confirm('Очистить квартал? Рекорд сохранится.')){s=fresh();paused=false;save()}}
+document.querySelector('canvas').onpointerdown=e=>{e.preventDefault();if(s.mode!=='won')act()}
+onkeydown=e=>{
+ if(!['Space','KeyP','KeyR'].includes(e.code))return
+ e.preventDefault();if(!e.repeat)e.code==='KeyP'?toggle():e.code==='KeyR'?again():act()
+}
+onblur=hold;onpagehide=hold;document.onvisibilitychange=()=>{if(document.hidden)hold()}
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function poly(points,col){c.fillStyle=col;c.beginPath();for(let p of points)c.lineTo(...p);c.closePath();c.fill()}
+function line(x,y,a,b,col,w=2){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.stroke()}
+function text(v,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(v,x,y)}
+function sky(){
+ let g=c.createLinearGradient(0,0,0,555)
+ g.addColorStop(0,'#459ac2');g.addColorStop(.63,'#ffdfac');g.addColorStop(1,'#e38370')
+ box(0,0,420,560,g)
+ dot(323,123,75,'#fff6c733');dot(323,123,49,'#fff4bd')
+ for(let j=0;j<6;j++){
+ let x=j*89-15,y=103+j*71%170
+ for(let k=-2;k<=2;k++)dot(x+k*14,y,17-abs(k)*4,'#fff8dd88')
+ box(x-31,y,62,8,'#fff8ddd9')
+ }
+ for(let i=0;i<3;i++)for(let j=-1;j<6;j++){
+ let x=j*93,y=302+32*i+sin(j*5+i)*32
+ poly([[x-105,455],[x-37,y+19],[x,y],[x+88,455]],['#c69588','#8b8894','#517686'][i])
+ }
+ for(let j=0;j<26;j++){
+ let x=j*18,h=30+j*53%87
+ box(x,454-h,16,h,'#426474')
+ for(let k=0;k<h-10;k+=10)box(x+3,460-h+k,9,4,'#90b6b2')
+ }
+ box(0,445,420,115,'#327e9c')
+ for(let j=0;j<65;j++)box(j*71%420,452+j*37%105,6+j%18,2,'#87d4de')
+}
+function floorAt(x,y,k,index){
+ let p=lots[k],w=p.w
+ box(x-w/2,y-H,w,H,p.trim);box(x-w/2,y-H,w-12,H-4,p.col)
+ box(x-w/2-1,y-H,w+2,5,'#fff0c6')
+ for(let j=0;j<Math.floor((w-14)/22);j++){
+ let a=x-w/2+7+j*22
+ box(a,y-31,16,21,p.trim)
+ box(a+1,y-30,14,17,(j+index+k)%3?'#25485c':'#ffeb9d')
+ box(a+2,y-29,4,12,'#ffffff44')
+ if(k===1||k===3)box(a+7,y-30,2,17,'#adcbcc')
+ if(k===2)box(a-2,y-13,20,5,'#fff0c6')
+ }
+ if(k===3)box(x-w/2,y-9,w,5,'#fcf2cc')
+}
+function tree(x,y){
+ box(x-3,y-18,6,20,'#87564e');dot(x,y-25,15,'#225b59');dot(x-4,y-30,12,'#599e6a');dot(x-6,y-34,6,'#96c76f')
+}
+function city(){
+ box(0,233,420,250,'#80aa7e');box(0,471,420,16,'#e3c99a')
+ for(let x of [0,190,390])box(x,233,x===190?40:30,237,'#51616b')
+ for(let y of [310,442]){box(0,y,420,25,'#51616b');for(let j=0;j<420;j+=28)box(j,y+11,13,2,'#f6d68d')}
+ for(let i=0;i<4;i++){
+ let x=i%2?309:111,y=i<2?291:422,h=s.done[i]
+ box(x-64,y-24,128,33,'#e3cd9b')
+ if(h){
+ c.save();c.translate(x,y);c.scale(.56,i<2?.44:.29)
+ h.forEach((o,j)=>floorAt(o.x*.45,-j*H,i,j))
+ let top=h.at(-1).x*.45
+ poly([[top-70,-h.length*H],[top,-h.length*H-32],[top+70,-h.length*H]],lots[i].trim)
+ c.restore()
+ }else{
+ box(x-57,y-55,114,49,i===s.done.length?'#ffce77':'#1c3948')
+ text(i===s.done.length?'Стройка':'Участок '+(i+1),x,y-24,14,i===s.done.length?'#203949':'#d7edd8')
+ }
+ tree(x-67,y);tree(x+63,y+5)
+ }
+ box(12,15,396,85,'#173348ee')
+ text(s.mode==='won'?'Квартал заселён!':'Береговой квартал',210,50,25,'#ffe0a0')
+ text(s.done.length+' / 4 домов  ·  '+totals().people+' жильцов',210,80,17,'#c4fff4')
+ box(37,500,346,43,'#12334be8')
+ text(s.mode==='won'?'Победа · 25 этажей':plot().name+' · '+plot().n+' этажей',210,528,19,'#fff2d3')
+}
+function build(){
+ let n=s.stack.length,k=s.done.length,p=plot(),y=roof(),base=y+n*H,t=s.t*dt,drift=sway(t)
+ box(0,base,420,90,'#6c9f70');box(0,base+35,420,28,'#546778')
+ box(mid-p.w/2-12,base,p.w+24,20,'#485666');box(mid-p.w/2-12,base,p.w+24,6,'#fae6c1')
+ tree(29,base+17);tree(393,base+10)
+ s.stack.forEach((o,i)=>floorAt(mid+o.x+drift*(i+1)/n,base-i*H,k,i))
+ let top=mid+(s.stack.at(-1)?.x||0)+drift
+ box(top-p.w/2,y-2,p.w,4,'#ffdf83')
+ box(top-8,y-4,16,7,'#66ffe3')
+ if(s.mode==='swing'){
+ let d=crane(t),pred=project(d)
+ line(mid,-67,d.x,d.y-67,'#283647',5)
+ line(d.x,d.y-67,d.x-p.w*.35,d.y-H,'#353441')
+ line(d.x,d.y-67,d.x+p.w*.35,d.y-H,'#353441')
+ dot(d.x,d.y-67,6,'#ffb13d')
+ floorAt(d.x,d.y,k,n)
+ for(let j=1;j<=9;j++){
+ let a=pred.seconds*j/10
+ dot(d.x+d.vx*a+d.wind*a*a/2,d.y+d.vy*a+600*a*a,2.2,'#ffffffbb')
+ }
+ dot(pred.x,y-5,7,'#24425c');dot(pred.x,y-5,4.5,'white')
+ }else if(s.drop){
+ let d=s.drop;c.save();c.translate(d.x,d.y)
+ if(s.mode==='miss')c.rotate((d.y-y)*.004*Math.sign(d.vx))
+ floorAt(0,0,k,n);c.restore()
+ }
+ box(8,8,404,34,'#153047e8')
+ text(p.name+'   '+n+'/'+p.n+'  ·  '+n*3+' м',210,31,17,'#fff5da')
+ if(paused||s.mode==='lost'){
+ box(30,202,360,104,'#142e44f5')
+ text(paused?'Пауза':'Третий промах',210,245,26,'#ffd080')
+ text(paused?'Продолжите, когда готовы':'Готовые дома сохранены',210,279,17,'white')
+ }
+}
+function ui(){
+ let id=[s.mode,paused,s.info,s.stack.length,s.done.length,s.miss,best].join('/')
+ if(hudKey===id)return
+ hudKey=id
+ let a=totals()
+ $('score').textContent=a.points;$('pop').textContent=a.people;$('miss').textContent=s.miss+' / 3'
+ $('best').textContent='Рекорд '+best
+ $('bar').style.width=((s.done.length+s.stack.length/plot().n)*25)+'%'
+ $('msg').textContent=s.info||(s.mode==='city'?'Следующий участок · '+plot().name:'Совместите точку с центром опоры')
+ $('go').textContent=paused?'Продолжить':{city:'Строить',swing:'Сбросить',fall:'В полёте',miss:'Промах',lost:'Повторить',won:'Новый квартал'}[s.mode]
+ $('go').disabled=!paused&&!!s.drop
+ $('pause').disabled=!active()||paused
+ $('retry').disabled=['city','won'].includes(s.mode)
+}
+function frame(t){
+ run(min(.15,(t-stamp)/1000));stamp=t
+ sky();if(['city','won'].includes(s.mode))city();else build()
+ ui();requestAnimationFrame(frame)
+}
+save();requestAnimationFrame(frame)
+</script></html>

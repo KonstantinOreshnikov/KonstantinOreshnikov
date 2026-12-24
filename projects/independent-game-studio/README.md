@@ -45,3 +45,7 @@ Each game README has a **How the project changed** section with linked milestone
 **Before starting work in a new chat:** read [GAME_REGISTRY.md](GAME_REGISTRY.md), the selected game's `STATUS.md`, its technical authority and QA. Check current branch HEAD and actual artifact. Log discrepancies rather than guessing the latest version. On a significant release update registry and status together, verify file and hash, then read back. GitHub does not automatically synchronize chat context.
 
 [Migration provenance and conflicts](MIGRATION_REPORT.md) · [History](CHANGELOG.md) · [Machine-readable registry](games.json).
+
+## Дом на ветру 1.0 • 2026-12-24 Baku
+
+[Offline build](games/wind-house/README.md) for concept 08 on this branch. Earlier counts are historical. [Chromium QA PASS](games/wind-house/STATUS.md). No deployment or formal release. SHA-256 fa31e06f8ccfa147491afe663f62ff7bcf3688ee5923b00ce9ac95d43a572234

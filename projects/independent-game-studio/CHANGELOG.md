@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Дом на ветру 1.0 • 2026-12-24 Baku
+
+[Offline build](games/wind-house/README.md) for concept 08 on this branch. Earlier counts are historical. [Chromium QA PASS](games/wind-house/STATUS.md). No deployment or formal release. SHA-256 fa31e06f8ccfa147491afe663f62ff7bcf3688ee5923b00ce9ac95d43a572234
