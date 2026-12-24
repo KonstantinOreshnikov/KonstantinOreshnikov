@@ -139,7 +139,8 @@
       "release_readiness": "NOT_READY",
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
-    }
+    },
+    {"id": "grain-sail", "canonical_path": "projects/independent-game-studio/games/grain-sail", "current_verified_release": null, "latest_development_candidate": "0.1", "source_path": "projects/independent-game-studio/games/grain-sail/GrainSail.html", "sha256": "e574196c683c78c4b7474d4b3e32d6261ac315b453143d85f3e548236c761d72", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }

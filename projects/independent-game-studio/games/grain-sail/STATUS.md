@@ -1,0 +1,7 @@
+# Candidate 0.1 · Chromium PASS
+Run CHROME=/path/to/chromium python qa.py with Python Playwright installed. See qa.txt and rules.js. QA ZIP includes start.png, phone.png, win.png and a two-commit patch against 770f19a9f56553e257fce46fc57c40a5278d9adb.
+
+* Offline desktop 1340×980, click path from fresh village through flax, weaving, housing, exports, expansion, dock, well, voyage and storm losses. Reload with pending drought and again at sea. Victory on day 14 with 9 people, 36 bread, 31 coins. Continued into sandbox.
+* Browser rules exercised via in-memory fixtures. Checked grain and bread balances, missing inputs, invalid placements, market spread, hunger and aid, debt rescue, bankruptcy, exodus, both alternate weather decisions and winter defeat. In sandbox, sold five cloth whenever stock reached ten. Checked state every day for 1000 days through day 1014. Backup recovery and invalid storage fallback passed.
+* Touch emulation 375×812 through day 8, manual restore to day 6, accelerated time, automatic debt pause, aid and speed toggle. No uncaught browser errors. Initial route failed to fund ship. Updated test to sell goods. Initial mobile assertion toggled speed back on after automatic debt pause. Corrected test. Fixed drought payment when in debt and blocked late departures.
+* Vertical slice pending human review. One fixed map, aggregate households, instant construction and trades, two scripted events, one voyage. No physical device, Safari, Firefox or subjective balance verification. No deployment.

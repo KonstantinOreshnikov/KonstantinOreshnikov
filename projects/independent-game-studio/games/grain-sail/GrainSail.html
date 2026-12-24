@@ -1,0 +1,338 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Зерно и парус · 0.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% 15%,#274b48,#10272d 80%);color:#fff3d9;font:15px system-ui;min-height:100vh}
+main{max-width:1150px;margin:auto;padding:15px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}h1{font:700 clamp(24px,4vw,35px) Georgia,serif}h2{font:700 21px Georgia;color:#ffdc96}h3{font-size:16px}i{font-style:normal;color:#ffd385}b{color:#91edcf}p,small{line-height:1.46;color:#d1ded6}small{font-size:13px}
+button,select{background:#265055;border:1px solid #507574;border-radius:9px;color:#fff8e5;min-height:44px;padding:7px 10px;font:bold 14px system-ui;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:#ffdc96}button:disabled{opacity:.48;cursor:default}
+.active,#day,.gold{background:#ffcf79;color:#152f35;border-color:#ffcf79}
+#stock{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:11px 0}
+#stock div,section,aside,#banner{background:#112e34;border:1px solid #335456;border-radius:13px;padding:11px}
+#stock div{padding:8px}#stock b{display:block;font-size:19px}
+article{display:grid;grid-template-columns:minmax(0,1.58fr) minmax(338px,1fr);gap:12px}
+aside,section,#panel,#banner,#inspect,#help{display:flex;flex-direction:column;gap:10px}
+#map{position:relative}canvas{display:block;width:100%;border-radius:10px}
+#grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(5,1fr)}
+#grid button{background:transparent;border:2px solid transparent;min-height:0;padding:0}
+#grid .picked,#grid button:focus-visible{border-color:#fff5ad;background:#fff3a417}
+#grid button:hover{border-color:#ffffff8c}
+#tabs{display:grid;grid-template-columns:1fr 1fr 1fr}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#choices button{text-align:left}#choices span{font-weight:400;font-size:13px;display:block}
+#banner{margin-bottom:10px;border-color:#d0a15c}
+#hint{color:#ffe0a1;line-height:1.4;min-height:21px}
+#log{max-height:152px;overflow:auto;font-size:14px;line-height:1.6}
+footer{margin:11px 0}hr{width:100%;border:0;border-top:1px solid #35555a}
+[hidden]{display:none!important}
+@media(max-width:830px){article{grid-template-columns:1fr}#stock{grid-template-columns:repeat(5,1fr)}main{padding:8px}section,aside{padding:9px}#stock div{padding:5px;font-size:12px}#stock b{font-size:16px}button,select{padding:6px;font-size:13px}#stock{margin:7px 0}header{gap:9px}#tabs button{font-size:13px}#grid button{min-width:0}}
+</style>
+<main>
+<header><h1>Зерно <i>и</i> парус</h1><nav><strong id=date></strong><button id=day>+ День</button><button id=auto>▶ 1×</button><button id=fast>▶ 3×</button></nav></header>
+<div id=stock></div><div id=banner hidden></div>
+<article><section>
+<div class=row><h2>Тихая заводь</h2><span id=workers></span></div>
+<div id=map><canvas width=1120 height=800 aria-label="Поселение на берегу"></canvas><div id=grid></div></div>
+<div id=inspect></div>
+<div id=hint role=status></div>
+</section>
+<aside><nav id=tabs><button id=build>Стройка</button><button id=trade>Рынок</button><button id=voyage>Рейс</button></nav>
+<div id=panel></div><hr><div id=goal></div><div id=forecast></div></aside></article>
+<section style="margin-top:12px"><div class=row><h2>Летопись</h2><small id=saved></small></div><div id=log></div></section>
+<footer class=row><button id=manual>Сохранить копию</button><button id=restore>Загрузить копию</button><button id=restart>Новое поселение</button></footer>
+<details><summary>Как устроена деревня</summary><div id=help>
+<p>Нажмите на клетку, затем на постройку. Западная опушка даёт лесорубу ещё 2 дерева, пойма в двух восточных столбцах даёт ещё 1 лён. Яркая точка означает, что работник на месте. В каждом производстве одно рабочее место. Назначайте и освобождайте людей на карте. На старте все хлебные мастерские уже работают.</p>
+<p>За день сначала идут заготовки, помол, выпечка и ткачество. Затем жители едят по хлебу на двоих с округлением вверх. Каждые четыре дня нужен отрез ткани на четырёх. Сытость даёт +2 настроения, голод −22. Одежда даёт +6 или −12 при нехватке. При настроении от 70 и свободном жилье каждые три дня приезжает человек. При голоде или настроении ниже 25 один уезжает. Последний уехавший означает поражение.</p>
+<p>Подать — монета за троих жителей на берегу с округлением вниз. Каждая мастерская и причал стоят монету в день даже без работника. Три вечера подряд в долгу ведут к банкротству. Выбор на 5-й и 13-й день останавливает часы. День вручную останавливает автопрокрутку. 1× — 3 секунды на день, 3× — одна секунда.</p>
+<p>Отправьте корабль не позднее 26-го дня. Из команды нужны двое свободных. В море они не платят подати и не едят из амбара. После возвращения они снова свободны. Отсчёт ведётся по завершённым дням. После победы можно продолжить без срока.</p></div></details>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
+ctx.scale(2,2)
+const key='grain.sail.01',resources=['wood','grain','flour','bread','flax','cloth'],labels={wood:'Дерево',grain:'Зерно',flour:'Мука',bread:'Хлеб',flax:'Лён',cloth:'Ткань'}
+const prices=[1,1,2,1,2,5]
+const kinds=[
+ ['Луг',0,0,'Свободная земля'],
+ ['Лесной двор',3,4,'+4 дерева'],
+ ['Нива',4,4,'+4 зерна'],
+ ['Мельница',6,6,'3 зерна → 3 муки'],
+ ['Пекарня',5,5,'3 муки + 1 дерево → 7 хлеба'],
+ ['Льняное поле',3,4,'+3 льна'],
+ ['Ткацкая',5,6,'3 льна → 2 ткани'],
+ ['Изба',5,4,'+3 места для жителей'],
+ ['Причал',9,10,'Открывает экспедицию']
+]
+const events=[
+ ['Засуха','Три дня нивы дадут на 2 зерна меньше. Деревенский колодец можно углубить.','Углубить · 4 дерева','Беречь лес · принять засуху'],
+ ['Шторм','На пристани прохудился навес. Если не укрыть товар, пропадут до 10 хлеба и 2 ткани.','Нанять плотника · 7 монет','Спасти людей · потерять товар']
+]
+let s,tab='build',pick=3,qty=1,good='cloth',message='',speed=0,clock=null
+const {min,max,ceil,floor,abs}=Math
+function fresh(){
+ let tile=Array(35).fill(0)
+ tile[7]=1;tile[8]=2;tile[9]=3;tile[10]=4
+ return {v:1,day:0,phase:'play',event:-1,tile,pop:6,mood:72,coin:35,wood:16,grain:3,flour:0,bread:12,flax:0,cloth:2,land:false,help:false,debt:0,trip:0,back:false,dry:0,log:['Заложите льняное поле и ткацкую. Продажа ткани оплатит причал.'],reason:'',freeplay:false}
+}
+const shops=a=>a.tile.filter(i=>abs(i)>0&&abs(i)<=6).length
+const count=(a,k)=>a.tile.filter(i=>abs(i)===k).length
+const beds=a=>6+3*count(a,7),shore=a=>a.pop-(a.trip?2:0),free=a=>shore(a)-a.tile.filter(i=>i>0&&i<=6).length
+const food=a=>ceil(shore(a)/2),need=a=>ceil(a.pop/2)*7
+const levy=a=>floor(shore(a)/3)-shops(a)-count(a,8)
+const playable=a=>['play','free'].includes(a.phase)&&a.event===-1
+const ready=a=>a.back&&a.pop>=8&&a.bread>=need(a)&&a.coin>=0
+function valid(a){
+ const int=(n,h,l=0)=>Number.isInteger(n)&&n>=l&&n<=h
+ if(!a||a.v!==1||!int(a.day,1e7)||!['play','won','lost','free'].includes(a.phase)||!int(a.event,1,-1)||!int(a.pop,111)||!int(a.mood,100)||!int(a.coin,1e9,-1e6)||!int(a.debt,3)||!int(a.dry,3)||!int(a.trip,4))return false
+ if(!resources.every(k=>int(a[k],1e9))||!['back','land','help','freeplay'].every(k=>typeof a[k]==='boolean')||typeof a.reason!=='string'||!Array.isArray(a.log)||a.log.length>12||!a.log.every(l=>typeof l==='string'))return false
+ if(!Array.isArray(a.tile)||a.tile.length!==35||!a.tile.every((i,j)=>int(i,8,-6)&&(!i||a.land||j%7<4)&&(i!==8||j%7===6)))return false
+ if(a.pop>beds(a)||free(a)<0||count(a,8)>1||a.trip&&(!count(a,8)||a.back)||a.event!==-1&&a.day!==[5,13][a.event])return false
+ if(a.phase!=='lost'&&(!a.pop||a.debt>=3)||a.phase==='play'&&a.day>=30||a.phase==='free'&&!a.freeplay||a.phase==='won'&&!ready(a))return false
+ return true
+}
+function read(k){try{let a=JSON.parse(localStorage.getItem(k));return valid(a)?a:null}catch{return null}}
+s=read(key)||read(key+'.bak')||fresh()
+function save(){
+ try{
+ let old=read(key),raw=JSON.stringify(s)
+ if(old&&JSON.stringify(old)!==raw)localStorage.setItem(key+'.bak',JSON.stringify(old))
+ localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.1'
+ }catch{$('saved').textContent='Без локального сохранения'}
+}
+function log(a,t){a.log.unshift('День '+a.day+' · '+t);a.log.length=min(a.log.length,12)}
+function pay(a,w,c){if(a.wood<w||c>0&&a.coin<c)return false;a.wood-=w;a.coin-=c;return true}
+function build(a,j,k){
+ if(!playable(a)||!Number.isInteger(j)||j<0||j>=35||!Number.isInteger(k)||k<1||k>8||a.tile[j]||!a.land&&j%7>=4)return false
+ if(k===8&&(j%7!==6||count(a,8)))return false
+ if(!pay(a,kinds[k][1],kinds[k][2]))return false
+ a.tile[j]=k<=6&&!free(a)?-k:k
+ log(a,kinds[k][0]+' · стройка завершена'+(a.tile[j]<0?' без работника':''));return true
+}
+function toggle(a,j){
+ if(!playable(a)||!a.tile[j]||abs(a.tile[j])>6||a.tile[j]<0&&!free(a))return false
+ a.tile[j]*=-1;return true
+}
+function remove(a,j){
+ let k=abs(a.tile[j])
+ if(!playable(a)||!k||k===7&&a.pop>beds(a)-3||k===8&&a.trip)return false
+ a.tile[j]=0;a.wood+=floor(kinds[k][1]/2);log(a,'Разборка · '+kinds[k][0]);return true
+}
+function expand(a){
+ if(!playable(a)||a.land||!pay(a,0,12))return false
+ a.land=true;log(a,'Пойма открыта. Причал ставят у восточного берега.');return true
+}
+function cost(a,k){return prices[resources.indexOf(k)]+(k==='cloth'&&a.day%6===3?1:0)}
+function trade(a,k,q,buy){
+ if(!playable(a)||!resources.includes(k)||![1,5,10].includes(q))return false
+ let price=(cost(a,k)+(buy?2:0))*q
+ if(buy?a.coin<price:a[k]<q)return false
+ a.coin+=buy?-price:price;a[k]+=buy?q:-q
+ log(a,(buy?'Куплено':'Продано')+' · '+labels[k]+' ×'+q+' · '+(buy?'−':'+')+price+' мон.');return true
+}
+function relief(a){
+ if(!playable(a)||a.help||a.coin>=5&&a.bread>=food(a))return false
+ a.help=true;a.coin+=18;a.bread+=12;log(a,'Община прислала 18 монет и 12 хлеба');return true
+}
+function sail(a){
+ if(!playable(a)||a.day>26||a.trip||a.back||!count(a,8)||free(a)<2||a.bread<10||a.cloth<5||!pay(a,4,5))return false
+ a.bread-=10;a.cloth-=5;a.trip=4;log(a,'Шхуна вышла в море с двумя жителями');return true
+}
+function choice(a,yes){
+ if(a.event<0)return false
+ if(a.event===0){
+ if(yes&&!pay(a,4,0))return false
+ if(!yes)a.dry=3
+ log(a,yes?'Колодец углублён':'Засуха на три дня')
+ }else{
+ if(yes&&!pay(a,0,7))return false
+ if(!yes){a.bread=max(0,a.bread-10);a.cloth=max(0,a.cloth-2)}
+ log(a,yes?'Склад укрыт':'Шторм испортил припасы')
+ }
+ a.event=-1;return true
+}
+function produce(a){
+ let stalled=[]
+ for(let k=1;k<=6;k++)for(let j=0;j<35;j++)if(a.tile[j]===k){
+ if(k===1)a.wood+=j%7===0?6:4
+ if(k===2)a.grain+=a.dry?2:4
+ if(k===3){if(a.grain>=3){a.grain-=3;a.flour+=3}else stalled.push('мельнице нужно 3 зерна')}
+ if(k===4){if(a.flour>=3&&a.wood){a.flour-=3;a.wood--;a.bread+=7}else stalled.push('печи нужны 3 муки и 1 дерево')}
+ if(k===5)a.flax+=j%7>=5?4:3
+ if(k===6){if(a.flax>=3){a.flax-=3;a.cloth+=2}else stalled.push('ткачам нужно 3 льна')}
+ }
+ return [...new Set(stalled)]
+}
+function next(a){
+ if(!playable(a))return false
+ a.day++
+ let warnings=produce(a),ration=food(a),tax=levy(a),fed=a.bread>=ration
+ a.bread=max(0,a.bread-ration);a.coin+=tax
+ a.mood+=fed?2:-22
+ if(!fed)warnings.push('не хватило хлеба')
+ if(a.day%4===0){
+ let q=ceil(shore(a)/4)
+ if(a.cloth>=q){a.cloth-=q;a.mood+=6}
+ else{a.cloth=0;a.mood-=12;warnings.push('не хватило одежды')}
+ }
+ a.mood=min(100,max(0,a.mood))
+ if((!fed||a.mood<25)&&shore(a)>0){
+ a.pop--;warnings.push('уехал житель')
+ for(let j=34;j>=0&&free(a)<0;j--)if(a.tile[j]>0&&a.tile[j]<=6)a.tile[j]*=-1
+ }else if(fed&&a.day%3===0&&a.mood>=70&&a.pop<beds(a)){a.pop++;warnings.push('новый житель')}
+ if(a.dry)a.dry--
+ if(a.trip&&!--a.trip){a.back=true;a.coin+=28;warnings.push('экипаж вернулся с 28 монетами')}
+ a.debt=a.coin<0?a.debt+1:0
+ if(a.debt)warnings.push('долг '+a.debt+'/3')
+ log(a,'Казна '+(tax>=0?'+':'')+tax+' · хлеб на стол '+ration+(warnings.length?' · '+warnings.join(', '):''))
+ if(!a.pop||a.debt>=3){a.phase='lost';a.reason=a.pop?'Три дня в долгу':'Поселение опустело'}
+ else if(!a.freeplay&&ready(a)){a.phase='won';a.reason='Шхуна дома, зимний запас собран'}
+ else if(!a.freeplay&&a.day>=30){a.phase='lost';a.reason='Зима пришла раньше завершения подготовки'}
+ else if(a.day===5||a.day===13)a.event=a.day===5?0:1
+ return true
+}
+function box(x,y,w,h,col){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+function dot(x,y,r,col){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+function poly(points,col){ctx.fillStyle=col;ctx.beginPath();for(let p of points)ctx.lineTo(...p);ctx.closePath();ctx.fill()}
+function label(t,x,y,size,col){ctx.fillStyle=col;ctx.font='bold '+size+'px system-ui';ctx.textAlign='center';ctx.fillText(t,x,y)}
+function tree(x,y){
+ box(x-2,y-8,4,12,'#72412f')
+ for(let j=0;j<3;j++)poly([[x-11+j*2,y-5-j*6],[x,y-24-j*5],[x+11-j*2,y-5-j*6]],['#20544a','#347455','#549858'][j])
+}
+function house(k){
+ const roof=['','#895236','#d79e42','#915836','#b44e35','#8876ac','#447c88','#b85939','#386d84'][k]
+ if(k===2||k===5){
+ box(-32,-24,64,45,'#815936')
+ for(let j=-28;j<29;j+=8){
+ box(j,-24,5,44,k===2?'#dcaf50':'#83a966')
+ for(let m=-21;m<19;m+=8)dot(j+2,m,2.8,k===2?'#ffda72':'#c6afff')
+ }
+ return
+ }
+ if(k===8){
+ box(-25,-6,71,22,'#6e4935')
+ for(let j=-24;j<47;j+=7)box(j,-6,5,21,'#cc9558')
+ box(20,-29,3,39,'#563c36')
+ poly([[24,-27],[39,-6],[24,-6]],'#fff1c9')
+ }
+ box(-25,-4,46,26,'#5e5438');box(-24,-8,43,26,'#e6c384')
+ box(-18,-3,10,21,'#573f35');box(0,-2,12,10,'#5b4235');box(2,0,8,6,'#ffdf83')
+ if(k===4){box(7,-32,9,27,'#764237');dot(13,-36,4,'#ece7cb')}
+ poly([[-31,-6],[-11,-27],[12,-27],[26,-6]],roof)
+ poly([[-31,-6],[-11,-27],[0,-6]],'#633c31')
+ box(-13,-15,5,6,'#ffe4a8')
+ if(k===3){
+ ctx.save();ctx.translate(2,-12);ctx.rotate(.46)
+ for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);box(-2,-25,4,26,'#684431');box(-1,-25,7,15,'#fff1d3')}
+ dot(0,0,4,'#633734');ctx.restore()
+ }
+ if(k===1)for(let i=0;i<3;i++){box(4,11+i*4,21,4,'#774737');dot(5,13+i*4,2,'#fdc783')}
+ if(k===6)for(let j=0;j<3;j++)box(-4+j*7,-8,7,7,j===1?'#f3ecd0':'#5199b1')
+}
+function draw(){
+ for(let j=0;j<35;j++){
+ let x=j%7,y=floor(j/7),k=abs(s.tile[j])
+ ctx.save();ctx.translate(x*80+40,y*80+40)
+ box(-40,-40,80,80,(x+y)%2?'#8eb06a':'#98b96e')
+ if(s.day>23&&!s.freeplay)box(-40,-40,80,80,'#e4b25444')
+ for(let a=0;a<7;a++)box((a*23+j*17)%70-35,(a*17+j*19)%67-33,3,4,'#547c4966')
+ if(x===6){
+ box(11,-40,29,80,'#dfc182');box(16,-40,24,80,'#498e9a')
+ for(let a=-32;a<38;a+=16)box(19,a,13,2,'#9ddace')
+ }
+ if(!x){tree(-24,-1);tree(13,15);tree(0,25)}
+ if(y===2||x===2){if(y===2)box(-40,-7,80,14,'#d9b476');if(x===2)box(-7,-40,14,80,'#d9b476')}
+ if(k){
+ house(k)
+ let short=['','Лес','Зерно','Помол','Хлеб','Лён','Ткань','Изба','Причал'][k]
+ box(-34,22,68,16,'#132f31df');label(short,0,35,13,'#fff8da')
+ if(k<=6){dot(-29,-28,8,'#173738');dot(-29,-28,5,s.tile[j]>0?'#7bf8ba':'#fa9769')}
+ }else if(x===5)for(let i=0;i<4;i++)dot(-24+i*10,7*sinFlower(i,j),3,'#ccb2ff')
+ if(x>=4&&!s.land){box(-40,-40,80,80,'#15363591');label('·',0,5,25,'#c7d4b6')}
+ ctx.strokeStyle='#163c3859';ctx.strokeRect(-40,-40,80,80)
+ ctx.restore()
+ }
+ if(!s.land){
+ box(353,176,175,48,'#153034eb');label('Пойма · 12 монет',440,205,18,'#ffe3a6')
+ }
+}
+function sinFlower(i,j){return Math.sin(i*5+j)}
+function button(id,t,off=false,cls=''){return '<button id="'+id+'" class="'+cls+'" '+(off?'disabled':'')+'>'+t+'</button>'}
+function click(id,fn){let el=$(id);if(el)el.onclick=fn}
+function stop(){clearInterval(clock);clock=null;speed=0}
+function commit(ok,why='Сейчас это недоступно'){
+ message=ok?s.log[0]:why
+ if(!playable(s))stop()
+ save();render()
+}
+function day(){
+ if(!next(s))return
+ if(s.debt||s.mood<40||!playable(s))stop()
+ message='';save();render()
+}
+function auto(rate){
+ let prior=speed;stop()
+ if(rate!==prior&&playable(s)){speed=rate;clock=setInterval(day,3000/rate)}
+ render()
+}
+function render(){
+ let live=playable(s),k=abs(s.tile[pick]),x=pick%7,locked=x>=4&&!s.land
+ $('date').textContent=s.freeplay?'День '+s.day:'Дней '+s.day+' / 30'
+ $('auto').textContent=speed===1?'Ⅱ Стоп':'▶ 1×';$('fast').textContent=speed===3?'Ⅱ Стоп':'▶ 3×'
+ for(let id of ['auto','fast','day'])$(id).disabled=!live
+ $('stock').innerHTML=[['Казна',s.coin],['Жители',s.pop+'/'+beds(s)],['Настрой',s.mood+'%'],...resources.map(k=>[labels[k],s[k]])].map(([l,n])=>'<div>'+l+'<b>'+n+'</b></div>').join('')
+ $('workers').textContent='Свободны '+free(s)+' из '+shore(s)+(s.trip?' · 2 в море':'')
+ draw()
+ for(let j=0;j<35;j++){
+ $('t'+j).className=pick===j?'picked':''
+ $('t'+j).setAttribute('aria-label',(j%7+1)+'×'+(floor(j/7)+1)+' '+(j%7>=4&&!s.land?'Пойма':kinds[abs(s.tile[j])][0]))
+ }
+ let terrain=x===0?'Опушка':x===6?'Берег':x===5?'Пойма':'Луг'
+ let job=k===1&&x===0?'+6 дерева':k===5&&x>=5?'+4 льна':kinds[k][3]
+ $('inspect').innerHTML='<h3>'+(x+1)+'×'+(floor(pick/7)+1)+' · '+terrain+(k?' · '+kinds[k][0]:'')+'</h3>'+
+ (locked?button('unlock','Выкупить пойму · 12 монет',!live||s.coin<12):k?'<p>'+job+(k<=6?(s.tile[pick]>0?' · работает':' · нет работника'):'')+'</p><nav>'+(k<=6?button('staff',s.tile[pick]>0?'Освободить':'Назначить',!live||s.tile[pick]<0&&!free(s)):'')+button('remove','Разобрать · +'+floor(kinds[k][1]/2)+' дерева',!live||k===7&&s.pop>beds(s)-3||k===8&&!!s.trip)+'</nav>':'<p>Выберите постройку на вкладке «Стройка».</p>')
+ click('unlock',()=>commit(expand(s)))
+ click('staff',()=>{if(toggle(s,pick)){message=s.tile[pick]>0?'Работник назначен':'Работник свободен';save();render()}})
+ click('remove',()=>{stop();if(confirm('Разобрать постройку? Вернётся половина дерева с округлением вниз.'))commit(remove(s,pick));else render()})
+ $('hint').textContent=message||(s.debt?'До банкротства '+(3-s.debt)+' дн. Продайте товар до следующего вечера.':s.day===0?'Начните с поля льна и ткацкой на свободных участках.':s.log[0])
+ for(let id of ['build','trade','voyage'])$(id).className=tab===id?'active':''
+ if(tab==='build'){
+ $('panel').innerHTML='<p>Цена в дереве и монетах. Работник назначается при наличии свободных рук.</p><div id=choices>'+kinds.slice(1).map(([name,w,c],i)=>button('b'+(i+1),name+'<span>'+w+' дер. · '+c+' мон.</span>',!live||locked||!!k||s.wood<w||s.coin<c||i===7&&(x!==6||!!count(s,8)))).join('')+'</div><small>Двор → дерево. Нива → зерно → мука → хлеб. Лён → ткань. Причал доступен у восточного берега.</small>'
+ for(let i=1;i<=8;i++)click('b'+i,()=>commit(build(s,pick,i)))
+ }else if(tab==='trade'){
+ let price=cost(s,good)
+ $('panel').innerHTML='<h2>Торговые ряды</h2><nav><select id=goods aria-label="Товар">'+resources.map(id=>'<option value="'+id+'" '+(id===good?'selected':'')+'>'+labels[id]+'</option>').join('')+'</select><select id=qty aria-label="Количество">'+[1,5,10].map(q=>'<option '+(q===qty?'selected':'')+'>'+q+'</option>').join('')+'</select></nav><nav>'+button('sell','Продать · +'+price*qty,!live||s[good]<qty)+button('buy','Купить · −'+(price+2)*qty,!live||s.coin<(price+2)*qty)+'</nav><p>В наличии '+s[good]+'. Ткань дороже на монету каждые шесть дней, начиная с третьего.</p>'+button('helpMe',s.help?'Помощь получена':'Просить помощь',!live||s.help||s.coin>=5&&s.bread>=food(s))+'<small>Раз за игру при казне ниже 5 или нехватке хлеба община даёт 18 монет и 12 хлеба.</small>'
+ $('goods').onchange=e=>{good=e.target.value;render()};$('qty').onchange=e=>{qty=+e.target.value;render()}
+ click('sell',()=>commit(trade(s,good,qty,false)));click('buy',()=>commit(trade(s,good,qty,true)));click('helpMe',()=>commit(relief(s)))
+ }else{
+ let ok=s.day<=26&&free(s)>=2&&s.wood>=4&&s.cloth>=5&&s.bread>=10&&s.coin>=5&&count(s,8)
+ $('panel').innerHTML='<h2>За дальний мыс</h2><p>Выкупите пойму, поставьте причал в крайнем правом столбце. Нужны 2 свободных жителя, 4 дерева, 5 ткани, 10 хлеба и 5 монет.</p>'+button('sail',s.back?'Шхуна вернулась':s.trip?'До дома '+s.trip+' дн.':'Отправить шхуну',!live||!ok||s.trip||s.back,'gold')+'<p>Путь занимает 4 дня. Отправка до конца 26-го дня. Привезут 28 монет.</p>'
+ click('sail',()=>commit(sail(s)))
+ }
+ $('goal').innerHTML='<h3>К зиме · '+(s.freeplay?'свободная игра':'осталось '+(30-s.day)+' дн.')+'</h3><p>'+(s.back?'✓ Рейс завершён':s.trip?'Шхуна · '+s.trip+' дн.':'Нужен рейс')+' · '+s.pop+'/8 жителей · хлеб '+s.bread+'/'+need(s)+' · казна ≥ 0</p>'
+ let forecast=structuredClone(s),stalls=produce(forecast)
+ $('forecast').innerHTML='<h3>Завтра</h3><p>Хлеб +'+(forecast.bread-s.bread)+' / еда −'+food(s)+' · казна '+(levy(s)>=0?'+':'')+levy(s)+(s.trip===1?' и +28 за рейс':'')+' · '+((s.day+1)%4===0?'одежда −'+ceil(shore(s)/4):'одежда через '+(4-s.day%4)+' дн.')+'</p><small>'+(s.dry?'Засуха · '+s.dry+' дн. ':'')+stalls.join(' · ')+'</small>'
+ $('log').replaceChildren(...s.log.map(t=>{let p=document.createElement('div');p.textContent=t;return p}))
+ $('banner').hidden=live
+ if(s.event>=0){
+ let [name,desc,y,n]=events[s.event]
+ $('banner').innerHTML='<h2>'+name+'</h2><p>'+desc+'</p><nav>'+button('yes',y,s.event?s.coin<7:s.wood<4)+button('no',n)+'</nav>'
+ click('yes',()=>commit(choice(s,true)));click('no',()=>commit(choice(s,false)))
+ }else if(!live){
+ $('banner').innerHTML='<h2>'+(s.phase==='won'?'Победа · Зима встречена':'Поселение потеряно')+'</h2><p id=reason></p>'+button('ending',s.phase==='won'?'Продолжить без срока':'Начать заново')
+ $('reason').textContent=s.reason
+ click('ending',()=>{if(s.phase==='won'){s.phase='free';s.freeplay=true;message='Свободная игра';save();render()}else restart()})
+ }
+}
+function restart(){stop();s=fresh();tab='build';pick=3;message='';save();render()}
+for(let i=0;i<35;i++){
+ let b=document.createElement('button');b.id='t'+i;b.onclick=()=>{pick=i;tab='build';message='';render()};$('grid').append(b)
+}
+for(let id of ['build','trade','voyage'])click(id,()=>{tab=id;message='';render()})
+click('day',()=>{stop();day()});click('auto',()=>auto(1));click('fast',()=>auto(3))
+click('manual',()=>{stop();render();try{localStorage.setItem(key+'.manual',JSON.stringify(s));$('saved').textContent='Копия · день '+s.day}catch{$('saved').textContent='Ошибка записи'}})
+click('restore',()=>{stop();let a=read(key+'.manual');if(a&&confirm('Загрузить копию за день '+a.day+'?')){s=a;message='Копия загружена';save()}else if(!a)message='Нет исправной копии';render()})
+click('restart',()=>{stop();if(confirm('Начать новое поселение? Ручная копия сохранится.'))restart();else render()})
+onblur=()=>{stop();render()};onpagehide=()=>{stop();save()}
+onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat&&playable(s)){stop();day()}}}
+save();render()
+</script></html>
