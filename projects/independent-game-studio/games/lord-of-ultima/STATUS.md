@@ -1,4 +1,4 @@
-# Amber Frontier 0.2.0 · Two shores
+# Amber Frontier 0.2.1 · Two shores
 
 Open index.html in a desktop browser. It works offline. Choose RU, EN or AZ. Start paused and choose 10× for one game hour per second. There is no simulation while closed.
 
@@ -14,4 +14,10 @@ Export JSON in the old game before changing files. Keep that file. Open 0.2.0, s
 4. The fair buys 250 units for 65, 80 or 95 gold. Each side may fill one order every twelve hours. City stocks remain local. The treasury and its hourly income cover all your cities.
 5. Capture the rival capital with an escorted baron and a ram. A three-stage siege still decides the campaign. The eastern colony is optional.
 
-This is a development candidate. AI settlement and market priorities vary by seed. Ports use fixed travel times. There are no player-controlled ships, multiplayer or background servers. See QA-0.2.0.md.
+This is a development candidate. AI settlement and market priorities vary by seed. Ports use fixed travel times. There are no player-controlled ships, multiplayer or background servers. See QA-0.2.1.md.
+
+## Map controls in 0.2.1
+
+Scroll or swipe the map to pan. The two zoom buttons sit together above the map. The central percentage switches to a 50% overview. Use the workshop to select a building, then select a diamond or an advisor suggestion. The white corners identify the selected tile. The construction panel stays at the bottom on narrow screens. It shows the price before dispatching an order. A dark teal badge identifies your holdings, and red identifies hostile holdings and dens.
+
+The save format is unchanged from 0.2.0. To move a campaign between downloaded HTML files, export JSON in the previous build, start paused in the new one, then import that file.

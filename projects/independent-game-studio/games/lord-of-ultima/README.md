@@ -1,6 +1,6 @@
 # Lord of Ultima-inspired Strategy — Research & Single-player Prototype Design
 
-**Current candidate** · [Amber Frontier 0.2.0](index.html) · [Start and migration](STATUS.md) · [QA](QA-0.2.0.md). The November notes below are historical design material.
+**Current candidate** · [Amber Frontier 0.2.1](index.html) · [Start and migration](STATUS.md) · [QA](QA-0.2.1.md). The November notes below are historical design material.
 
 **Project goal (RU):** по памяти восстановить стратегическую глубину Lord of Ultima (2010–2014), прежде всего оригинальный *облик города*, правильную экономику соседства, здания и армии, баронов и подземелья. Начать с **одного континента 10×10, игрока и одного равноправного бота**, исключить донат, обеспечить достижимый бесплатный путь к постоянным управляющим.
 

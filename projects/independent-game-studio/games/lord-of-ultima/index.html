@@ -4,255 +4,92 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>Янтарный рубеж · 0.2.0</title>
+  <title>Янтарный рубеж · 0.2.1</title>
   <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #162727;
-      color: #ffe7af;
-      font:
-        15px Georgia,
-        serif;
-    }
-    header,
-    nav,
-    footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-around;
-      gap: 5px;
-      flex-wrap: wrap;
-      padding: 7px;
-      background: linear-gradient(#344845, #1b3131);
-      border-bottom: 2px solid #ae8956;
-    }
-    header b {
-      font-size: 21px;
-    }
-    small {
-      display: block;
-      color: #c4dfc0;
-      font: 13px system-ui;
-    }
-    button,
-    select,
-    input,
-    label {
-      font: 14px Georgia;
-      padding: 6px;
-      border: 1px solid #ae8956;
-      border-radius: 4px;
-      color: #ffe6b0;
-      background: #293c38;
-      cursor: pointer;
-    }
-    button:hover,
-    label:hover,
-    .active {
-      background: #946137;
-      color: white;
-    }
-    button:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    main {
-      display: grid;
-      grid-template-columns: 255px 1fr 295px;
-      height: calc(100vh - 155px);
-      min-height: 510px;
-    }
-    aside {
-      padding: 12px;
-      background: linear-gradient(100deg, #ecd6a4, #f9ebc6, #dac08b);
-      color: #412b21;
-      overflow: auto;
-      line-height: 1.42;
-    }
-    h2,
-    h3,
-    p {
-      margin: 6px 0 10px;
-    }
-    h3 {
-      border-bottom: 1px solid #aa8352;
-      padding-bottom: 4px;
-    }
-    aside button {
-      margin: 2px;
-    }
-    section {
-      overflow: auto;
-      background: radial-gradient(ellipse, #b9c17a, #698251 60%, #233f38);
-      position: relative;
-    }
-    #field {
-      margin: auto;
-      position: relative;
-    }
-    #grid {
-      position: absolute;
-      display: grid;
-      transform: translate(-50%, -50%) scaleY(0.75) rotate(45deg);
-      top: 50%;
-      left: 50%;
-      border: 5px ridge #af9366;
-      box-shadow:
-        0 0 0 3px #463626,
-        7px 9px 6px #293a24;
-    }
-    .cell {
-      position: relative;
-      border: 1px solid #36472424;
-      border-radius: 0;
-      padding: 0;
-      outline-offset: -2px;
-    }
-    .cell:hover,
-    .chosen {
-      outline: 3px solid white;
-      z-index: 3;
-    }
-    .pick {
-      box-shadow: inset 0 0 0 3px #ffe05d;
-    }
-    .cell svg,
-    .cell span {
-      pointer-events: none;
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 143%;
-      height: 192%;
-      transform: translate(-50%, -58%) rotate(-45deg) scaleY(1.333);
-    }
-    .cell span {
-      width: auto;
-      height: auto;
-      color: white;
-      text-shadow: 0 1px 3px black;
-      background: #2c3930cc;
-      border-radius: 4px;
-      font: bold 12px Georgia;
-      padding: 1px 3px;
-      top: 78%;
-      z-index: 2;
-      white-space: nowrap;
-    }
-    #preview {
-      position: absolute;
-      bottom: 4px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 6px;
-      background: #172e2de8;
-      z-index: 5;
-      pointer-events: none;
-      width: max-content;
-      max-width: 98%;
-      text-align: center;
-    }
-    #map {
-      position: relative;
-      min-width: 0;
-    }
-    section {
-      height: 100%;
-    }
-    footer {
-      justify-content: center;
-    }
-    #msg {
-      color: #fff1ca;
-    }
-    dialog {
-      max-width: 450px;
-      background: #f6e4bd;
-      color: #46311c;
-      border: 5px double #855e38;
-      line-height: 1.5;
-    }
-    dialog::backdrop {
-      background: #122427b8;
-    }
-    @media (max-width: 950px) {
-      main {
-        display: flex;
-        flex-direction: column;
-        height: auto;
-      }
-      #map {
-        order: -1;
-        height: 70vh;
-      }
-      header {
-        position: sticky;
-        top: 0;
-        z-index: 10;
-      }
-      aside {
-        overflow: visible;
-      }
-    }
-    aside button {
-      margin: 1px;
-      padding: 5px;
-    }
-    .cell span {
-      font-size: 11px;
-    }
-    small {
-      font-size: 12px;
-    }
-    #left,
-    #right {
-      scrollbar-color: #957140 #dbc599;
-    }
-    #msg {
-      max-width: 50vw;
-    }
-    @media (max-width: 650px) {
-      header {
-        font-size: 12px;
-        padding: 3px;
-      }
-      header b {
-        display: none;
-      }
-      header small {
-        font-size: 10px;
-      }
-      nav {
-        padding: 4px;
-      }
-      nav button {
-        padding: 6px;
-      }
-      #map {
-        height: 360px;
-      }
-      #preview {
-        font-size: 12px;
-      }
-      .cell span {
-        font-size: 9px;
-      }
-      #msg {
-        max-width: 96vw;
-      }
-      aside button {
-        min-height: 34px;
-      }
-      dialog {
-        width: 94vw;
-      }
-      input {
-        max-width: 85%;
-      }
-    }
+*{box-sizing:border-box}body{margin:0;background:#132929;color:#f6e5b8;font:15px/1.4 Georgia,serif;--gold:#d7ac65}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 25%,#385f52,#0b2023)}
+header,nav,footer,#zoom{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+header,nav,footer{padding:8px 10px;background:linear-gradient(#233d3c,#142a2c);border-bottom:1px solid #967b4e}
+header{justify-content:space-evenly;color:#fff8da;font:bold 15px system-ui;min-height:68px}
+header b{font: bold 20px Georgia;color:#f7d18e}header div{position:relative;padding-left:33px}
+header div:before{content:"";position:absolute;left:0;top:2px;font-size:23px;filter:drop-shadow(0 2px 2px #141f21)}
+header div:nth-of-type(1):before{content:"🪵"}header div:nth-of-type(2):before{content:"🪨"}header div:nth-of-type(3):before{content:"⛏";color:#9fcde3}header div:nth-of-type(4):before{content:"🌾"}header div:nth-of-type(5):before{content:"🪙"}header div:last-child:before{content:"☀";color:#eabc68}
+small{display:block;font:12px system-ui;color:#aedad0}
+nav{background:#122829;box-shadow:0 3px 8px #11211166;z-index:2;position:relative}nav .time{display:flex;gap:3px;margin-left:16px}
+button,select,input,label{border-radius:6px;background:linear-gradient(#355554,#213b39);border:1px solid #9c8359;color:#fff1cd;min-height:35px;font:600 13px/1.2 system-ui;padding:7px 10px;cursor:pointer;box-shadow:0 2px 3px #1c1a1724,inset 0 1px #ffffff21;touch-action:manipulation}
+option{background:#213b39}button:hover,label:hover,.active{background:linear-gradient(#ae6e32,#834722);border-color:#ffdb85;color:white}
+main{display:grid;grid-template-columns:258px minmax(0,1fr) 274px;height:calc(100dvh - 174px);min-height:510px}
+aside,dialog{color:#402e1c;background:radial-gradient(ellipse at top,#fff7db77,transparent 85%),repeating-linear-gradient(87deg,#91662808 0 1px,transparent 1px 4px),#eddbb1}
+aside{overflow:auto;padding:14px;line-height:1.45;scrollbar-width:thin;scrollbar-color:#a88354 #e8d5a8}
+aside button{margin:2px;padding:6px}h3{font-size:18px;margin:13px 0 8px;color:#5e3923;padding-bottom:5px;border-bottom:1px solid #b99760}h3:first-child{margin-top:0}p{margin:9px 0}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.work button{display:flex;align-items:center;background:#fff4d79c;color:#452d20;font-size:12px;padding:1px;margin:0;min-width:0;overflow-wrap:anywhere;text-align:left}
+.work button.active,.work button:hover{color:#fff2c2;background:#265453;border:1px solid #92753e}
+.work svg{width:33px;height:39px;flex:none}
+#choice{border:1px solid #af884b;border-radius:8px;padding:12px;background:#fff3ce;box-shadow:0 3px 5px #46251222}
+#choice h3{margin:0 0 5px}#choice p{font:bold 15px/1.5 system-ui;margin:6px 0}
+#choice button,#setup button:first-of-type{background:linear-gradient(#be6a2e,#8d391b);border-color:#7e3315;font:bold 16px Georgia;color:#fff5d3;min-height:44px}
+#choice button{width:100%;margin:0}#choice button:hover{background:#98420e}
+#map{position:relative;isolation:isolate;min-height:0;overflow:hidden;background:#396c61}
+#scroll{width:100%;height:100%;overflow:auto;scrollbar-width:thin;scrollbar-color:#ddc18477 #263b3477;touch-action:pan-x pan-y}
+#field{position:relative}#terrain,#grid{position:absolute;inset:0}
+#grid{isolation:isolate}
+.cell,.cell:hover{position:absolute;transform:translate(-50%,-50%);width:var(--w);height:var(--h);border:none;padding:0;margin:0;background:transparent;box-shadow:none;outline:0;pointer-events:none;min-height:0}
+.cell:before,.cell:after{content:"";position:absolute;inset:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:auto;touch-action:pan-x pan-y}
+.cell:before{background:#29391e47}
+.cell:after{inset:1px 1.5px;background:#b8cc6d2e;z-index:0}
+.cell.pick:before{background:#fce49a}.cell.pick:after{inset:3px 5px;background:#978139bf}
+.cell.ours:before{background:#7eeeff}.cell.ours:after{background:#086e7b;inset:3px}
+.cell.enemy:before{background:#ffb399}.cell.enemy:after{background:#a13425;inset:3px}
+.cell.chosen:before,.cell:focus-visible:before{background:#fffae0}
+.cell.chosen:after,.cell:focus-visible:after{inset:4px 6px;background:#e59324cc}
+.cell:has(:hover):before{background:white}
+.cell svg{position:absolute;width:106%;height:auto;bottom:1%;left:-3%;z-index:1;pointer-events:none;filter:drop-shadow(3px 4px 2px #1b2d2355)}
+.cell.pending svg{opacity:.57}
+.cell span{position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:2px 5px;color:white;background:#2a3429;border:1px solid #f4d58c;border-radius:5px;font:bold 12px system-ui;z-index:2;pointer-events:none;white-space:nowrap}
+.cell.enemy span,.cell.den span{background:#852f23}.cell.ours span{background:#075261}
+#zoom,#preview{position:absolute;z-index:3;background:#102725ee;border:1px solid #bc975b;box-shadow:0 3px 10px #14261f66;border-radius:8px}
+#zoom{right:12px;top:12px;padding:3px;gap:3px;flex-wrap:nowrap}
+#zoom button{min-width:40px;height:40px;font-size:18px}#zoom button:nth-child(2){font:13px system-ui;padding:4px}
+#preview{bottom:12px;left:50%;transform:translateX(-50%);padding:8px 10px;text-align:center;font:14px system-ui;pointer-events:none;width:max-content;max-width:96%}
+footer{font:13px system-ui}
+dialog{max-width:min(440px,94vw);padding:22px;border:4px double #926735;border-radius:14px;line-height:1.55;box-shadow:0 20px 65px #061c1b99}
+dialog::backdrop{background:#0c231f77}dialog h2{margin:0 0 10px;color:#6b351b;font-size:26px}
+dialog .language{float:right}dialog input{max-width:95%;background:#fff8e3;color:#40301e}dialog button{margin-top:6px}
+#crest{display:block;clear:both;height:124px;margin:-22px -22px 18px;background:radial-gradient(ellipse at 55% 85%,#c3ad62,#3d6950 48%,#102f30 90%);text-align:center;border-bottom:3px solid #a38048}
+#crest svg{width:27%;height:100%;vertical-align:bottom}#crest svg:nth-child(2){width:40%}
+@media(max-width:1050px){header b{display:none}header div{padding-left:0}header div:before{display:none}}
+@media(max-width:950px){
+main{display:flex;flex-direction:column;height:auto;min-height:0}#map{order:-1;height:clamp(294px,44dvh,465px)}
+header{position:sticky;top:0;z-index:10;gap:5px;font:600 12px system-ui;padding:5px}header small{font-size:11px}
+nav{padding:4px;gap:4px}nav button,footer button,footer label,footer select,aside button{min-height:40px;padding:6px;font-size:13px}
+nav .time{margin:0;gap:4px}nav .time button{min-width:43px}
+aside{overflow:visible;padding:10px 14px}#left{border-bottom:2px solid #af905a}
+.work{grid-template-columns:repeat(auto-fit,minmax(107px,1fr))}
+.work button{min-height:44px}
+body:has(#choice){padding-bottom:160px}
+#choice{position:fixed;bottom:0;left:0;right:0;border-radius:12px 12px 0 0;border-width:2px;z-index:11;display:grid;grid-template-columns:1fr auto;column-gap:6px;padding:9px 12px calc(9px + env(safe-area-inset-bottom));font-size:13px;box-shadow:0 -5px 15px #13201a44}
+#choice h3{font-size:16px;border:0;padding:0;margin:0}
+#choice p{font-size:14px;margin:3px 0;line-height:1.25}
+#choice button{grid-column:2;grid-row:1/4;align-self:center;min-width:108px;padding:8px}
+#choice>*:not(button){grid-column:1}
+#preview{font-size:12px;bottom:5px;padding:5px}
+#zoom{top:5px;right:6px}#zoom button{min-width:44px;height:44px}
+html{scroll-padding-top:96px;scroll-padding-bottom:145px}
+footer{padding-bottom:14px}
+}
+#terrain{width:100%;height:100%}
+#grid .mark{pointer-events:none;position:absolute;z-index:12000;transform:translate(-50%,-50%);border:1px solid #ffe5a3;border-radius:5px;padding:1px 5px;background:#3d4030;box-shadow:0 2px 4px #28170988;font:bold 12px system-ui;color:white;white-space:nowrap}
+#grid .foe{background:#8d3022}#grid .ally{background:#0d5768}
+#grid .ring{position:absolute;width:var(--w);height:var(--h);transform:translate(-50%,-50%);z-index:11999;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px #5c3c14)}
+.cell:hover:before{background:#fff1be}.cell:hover:after{inset:3px 5px;background:#ffffff19}
+.cell.chosen:hover:after{background:#e59324cc}
+.cell.sea:before,.cell.sea:after{background:none}
+.cell.wild svg{width:86%;left:7%;bottom:7%}
+.work button{flex-direction:column;justify-content:center;font-size:13px;min-height:65px;line-height:1.1;text-align:center;padding-bottom:5px}
+.work svg{width:40px;height:40px}
+@media(min-width:951px){#left .work{grid-template-columns:1fr 1fr}#left:has(.work){padding:10px 12px}.work button{min-height:58px}.work svg{height:34px}}
+@media(max-width:950px){.work button{min-height:68px}#left>button,#right>button{min-width:40px}#choice button{max-width:128px}#choice{font-size:13px}#choice h3{font-size:15px}}
   </style>
   <header id="hud"></header>
   <nav id="nav"></nav>
@@ -260,9 +97,9 @@
     <aside id="left"></aside>
     <div id="map">
       <section id="scroll">
-        <div id="field"><div id="grid"></div></div>
+        <div id="field"><canvas id="terrain"></canvas><div id="grid"></div></div>
       </section>
-      <div id="preview"></div>
+      <div id="zoom"></div><div id="preview"></div>
     </div>
     <aside id="right"></aside>
   </main>
@@ -286,7 +123,7 @@
         onchange="restore(this)" /></label
     ><span id="msg"></span>
   </footer>
-  <dialog id="setup">
+  <dialog id="setup"><div id="crest"></div>
     <select
       aria-label="Language"
       onchange="setLanguage(this.value)"
@@ -927,56 +764,59 @@
       "#465268",
       "#28656d",
     ];
-    function art(t, l = 1) {
-      const tree = (x, y) =>
-        '<g transform="translate(' +
-        x +
-        " " +
-        y +
-        ')"><path fill="#654527" d="M-2 1h4v8h-4z"/><path fill="#174938" d="M0-20L10 3H-10Z"/><path fill="#427748" d="M0-20L-10 3L0 0Z"/><path fill="#83a951" d="M0-20L-6-8L2-10Z"/></g>';
-      let body = "";
-      if (t === -1) body = tree(15, 32) + tree(34, 30) + tree(24, 42);
-      else if (t === -4)
-        body =
-          '<ellipse cx="24" cy="35" rx="22" ry="10" fill="#538e96" stroke="#c9dcaa"/><path stroke="#bde5dc" d="M13 34h15m0 4h6"/>';
-      else if (t === -2 || t === -3 || t === -5)
-        body =
-          '<path fill="' +
-          (t === -3 ? "#68483b" : "#66645c") +
-          '" d="M1 39L17 14L22 22L31 7L47 39Z"/><path fill="' +
-          (t === -3 ? "#e89557" : "#e2d9bd") +
-          '" d="M1 39L17 14L13 32L31 7L25 31Z"/>' +
-          (t === -5 ? '<path d="M16 40Q24 15 32 40" fill="#231926"/>' : "");
-      else if (t === -6)
-        body =
-          '<path stroke="#613f25" stroke-width="3" d="M18 44V9"/><path fill="#ffe5a0" d="M19 9L44 15L19 23Z"/>';
-      else {
-        let house = (x, y, s) =>
-          '<g transform="translate(' +
-          x +
-          " " +
-          y +
-          ") scale(" +
-          s +
-          ')"><path fill="#efd19a" stroke="#543b28" d="M-14 0V-16H14V0L0 5Z"/><path fill="#ab8055" d="M0-12L14-16V0L0 5Z"/><path fill="' +
-          roofs[t] +
-          '" stroke="#553729" d="M-18-15L0-34L18-15L0-9Z"/><path fill="#fff3ad" opacity=".38" d="M-18-15L0-34V-9Z"/><path fill="#473126" d="M-10 1V-7H-5V3M5-7h4v5H5Z"/></g>';
-        body = house(24, 39, 0.82 + l * 0.045);
-        if (t === 0 || t >= 12)
-          body = house(24, 34, 1) + house(10, 42, 0.57) + house(38, 42, 0.57);
-        if (t === 9)
-          body +=
-            '<path stroke="#ffedbc" stroke-width="4" d="M9 10L39 38M39 10L9 38"/>';
-        if (t === 4)
-          body +=
-            '<path stroke="#efbf55" stroke-width="3" d="M2 40l17 6M6 36l17 6M10 32l17 6"/>';
-        if (t === 1) body += tree(10, 36);
+    // Isometric miniatures. All geometry uses the same 120-unit canvas.
+    function art(t,l=1,faction=0){
+      const path=(fill,d,s='none',w=1)=>'<path d="'+d+'" fill="'+fill+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linejoin="round"/>',
+      oval=(x,y,w,h,col)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+col+'"/>',
+      group=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>',
+      many=(n,fn)=>range(n).map(fn).join(''),dark='#402f27',
+      flag=faction?'#bd3631':'#08728b',
+      paint= t===0?flag:roofs[t]||'#b24625',
+      shadow=oval(63,93,47,17,'#20372259')+oval(62,90,39,14,'#26231866');
+      function fir(x,y,s,k){
+        let pine=oval(5,0,17,5,'#142f2555')+path('#604735','M-3 0v-18h6V0Z');
+        for(let j=0;j<4;j++){
+          let r=17-j*3,h=-4-j*10;
+          pine+=group(0,h,r/16,path(['#15483a','#20543e','#405d29'][k],'M0-32L17-5 11-6 15-1 1 3-16-1-11-6-17-5Z')+path(['#41804b','#4e905a','#8c9936'][k],'M0-32L-16-5-10-6-14-1-1 1 5-6 1-6 4-13Z')+path('#d1d97b99','M0-32L-13-9-4-15-7-10 0-15Z'))
+        }
+        return group(x,y,s,pine)
       }
-      return (
-        '<svg viewBox="0 0 48 50"><ellipse cx="24" cy="40" rx="21" ry="6" fill="#27392866"/>' +
-        body +
-        "</svg>"
-      );
+      function stone(x,y,s,ore){
+        return group(x,y,s,path(ore?'#824632':'#6f7373','M-24 0L-15-26-3-39 11-36 19-21 27-3 6 5Z','#48453e')+path(ore?'#d27443':'#acae9e','M-24 0L-15-26-3-39 5-28-4-12-3 0Z')+path(ore?'#ffbc65':'#f3e9cd','M-15-26L-3-39 11-36 5-28 0-30-5-21Z')+path('#382c2c55','M5-28L19-21 27-3 14-12 8-6Z'))
+      }
+      function lodge(x,y,s,col){
+        let wall=path('#f4cd8a','M-27-34L8-24 8 1-27-10Z',dark,1.6)+path('#ad764a','M8-24L24-50 36-35V-12L8 1Z',dark,1.6)
+        let truss=path('none','M-26-12L7-2V-24M-24-31V-10M-10-27V-7M-27-22L8-12M-24-29L-10-17-23-11M7-12L-9-7', '#744627',2.7)
+        let roof=path(col,'M-34-31L-15-55 24-49 6-19Z',dark,2)+path('#fff1b944','M-34-31L-15-55 24-49 13-37Z')+path('#663422','M6-19L24-49 40-32 35-32 24-42 10-16Z')
+        return group(x,y,s,wall+truss+roof+path('none','M-16-55L24-49 40-32M-30-32L5-21','#ffda8b',2)+many(4,j=>path('none','M'+(-29+4*j)+' '+(-36-5*j)+'l37 10','#422a2444',1.3))+path(dark,'M16-3V-18Q21-28 27-22V-8Z')+path('#ffdc75','M28-27l5-2v7l-5 2ZM18-29l5-3v6l-5 2Z')+path('#f6c795','M-13-44v-16h7v18Z','#5b3826',1.4))
+      }
+      function tower(x,y,s,col){
+        return group(x,y,s,path('#d6b581','M-13-39L13-39V-2Q1 6-13-2Z',dark,1.5)+path('#fff1c5','M-12-36H0V1L-12-3Z')+path('#6a5144aa','M6-34H13V-2L6 1Z')+many(5,i=>path('none','M-12 '+(-6-i*6)+'q11 5 24 0','#91624877'))+path('#42332a','M-7-26h4v9h-4ZM4-26h4v9H4ZM-2-11h4v9h-4Z')+path('#ebc78b','M-16-34v-8h32v8Q0-27-16-34',dark,1.5)+path(col,'M-19-40L0-72 19-40Q0-32-19-40Z',dark,1.5)+path('#ffebb95c','M-19-40L0-72-4-37Z')+path('#1d1c305e','M0-72L19-40 5-37Z')+path('none','M-14-46Q0-41 14-46M-10-53Q0-49 10-53','#ffda8688',1.6)+oval(0,-72,2.5,2.5,'#ffd870'))
+      }
+      function banner(x,y,col){
+        return group(x,y,1,path('#714730','M-1 0V-21H1V0Z')+path(col,'M0-21Q10-25 24-18L16-15 22-11Q9-17 0-11Z','#ffdc88',1.3)+path('#ffebaa','M7-20l3 3-3 3-3-3Z'))
+      }
+      let body=shadow
+      if(t===-1)body+=fir(50,82,1.08,0)+fir(81,87,1.05,2)+fir(27,95,.87,1)+fir(58,105,1.03,1)+fir(96,96,.64,0)
+      else if(t===-2||t===-3)body+=stone(57,84,1.32,t===-3)+stone(30,94,.8,t===-3)+stone(88,95,.85,t===-3)+stone(55,104,.63,t===-3)
+      else if(t===-4)body+=oval(60,88,49,21,'#dbd198')+oval(60,88,46,19,'#56c3bf')+oval(62,85,39,15,'#267e94')+path('none','M28 88h19m-7 6h35m-12-11h23','#cbfff2',2)+fir(90,83,.53,1)+stone(27,85,.42,false)
+      else if(t===-5)body+=stone(40,92,1.3,false)+stone(75,92,1.6,false)+path('#231d20','M33 99Q53 27 85 97Z','#ad7145',5)+path('#e9732b','M46 96Q58 65 73 96Z')+banner(76,54,'#a72326')
+      else if(t===-6)body+=path('#f8db9c','M10 90L53 52 102 94 51 105Z',dark,2)+path('#9f522b','M53 52L102 94 51 105Z')+path(dark,'M51 104L54 66 70 99Z')+banner(53,54,'#bb6625')+fir(24,89,.68,0)
+      else if(t===0){
+        body+=path('#ae9b72','M5 88L63 55 114 90 59 114Z',dark,2)+tower(30,80,.78,flag)+tower(83,75,.87,flag)+lodge(59,86,1.04,flag)+tower(56,83,.99,flag)+banner(56,16,flag)+path('#d8bb88','M24 83L62 95 97 80V95L60 110 24 98Z',dark,2)+path('#473529','M52 107V96Q59 85 67 96V107Z')+tower(26,100,.67,flag)+tower(94,98,.64,flag)
+      } else {
+        if([2,3].includes(t))body+=stone(38,88,1.1,t===3)
+        if([1,5,6].includes(t))body+=fir(27,91,1.05,1)
+        if(t===4)body+=path('#d39a32','M4 86L60 62 118 87 59 116Z',dark,1.5)+many(7,i=>path('none','M'+(9+i*7)+' '+(86+i*3.7)+'l49-22','#ffe37d',2.5))
+        if([7,8,10,12].includes(t))body+=lodge(69,78,.94,paint)
+        if(t===13||t===14)body+=tower(55,94,1.18,paint)
+        else body+=lodge(59,100,.9+l*.035,paint)
+        if(t===9)body+=tower(52,97,.98,'#a53b26')+path('none','M23 40L82 95M25 97L80 38',dark,8)+path('none','M23 40L82 95M25 97L80 38','#fff4d3',5)+oval(53,67,5,5,dark)
+        if(t===12||t===11)body+=banner(81,58,'#b33a28')
+        if([1,6,10].includes(t))body+=many(3,i=>path('#ab6533','M19 '+(90+5*i)+'l20 6v4l-20-5Z',dark)+oval(39,98+5*i,3,3,'#ffcf7e'))
+        if(t===8)body+=path('#eb843d','M74 92q-7-9 4-15l5 11Z')
+      }
+      return '<svg viewBox="0 0 120 120" aria-hidden="true">'+body+'</svg>'
     }
     const btn = (s, fn, on = false) =>
         '<button class="' +
@@ -1070,100 +910,94 @@
       }
       localize($("preview"));
     }
-    function draw(c, picks) {
-      let n = view ? 10 : 21,
-        box = $("scroll"),
-        size = Math.max(
-          11,
-          Math.floor(
-            (Math.min(box.clientWidth - 24, (box.clientHeight - 48) / 0.75) *
-              zoom) /
-              n /
-              1.415,
-          ),
-        );
-      $("field").style.cssText =
-        "width:" +
-        Math.max(box.clientWidth, n * size * 1.42 + 18) +
-        "px;height:" +
-        Math.max(box.clientHeight, n * size * 1.07 + 42) +
-        "px";
-      $("grid").style.gridTemplateColumns = "repeat(" + n + "," + size + "px)";
-      $("grid").innerHTML = range(n * n)
-        .map((i) => {
-          if (view && target >= 100) i += 100;
-          let rand = (i * 137 + world.seed * 19) % 113,
-            b = c.cells[i],
-            t = b?.t,
-            label = t >= 0 ? b.l : "",
-            color =
-              "hsl(" + (78 + (rand % 9)) + " 33% " + (50 + (rand % 8)) + "%)";
-          if (view) {
-            let d = at(i);
-            if (i >= 100)
-              color =
-                "hsl(" +
-                (37 + (rand % 12)) +
-                " 42% " +
-                (57 + (rand % 9)) +
-                "%)";
-            t = d
-              ? 0
-              : empty(i)
-                ? -6
-                : openRaid(i)
-                  ? -5
-                  : i === 54
-                    ? 14
-                    : rand < 25
-                      ? -1
-                      : rand < 42
-                        ? -2
-                        : null;
-            label = d
-              ? d.owner
-                ? "Враг"
-                : "Наш"
-              : empty(i)
-                ? "Форт"
-                : openRaid(i)
-                  ? guard(i)
-                  : i === 54
-                    ? "Храм"
-                    : "";
-            if (i === 49 || i === 140) {
-              color = "#417f93";
-              label = "⚓";
-              t = -4;
-            } else if (d) color = d.owner ? "#b35345" : "#418594";
-            else if (i % 11 === 0) color = "#c0a574";
-            else if (!label && (i % 100 < 6 || i % 100 > 93)) {
-              color = "#538e96";
-              t = null;
-            }
-          }
-          return (
-            '<button aria-label="' +
-            coord(i, n) +
-            '" class="cell ' +
-            (i === (view ? target : tile) ? "chosen " : "") +
-            (picks.includes(i) ? "pick" : "") +
-            '" style="height:' +
-            size +
-            "px;background:" +
-            color +
-            '" onmouseenter="hover(' +
-            i +
-            ')" onclick="selectTile(' +
-            i +
-            ')">' +
-            (t != null ? art(t, b?.l) : "") +
-            (label ? "<span>" + label + "</span>" : "") +
-            "</button>"
-          );
-        })
-        .join("");
-      hover(view ? target : tile);
+    let lastMap="",lastFocus="",forceFocus=false
+    function terrain(key,n,w,h,X,Y){
+      if(lastMap===key)return
+      lastMap=key
+      const factor=Math.min(1,1950/(2*X))
+      w*=factor;h*=factor;X*=factor;Y*=factor;
+      const canvas=$("terrain"),W=canvas.width=Math.ceil(X*2),H=canvas.height=Math.ceil(Y*2),ctx=canvas.getContext("2d")
+      let seed=world.seed+Number(target>=100)*57
+      const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+      const pixels=ctx.createImageData(W,H),buf=pixels.data
+      const grain=new Float32Array(256*256).map(()=>rnd()-.5)
+      function noise(x,y){
+        const i=Math.floor(x),j=Math.floor(y),r=x-i,s=y-j,a=(j&255)*256,b=((j+1)&255)*256,u=i&255,v=(i+1)&255
+        return (grain[a+u]*(1-r)+grain[a+v]*r)*(1-s)+(grain[b+u]*(1-r)+grain[b+v]*r)*s
+      }
+      const dry=view&&target>=100
+      for(let y=0,k=0;y<H;y++)for(let x=0;x<W;x++){
+        const dx=(x-X)/w,dy=(y-Y)/h,
+          m=noise(x/84,y/64),z=noise(x/27,y/18),g=noise(x/7,y/4),f=rnd()-.5,
+          edge=n*.5-Math.abs(dx)-Math.abs(dy)+m*.56+z*.18+g*.1,
+          shore=view?Math.min(edge+.16,Math.min(4.1+dy,4.1-dy)+m*.36):edge+.65
+        let c=40*m+23*z+20*g+15*f,R,G,B
+        if(shore<0){
+          let shallow=Math.max(0,1+shore*1.5),wave=noise(x/18,y/2)
+          c=c*.55+wave*18+(wave>.37?23:0)+(shore>-.09?74:0)
+          R=24+shallow*40;G=84+shallow*92;B=101+shallow*63
+        }else if(shore<.21){R=223;G=194;B=132}
+        else{
+          R=dry?191:134;G=dry?155:162;B=dry?80:76
+          c+=Math.min(0,(shore-.47)*95)+9*Math.sin(x/140+y/85)
+        }
+        buf[k++]=R+c;buf[k++]=G+c;buf[k++]=B+c*.65;buf[k++]=255
+      }
+      ctx.putImageData(pixels,0,0)
+      ctx.lineCap="round"
+      function stroke(x,y,a,b,color,size){
+        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke()
+      }
+      for(let j=0;j<n*n*32;j++){
+        let x=(rnd()-.5)*n*.96,y=(rnd()-.5)*n*.96
+        if(Math.abs(x)+Math.abs(y)>n*.47||view&&Math.abs(y)>3.7)continue
+        let u=X+x*w,v=Y+y*h
+        if(Math.abs(x)<.1)continue
+        for(let q=0;q<3;q++)stroke(u,v,u+q*2-2,v-2-rnd()*3,q===0?'#2a4b2377':'#f2e59399',1)
+        if(rnd()<.12)stroke(u-1,v-3,u,v-4,'#fff2b9',2)
+      }
+      for(let i=0;i<2;i++){
+        ctx.beginPath()
+        for(let j=-40;j<=40;j++){
+          let q=j/10
+          let x=X+Math.sin(q*Math.PI)*w*.084,y=Y+q*h
+          if(i){x=X+q*w;y=Y+Math.sin(q*Math.PI)*h*.1}
+          if(view&&i)break
+          ctx.lineTo(x,y)
+        }
+        ctx.strokeStyle='#76603c77';ctx.lineWidth=w*.17;ctx.stroke()
+        ctx.strokeStyle='#cfb576';ctx.lineWidth=w*.13;ctx.stroke()
+        ctx.strokeStyle='#ffe5a355';ctx.lineWidth=w*.055;ctx.stroke()
+      }
+    }
+    function scaleMap(f){
+      zoom=f===0?.5:Math.max(.45,Math.min(1.85,zoom*f));forceFocus=true;render()
+    }
+    function draw(c,picks){
+      const mobile=innerWidth<=950,n=view?10:21,box=$("scroll"),focus=view?target:tile
+      const w=Math.round((view?(mobile?71:Math.max(66,Math.min(108,(box.clientWidth-32)/10))):(mobile?91:102))*zoom),
+        h=Math.round(w*.64),X=Math.ceil(n*w/2+box.clientWidth/2),Y=Math.ceil(n*h/2+box.clientHeight/2)
+      const key=[n,w,h,X,Y,world.seed,view&&target>=100].join("/")
+      $("field").style.cssText="width:"+X*2+"px;height:"+Y*2+"px;--w:"+w+"px;--h:"+h+"px"
+      terrain(key,n,w,h,X,Y)
+      const pos=i=>[X+((i%n)-Math.floor(i/n))*w/2,Y+(i%n+Math.floor(i/n)-n+1)*h/2]
+      $("grid").innerHTML=range(n*n).map(j=>{
+        const i=j+(view&&target>=100?100:0),[x,y]=pos(j),d=view?at(i):null,b=c.cells[i],job=!view&&c.q.find(a=>a.i===i),
+          rand=(i*137+world.seed*19)%113,port=i===49||i===140,
+          t=!view?(job?.t??b?.t):d?0:empty(i)?-6:openRaid(i)?-5:i===54?14:port||j===0||j===99?null:rand<29?-1:rand<44?-2:null,
+          label=!view?(job?"⌛":t>=0?b.l:""):d?(d.owner?"Враг":"Наш"):empty(i)?"Форт":openRaid(i)?guard(i):i===54?"Храм":port?"⚓":"",
+          selected=i===focus
+        return '<button aria-label="'+coord(i,n)+'" aria-pressed="'+selected+'" class="cell '+(selected?'chosen ':'')+(picks.includes(i)?'pick ':'')+(view&&!label?(j===0||j===99?'sea ':'wild '):'')+(d?(d.owner?'enemy':'ours'):job?'pending':openRaid(i)&&view?'den':'')+'" style="left:'+x+'px;top:'+y+'px;z-index:'+Math.round(y)+'" onmouseenter="hover('+i+')" onclick="selectTile('+i+')">'+(t!=null?art(t,view?1:b?.l,d?.owner):'')+'</button>'+(label?'<i class="mark '+(d?(d.owner?'foe':'ally'):openRaid(i)&&view?'foe':'')+'" style="left:'+x+'px;top:'+(y+h*.31)+'px">'+label+'</i>':'')+(selected?'<svg class="ring" style="left:'+x+'px;top:'+y+'px" viewBox="0 0 100 64"><path fill="none" stroke="#fff8ce" stroke-width="3" d="M17 22L2 32 17 42M83 22L98 32 83 42M36 54L50 63 64 54M36 10L50 1 64 10"/><path fill="#ffd55b" stroke="#744421" d="M42 -17H58L50 -4Z"/></svg>':'')
+      }).join("")
+      const id=key+"/"+focus
+      if(forceFocus||lastFocus!==id){
+        let [x,y]=pos(view?focus%100:focus)
+        if(view&&!mobile&&zoom<=1){x=X;y=Y}
+        box.scrollLeft=x-box.clientWidth/2;box.scrollTop=y-box.clientHeight/2
+        lastFocus=id;forceFocus=false
+      }
+      $("zoom").innerHTML=btn("−","scaleMap(.8)")+btn(Math.round(zoom*100)+"%","scaleMap(0)")+btn("+","scaleMap(1.25)")
+      hover(focus)
     }
     function selectTile(i) {
       if (view) {
@@ -1178,6 +1012,7 @@
         order = empty(i) ? 5 : at(i) ? 4 : 0;
       } else tile = i;
       render();
+      if(innerWidth<=950)$("map").scrollIntoView({block:"nearest"});
     }
     function queue(c) {
       return (
@@ -1280,14 +1115,14 @@
         t = b?.t ?? type,
         j = project(c, tile, t);
       $("left").innerHTML =
-        "<h3>Мастерская</h3>" +
+        '<h3>Мастерская</h3><div class="work">' +
         names
           .slice(1)
           .map((s, i) =>
-            btn(s, "chooseBuilding(" + (i + 1) + ")", type === i + 1),
+            btn(art(i+1)+s, "chooseBuilding(" + (i + 1) + ")", type === i + 1),
           )
           .join("") +
-        "<h3>Советник · " +
+        "</div><h3>Советник · " +
         names[type] +
         "</h3>" +
         picks
@@ -1305,14 +1140,14 @@
         btn("План добычи железа", "propose()") +
         "<p>Соседние узлы +50% / +40%, дом +15% за уровень. Лучший цех +25% за уровень. Ферма +5% за пустого соседа.</p>";
       $("right").innerHTML =
-        "<h3>" +
+        '<div id="choice"><h3>' +
         coord(tile) +
         " · " +
         (t < 0 ? "Природный узел" : names[t]) +
         "</h3>" +
         (t < 0
           ? "Стройте рядом с узлом."
-          : j.l > 5
+          : c.q.some(a=>a.i===tile)?"Стройка · "+c.q.find(a=>a.i===tile).time+" ч": j.l > 5
             ? "Предел уровня"
             : (b ? "Ул. " + b.l + " → " + j.l : "Новая постройка") +
               " · " +
@@ -1326,7 +1161,7 @@
               ) +
               " " +
               lack(c, j.price)) +
-        queue(c) +
+        "</div>"+queue(c) +
         "<h3>Путь к осаде</h3>1. Добудьте лес, руду и еду. Стройте казарму и наймите 8 пехотинцев.<p>2. На карте выберите логово и отправьте отряд. Академия и 20 славы откроют барона.</p>3. Основать форт можно с бароном и эскортом. Для победы осадите столицу с бароном, тараном и войском.";
     }
     function region(c) {
@@ -1496,13 +1331,12 @@
         btn("Карта и армия", "view=1;render()", view === 1) +
         btn("Торговля", "view=3;render()", view === 3) +
         btn("Летопись", "view=2;render()", view === 2) +
-        btn("−", "zoom=Math.max(.8,zoom-.2);render()") +
-        btn("+", "zoom=Math.min(2,zoom+.2);render()") +
+        '<div class="time">'+
         [0, 1, 4, 10]
           .map((x) =>
             btn(x ? x + "×" : "Пауза", "speed=" + x + ";render()", speed === x),
           )
-          .join("");
+          .join("")+"</div>";
       let picks = view ? [] : options(c, type);
       draw(c, view ? sites.filter(empty) : picks.map((r) => r.i));
       if (!view) building(c, picks);
@@ -1924,7 +1758,7 @@
     function setLanguage(code) {
       language = ["ru", "az", "en"].includes(code) ? code : "ru";
       document.documentElement.lang = language;
-      document.title = tr("Янтарный рубеж · 0.2.0");
+      document.title = tr("Янтарный рубеж · 0.2.1");
       document
         .querySelectorAll(".language")
         .forEach((s) => (s.value = language));
@@ -1937,6 +1771,7 @@
       } catch {}
       if (world) render();
     }
+    if(typeof document!=="undefined")$("crest").innerHTML=art(-1)+art(0)+art(-1);
     let elapsed = 0;
     try {
       setLanguage(localStorage.getItem("amber-language"));
