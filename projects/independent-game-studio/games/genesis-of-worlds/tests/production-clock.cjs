@@ -34,13 +34,13 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(process
   const click=k=>p.click('[data-speed="'+k+'"]',{timeout:5000});
   await click(n);
   const start=Date.now(),end=start+(n===5?90000:6000);
-  let decisions=0,paused=0;
+  let decisions=0,paused=0,movingDuringDecision=0;
   while(Date.now()<end){
    await p.waitForTimeout(300);
    const decision=await p.evaluate(()=>!!(current().progress.event||current().civil.crisis));
    if(decision){
     const t=Date.now();decisions++;
-    assert.equal(await p.evaluate(()=>speed),0);
+    if(await p.evaluate(()=>speed)!==0)movingDuringDecision++;
     await p.evaluate(n=>{
      document.getElementById('time-reason').click();
      document.querySelector('[data-event=decline]')?.click();
@@ -54,8 +54,9 @@ const url=require('node:url').pathToFileURL(require('node:path').resolve(process
   await click(0);
   const r=await p.evaluate(()=>({year:current().planet.year,frames:samples.length,p95:samples.sort((a,b)=>a-b)[Math.floor(samples.length*.95)],peak:Math.max(0,...tasks),input:Math.max(...inputs),count:inputs.length,decision:!!(current().progress.event||current().civil.crisis)}));
   const pass=r.p95<=67&&r.peak<=150&&r.input<=250;
-  console.log(JSON.stringify({n,elapsed:Date.now()-start,years:r.year-fixture.planet.year,decisions,handlingMs:paused,...r,pass}));
+  console.log(JSON.stringify({n,elapsed:Date.now()-start,years:r.year-fixture.planet.year,decisions,movingDuringDecision,handlingMs:paused,...r,pass}));
   // Correctness checks after measurement. No wrappers or extra serialization while playing.
+  assert.equal(movingDuringDecision,0);
   assert.ok(r.count>=2&&r.year>fixture.planet.year);
   assert.ok(await p.evaluate(()=>validBook(book)&&JSON.stringify(book)===localStorage.getItem(storage)&&speed===0));
   await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>current().planet.year),r.year);
