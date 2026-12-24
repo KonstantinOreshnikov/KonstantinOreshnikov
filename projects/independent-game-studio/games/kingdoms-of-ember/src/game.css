@@ -7,3 +7,44 @@
   .brand,.headright,.wrapper,.panel{min-width:0;max-width:100%}
   .maplegend{flex-wrap:wrap}
 }
+
+/* Field atlas */
+.mapframe canvas{width:100%;height:auto}
+.mapframe.zoom canvas{min-width:768px}
+button,select,summary{min-height:44px;cursor:pointer}
+.tabs{align-items:center}
+.tabs summary{display:flex;align-items:center;padding:0 12px;color:#ffdf99;border:1px solid #b8975c;border-radius:8px;background:#162f35}
+.tabs details[open] summary{background:#694421}
+.tabs details div{display:grid;padding:8px;gap:5px;background:#102730;border:1px solid #ad915f;border-radius:10px;position:absolute;right:8px;z-index:8}
+.main,.mapwrap,.panel,.side{min-width:0}
+.main>.panel:first-child{position:relative}
+#mapTitle{color:#ffe1a0;font-family:Georgia,serif}
+#btnThreat[aria-pressed=true]{background:repeating-linear-gradient(135deg,#72243e 0 6px,#96374b 6px 10px);color:white}
+.mapframe{scrollbar-color:#dcad66 #142632}
+@media(max-width:780px){
+header{position:static}
+.wrapper{display:flex;flex-direction:column;padding:3px;gap:6px}
+.main,.side,.two{display:contents}
+.wrapper section{width:100%}
+.main>.panel:first-child{order:-3}
+.side>section{order:-2}
+.head,.headright,.tabs,.main>.panel:first-child>.panelhead{width:100%;padding:2px;gap:4px}
+.head{display:grid;grid-template-columns:1fr}
+.brand,.headright .blue,.headright .red{display:none}
+.headright{display:flex;justify-content:space-between}
+.headright>*{font-size:12px;padding:5px}
+.main>.panel:first-child>.panelhead{display:block}
+#mapTitle{font-size:16px;margin:4px}
+#mapSub{font-size:12px;line-height:1.2;margin:4px}
+.tabs{display:flex}
+.tabs button,.tabs summary{font-size:12px;padding:5px}
+.tabs>button{flex:auto}
+.mapwrap{padding:0}
+.mapframe{border-width:1px}
+.mapframe:not(.zoom) canvas{min-width:640px}
+.mapframe.fit canvas{min-width:0}
+.maplegend{gap:4px;padding:5px}
+.key{font-size:11px}
+}
+.tabs summary{min-width:44px;justify-content:center}
+@media(min-width:781px){.mapframe.zoom canvas{min-width:1120px}}

@@ -1,3 +1,7 @@
+## 1.3 · Field Atlas
+
+Mobile field and overview, save menu, hand-drawn class symbols and danger hatching. [Results](ATLAS.md).
+
 # Changelog
 
 ## v1.1 — 20 November 2026

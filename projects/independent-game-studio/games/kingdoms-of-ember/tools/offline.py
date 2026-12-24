@@ -7,19 +7,20 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 errors = []
 with TemporaryDirectory() as profile, sync_playwright() as pw:
+    engine=pw.chromium.launch(executable_path=os.environ["CHROMIUM"])
+    browser=engine.new_context(offline=True)
     def launch(file):
         global browser, page, js
-        browser = pw.chromium.launch_persistent_context(profile, executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'), offline=True)
-        page = browser.pages[0]
+        page = browser.new_page()
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('request', lambda r: errors.append(r.url) if r.url.startswith('http') else None)
         page.goto(file.as_uri())
         js = page.evaluate
         assert js('G.map.length===192 && W===16 && H===12')
-        print(browser.browser.version, file.name)
+        print(engine.version, file.name)
 
     launch(next(root.glob('history/*/*.html')))
-    browser.close()
+    page.close()
     file = root/'dist/KingdomsOfEmber_v1.1.html'
     launch(file)
     def tile(x,y):
@@ -41,8 +42,8 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     with page.expect_download() as download:
         page.click('#btnExport')
     snapshot = download.value.path().read_bytes()
-    browser.close()
-    file = root/'dist/KingdomsOfEmber_v1.2.html'
+    page.close()
+    file = root/'dist/KingdomsOfEmber_v1.3.html'
     launch(file)
     page.click('#btnNew')
     page.click('#modalActions button:first-child')
@@ -50,7 +51,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     page.wait_for_function('G.turn===2',timeout=3000)
     assert js('G') == __import__('json').loads(snapshot)
     before = js('G')
-    browser.close()
+    page.close()
     launch(file)
     assert before == js('G')
     print('capture, recruit, turn and restart PASS')
@@ -80,18 +81,18 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.click('#endTurn',timeout=2000)
     assert page.is_visible('#overlay')
-    browser.close()
+    page.close()
     launch(file)
     assert js("G.result==='win'") and page.is_visible('#overlay'), 'missing campaign continuation'
     page.click('#modalActions button:first-child')
     assert js('G.scenario===2 && G.wins===1')
     js("G.buildings[0].owner=1;checkFinish()")
-    browser.close()
+    page.close()
     launch(file)
     assert js("G.result==='lose'") and page.is_visible('#overlay')
     page.click('#modalActions button:first-child')
     assert js('G.scenario===2 && !G.result')
-    browser.close()
+    page.close()
     print('migration and campaign PASS')
     launch(file)
     def chapter(i):
@@ -129,7 +130,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     end()
     assert js('G.points[0]===1')
     checkpoint = js('G')
-    browser.close()
+    page.close()
     launch(file)
     assert js('G') == checkpoint
     tile(7,2)
@@ -183,6 +184,6 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     tile(4,2)
     tile(7,2)
     assert js('towns(0)===1')
-    browser.close()
+    page.close()
     assert not errors, errors
     print('campaign and retry PASS')

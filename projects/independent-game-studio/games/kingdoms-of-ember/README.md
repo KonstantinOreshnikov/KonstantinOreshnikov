@@ -1,3 +1,7 @@
+# Kingdoms of Ember 1.3 · Field Atlas
+
+Open dist/KingdomsOfEmber_v1.3.html. [Controls, migration, QA and side comparison](docs/ATLAS.md).
+
 # Kingdoms of Ember v1.2 · Frontiers
 
 Open dist/KingdomsOfEmber_v1.2.html offline. Export JSON in v1.1 and import it in v1.2 before continuing. Chapters 5 and 6 are also in New Game. See [rules and QA](docs/FRONTIERS_QA.md). The original HTML remains in dist and its source snapshot in history/v1.1.
