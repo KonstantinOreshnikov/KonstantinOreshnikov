@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Соляные ходы • 1.1</title>
+<title>Salt Runs</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 15%,#233955,#0c1022 80%);color:#f8f5e3;font:16px system-ui;min-height:100svh}
 main{max-width:1000px;padding:15px;margin:auto}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -17,25 +17,38 @@ button:active{background:#506181}button:disabled{opacity:.48}
 @media(orientation:landscape) and (max-height:600px){main{padding:4px}article{grid-template-columns:min(96svh,54vw) 1fr;gap:7px}aside{gap:5px}section{padding:4px 0;font-size:14px}#msg{min-height:25px;font-size:14px}button{min-height:44px}}
 @media(max-width:480px){#room{font-size:13px}h1{font-size:18px}section{font-size:12px}#guide{font-size:13px}}
 @media(orientation:landscape) and (max-height:420px){button{min-height:36px}#pad{gap:3px}canvas{max-width:91svh}}
+main{max-width:min(1250px,calc(125svh + 210px));padding:12px}article{grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+h1{font-weight:900;letter-spacing:-1px}h1:before{content:'◆ ';color:#51ffda}canvas{border:1px solid #6882a5;box-shadow:0 20px 45px #03071980}
+section{font-size:17px;padding:9px 0}aside{gap:10px;min-width:0}
+#msg{min-height:22px}#hint{color:#fff3be;font-size:15px}#pad button{min-height:55px}
+button{background:#263653}#W{background:#ffcd72;color:#121a2c}#go:disabled{opacity:1}
+details{background:#1c2943;border-radius:12px;padding:0 12px}summary{cursor:pointer;padding:12px 0}details>*:not(summary){display:block;padding-bottom:10px}
+[hidden]{display:none!important}
+@media(max-width:740px) and (orientation:portrait){
+main{padding:6px 0}header,section,aside{padding-inline:6px}section{font-size:13px;padding-block:7px}aside{gap:6px}h1{font-size:21px}#hint{font-size:14px}#pad button{min-height:49px}
+}
+@media(orientation:landscape) and (max-height:600px){
+main{padding:4px}article{grid-template-columns:min(46vw,90svh) minmax(0,1fr);gap:6px}section{padding:3px 0;font-size:13px}aside{gap:4px}#hint{font-size:13px}#pad button{min-height:37px}h1{font-size:21px}}
 </style>
 <main>
-<header><h1><i>◆</i> Соляные ходы</h1><b id=room></b></header>
+<header><h1>Salt Runs</h1><b id=room></b></header>
 <section><i id=gem></i><span id=turn></span><span id=score></span><b id=enemy></b></section>
-<article><canvas width=750 height=600 aria-label="Соляная шахта. Соберите бирюзовые кристаллы и войдите в арку"></canvas>
+<article><canvas width=1125 height=900 aria-label="Соляная шахта. Соберите бирюзовые кристаллы и войдите в арку"></canvas>
 <aside><div id=msg role=status></div>
 <nav><button id=go>Начать</button><button id=retry>↻ Комната</button></nav>
 <div id=pad>
 <button id=Q class=dig>↙ Копать</button><button id=U>▲</button><button id=E class=dig>Копать ↘</button>
 <button id=L>◀︎</button><button id=D>▼</button><button id=R>▶︎</button>
 <button id=W>Ждать ход</button><button id=undo>↶ Z</button></div>
-<p id=guide hidden></p><p>Вы в жёлтой каске. Соберите все <i>◆</i> и войдите в арку. Красный идёт через ход. Вверху указан следующий ход врагов. Ходы без таймера.</p>
+<div id=hint></div><details><summary>Правила и клавиши</summary><p id=guide hidden></p><p>Вы в жёлтой каске. Соберите все <i>◆</i> и войдите в арку. Красный идёт через ход. Вверху указан следующий ход врагов. Ходы без таймера.</p>
 <p>Копайте светлый пол по диагонали. Шагните в пролом для спуска или заманите туда стража. Он оставит золотой осколок. Пол вернётся через шесть ходов.</p>
 <small>Стрелки — движение · Q/E — копать · пробел — ждать · Enter — далее · R — повтор</small>
-<nav><button id=reset>С начала</button><small id=save></small></nav>
+</details><nav><button id=reset>С начала</button><small id=save></small></nav>
 </aside></article></main>
 <script>
 'use strict'
 const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d'),key='salt.runs.11'
+c.scale(1.5,1.5)
 const X=i=>i%15,Y=i=>Math.floor(i/15),at=(x,y)=>15*y+x
 // Rows run from the upper gallery to the bottom of the mine.
 const maps=[
@@ -99,7 +112,7 @@ function save(){
  try{
  let prev=localStorage.getItem(key)
  if(prev&&prev!==JSON.stringify(s))try{if(valid(JSON.parse(prev)))localStorage.setItem(key+'.bak',prev)}catch{}
- localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1'
+ localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение · 1.1.1'
  }catch{$('save').textContent='Запись недоступна'}
 }
 const hole=(a,i)=>a.holes.some(h=>h.i===i)
@@ -207,6 +220,7 @@ $('retry').onclick=()=>reset(false);$('reset').onclick=()=>reset(true);$('go').o
 for(let d of 'QLURDEW')$(d).onclick=()=>play(d)
 const binding={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D',KeyQ:'Q',KeyE:'E',Space:'W'}
 onkeydown=e=>{
+ if(e.target.tagName==='SUMMARY'&&['Space','Enter'].includes(e.code))return
  if(e.code==='KeyZ'&&!e.repeat)$('undo').click()
  if(!binding[e.code]&&!['Enter','KeyR'].includes(e.code))return
  e.preventDefault()
@@ -220,35 +234,88 @@ function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function poly(p,col){c.fillStyle=col;c.beginPath();for(let a of p)c.lineTo(...a);c.closePath();c.fill()}
 function label(t,x,y,size,col){c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillStyle=col;c.fillText(t,x,y)}
 function cell(i,fn){c.save();c.translate(X(i)*50+25,Y(i)*50+25);fn();c.restore()}
+function soft(x,y,w,h,r,col){
+ c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+}
+function tint(y,h,...a){
+ let g=c.createLinearGradient(0,y,0,y+h)
+ a.forEach((v,j)=>g.addColorStop(j/(a.length-1),v));return g
+}
+function glow(x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');dot(x,y,r,g)
+}
 function crystal(i,gold=false){
  cell(i,()=>{
- let m=rooms[s.n],col=gold?'#ffc662':i===m.rune?'#ffa24d':i===m.ice?'#a6dfff':'#46e6d7'
- dot(0,0,21,gold?'#ffca532b':'#42e7da22')
- poly([[0,-19],[14,-5],[9,11],[0,19],[-12,7],[-13,-6]],col)
- poly([[0,-19],[4,3],[-13,-6]],'#fff9dc')
- poly([[4,3],[14,-5],[9,11],[0,19]],gold?'#c27f2b':'#249da6')
- if(!gold&&(i===m.rune||i===m.ice)){dot(0,0,12,'#172138');label(i===m.rune?'К':'✳',0,7,20,col)}
+ let m=rooms[s.n],col=gold?'#ffcc5c':i===m.rune?'#ffab43':i===m.ice?'#ace5ff':'#47ffda'
+ glow(0,0,32,col+'aa')
+ if(i===m.rune&&!gold){
+ c.rotate(.65);soft(-5,-3,10,24,3,'#532c20');box(-4,0,8,20,col);box(3,12,9,6,col)
+ dot(0,-8,12,col);dot(0,-8,6,'#301d32');dot(-5,-15,2,'white');return
+ }
+ if(gold)c.scale(.75,.75)
+ poly([[0,-20],[15,-5],[0,20],[-15,-5]],col)
+ poly([[0,-20],[5,-3],[-15,-5]],'#ecfff8')
+ poly([[5,-3],[15,-5],[0,20]],gold?'#c57b34':'#1688a4')
+ poly([[-15,-5],[-5,-3],[0,20]],gold?'#ac6941':'#2998af')
+ if(!gold&&i===m.ice){dot(0,0,14,'#122851');label('✳',0,8,23,col)}
  })
 }
 function actor(i,id){
  cell(i,()=>{
- let hero=id<0,col=hero?'#ffcd61':id&&s.n>=6?(s.n<9?'#75dbff':'#e582ff'):id?'#ff786d':'#ff5576'
- if(hole(s,i)){label(s.holes.find(h=>h.i===i).left,0,-8,16,"#ffe58d");c.translate(0,9);c.scale(.56,.56)}
- box(-14,4,28,14,hero?'#4db7d3':'#7f4762')
- box(-16,15,12,7,col);box(4,15,12,7,col)
- if(hero){dot(0,-5,17,col);box(-21,-7,42,6,col);box(-6,-22,12,9,'#fff6ba')}
- else{
- poly([[-19,-21],[0,-11],[19,-21],[17,4],[-17,4]],col)
+ let hero=id<0,col=hero?'#ffdb4e':id&&s.n>=6?(s.n<9?'#75dbff':'#ec85ff'):id?'#ff805e':'#ff4365'
+ glow(0,0,40,col+'a0')
+ if(hole(s,i)){label(s.holes.find(h=>h.i===i).left,0,-8,16,'#ffe58d');c.translate(0,9);c.scale(.65,.65)}
+ soft(-19,-12,38,35,10,'#080c21')
+ for(let k of [-1,1])soft(k*10-7,14,14,9,4,col)
+ soft(-15,4,30,14,5,hero?'#21c2ce':col)
+ if(hero){
+ dot(0,-4,22,'#151426');dot(0,-4,20,tint(-24,36,'#fffcc9',col,'#bf632e'))
+ soft(-21,-6,42,20,8,'#111934')
+ soft(-24,-9,48,6,3,'#ffb936')
+ dot(0,-15,8,'#864322');dot(0,-15,6,'#fffde4');glow(0,-15,22,'#fffdb7')
+ for(let k of [-1,1])soft(k*8-3,-1,6,10,3,'#adfff9')
+ }else{
+ poly([[-24,-22],[0,-14],[24,-22],[21,8],[0,18],[-21,8]],'#0c1025')
+ poly([[-22,-20],[0,-11],[22,-20],[19,5],[0,16],[-19,5]],tint(-20,36,'#fff1cb',col,col,'#731646'))
+ poly([[-19,-9],[0,-3],[19,-9],[15,6],[0,12],[-15,6]],'#170f26')
+ for(let k of [-1,1])poly([[k*14,-4],[k*4,0],[k*5,5],[k*11,4]],'#fff5c9')
+ if(s.frost)label('✳',0,-7,17,'#c8faff')
  }
- box(-15,-5,30,13,'#181930')
- for(let x of [-8,5])box(x,-3,4,7,hero?'#9ffcf4':'#ffb47e')
- if(hero)box(-4,10,8,4,'#fff6ad')
  })
+}
+function waitPlan(a){
+ let b=JSON.parse(JSON.stringify(a))
+ step(b,'W')
+ return b
+}
+function forecast(){
+ let b=waitPlan(s)
+ s.g.forEach((i,j)=>{
+ let dest=b.g[j],dx=X(dest)-X(i),dy=Y(dest)-Y(i)
+
+ cell(i,()=>{
+ let x=dx?Math.sign(dx)*23:0,y=dy?Math.sign(dy)*23:dx?0:-21
+ if(!dx&&!dy&&hole(s,i))x=20
+ c.translate(x,y)
+ dot(0,0,14,'#090d20')
+ if(dx||dy){
+ c.rotate(Math.atan2(dy,dx))
+ poly([[-10,-3],[0,-3],[0,-9],[11,0],[0,9],[0,3],[-10,3]],dest===s.p?'#ff7778':'#ffed94')
+ }else for(let a of [-7,2])box(a,-7,5,14,'#fff7d7')
+ })
+ if(dest!==i)cell(dest,()=>{
+ c.strokeStyle=dest===s.p?'#ff624b':'#ffc777'
+ c.lineWidth=3;c.setLineDash([7,4]);c.strokeRect(-23,-23,46,46)
+ })
+ })
+ $('hint').textContent=b.mode==='lost'?'⚠ Если ждать, вас поймают':'Если ждать · стрелка — шаг, Ⅱ — стоит'
 }
 function draw(){
  let m=rooms[s.n],g=c.createLinearGradient(0,0,0,600)
  g.addColorStop(0,['#2f3d62','#473058','#2f4551','#4b3647','#274d59','#442754','#155965','#225885','#275144','#343986','#733564','#644578'][s.n]);g.addColorStop(1,'#0e152a')
  c.fillStyle=g;c.fillRect(0,0,750,600)
+ glow(160,220,290,'#5bc4c538');glow(620,375,330,'#be81f02b')
  for(let j=0;j<42;j++){
  let x=j*71%750,y=j*131%600
  poly([[x-15,y+50],[x,y-48],[x+13,y+50]],'#83bcdd12')
@@ -257,21 +324,23 @@ function draw(){
  for(let i=0;i<180;i++)cell(i,()=>{
  let t=m.cells[i]
  if(t==='H'){
- for(let j=-21;j<25;j+=12)box(-16,j,32,5,'#e8a868')
- for(let x of [-17,12])box(x,-25,5,50,'#bc734f')
+ for(let j=-21;j<25;j+=12)box(-13,j,26,3,'#ad896c')
+ for(let x of [-17,12])box(x,-25,4,50,'#846559')
  }else if(t==='#'){
- box(-25,-25,50,50,'#172037')
- box(-23,-23,46,45,'#34445c')
- poly([[-23,-23],[23,-23],[9,-10],[-13,3]],'#475b73')
- box(-19,13,37,5,'#24334c')
+ box(-25,-25,50,50,'#101728')
+ soft(-24,-24,48,47,6,tint(-24,47,'#495977','#2a374e','#172239'))
+ let q=(i*7)%15
+ poly([[-22,-22],[20,-22],[6+q,-15],[-19,1-q]],'#7589a059')
+ poly([[-20,16],[-6,-4],[15,17]],'#15203870')
+ if(i%5===0)poly([[0,-4],[4,8],[12,11],[3,10]],'#73b8be77')
  }else if(t==='='){
  let h=s.holes.find(o=>o.i===i)
  if(h){
  box(-24,-23,48,44,'#fd8a5233');box(-23,-24,h.left*7,4,'#ffac6a')
  if(!s.g.includes(i))label(h.left,0,8,23,'#ffd492')
  }else{
- box(-25,-25,50,48,'#3c4869');box(-24,-22,48,37,'#7583a0')
- box(-25,-25,50,7,'#c3d7e3')
+ box(-25,-25,50,48,'#3c4869');soft(-24,-22,48,40,5,tint(-21,40,'#8ca3ba','#526489','#2c3c5f'))
+ box(-25,-25,50,5,'#b7ccdd');poly([[1,-20],[4,-7],[0,-7],[9,6],[6,-4],[10,-5]],'#384760')
  poly([[-23,-17],[2,6],[11,14],[-23,14]],'#52658b')
  box(9,-12,7,6,'#a5b9cd')
  }
@@ -279,9 +348,9 @@ function draw(){
  })
  if(m.gate>=0)cell(m.gate,()=>{
  let shut=s.gems.includes(m.rune),col=shut?'#ffb253':'#66f2bb'
- for(let x of [-22,18])box(x,-25,4,50,col)
+ glow(0,0,34,col+'77');for(let x of [-22,18])box(x,-25,4,50,col)
  box(-22,-25,44,4,col)
- if(shut){for(let x=-12;x<=12;x+=12)box(x,-22,4,47,col);dot(0,0,13,'#322238');label('К',0,8,21,col)}
+ if(shut){for(let x=-12;x<=12;x+=12)box(x,-22,4,47,col);dot(0,0,13,'#322238');dot(0,-3,5,col);box(-2,0,4,8,col)}
  })
  cell(m.exit,()=>{
  let col=s.gems.length?'#8c8499':'#88ffbf'
@@ -291,6 +360,7 @@ function draw(){
  for(let i of s.gems)crystal(i)
  s.g.forEach((i,id)=>{actor(i,id);if(s.gems.includes(i)||s.gold.includes(i))cell(i,()=>dot(18,-17,6,s.gems.includes(i)?'#6afee0':'#ffd079'))})
  actor(s.p,-1)
+ if(s.mode==='play')forecast();else $('hint').textContent=''
  if(s.mode!=='play'){
  box(100,231,550,138,'#0b152aef');box(100,231,550,4,'#ffc276')
  label({won:'Все 12 комнат пройдены',clear:'Проход найден',lost:'Вас поймали'}[s.mode],375,294,37,'#ffcf84')
@@ -302,7 +372,7 @@ function draw(){
  $('turn').textContent='Ход '+s.t
  $('undo').disabled=!past.length
  $('guide').hidden=s.n<6
- $('guide').textContent='К открывает ворота. ✳ даёт пять ходов без погони. '+(s.n<9?'Голубой идёт каждый третий ход.':'Лиловый пропускает каждый третий ход.')+' Касание опасно даже во льду.'
+ $('guide').textContent='Ключ открывает ворота. ✳ даёт пять ходов без погони. '+(s.n<9?'Голубой идёт каждый третий ход.':'Лиловый пропускает каждый третий ход.')+' Касание опасно даже во льду.'
  let next={...s,t:s.t+1}
  $('enemy').textContent=s.frost?'❄ Лёд '+s.frost:s.n<6?(s.t%2?'Стражи идут':'Стражи ждут'):'Идут '+([moves(next,0)?'Кр':'',moves(next,1)?(s.n<9?'Гол':'Лил'):''].filter(Boolean).join('+')||'—')
  $('msg').textContent=s.info||(s.gems.length?'Осталось кристаллов · '+s.gems.length:'Арка открыта')

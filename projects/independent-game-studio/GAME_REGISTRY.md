@@ -69,3 +69,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Salt Runs 1.1 · 24 декабря 2026
 
 [Двенадцать комнат](games/salt-runs/README.md). [Проверки Chromium](games/salt-runs/STATUS.md). Кандидат на ручную проверку. SHA-256 59967c7010dd59ef800dae5d775b55b4838d0b2ea03cae18055a4db815a40c25
+
+## Salt Runs 1.1.1
+
+[Изменения](games/salt-runs/CHANGELOG.md). [QA](games/salt-runs/STATUS.md). SHA-256 1a694130f9c092f3178310c748b716c68406ac9ddf7996da32a60dd061bbc02b
