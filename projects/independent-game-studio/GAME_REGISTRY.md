@@ -65,3 +65,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Ночная эстакада 1.0 • 2026-12-24 Baku
 
 [Offline build](games/night-viaduct/README.md) for concept 07 on this branch. Earlier counts are historical. [Chromium QA PASS](games/night-viaduct/STATUS.md). No deployment or formal release. SHA-256 60ad3fc2f6e842cce1807c6c9965fa5e4c0ba888343f60169d3dd600ff6d63d6
+
+## Night Viaduct 1.1 · 24 декабря 2026
+
+[Шесть этапов кубка](games/night-viaduct/README.md). [Проверки Chromium](games/night-viaduct/STATUS.md). Кандидат на ручную проверку. SHA-256 8154b706acdc9a4454a4eda460598671667911bb0b510496100afac4bb61f2ae

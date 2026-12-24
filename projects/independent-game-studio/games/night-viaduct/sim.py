@@ -10,11 +10,11 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  rows=ev(Path('sim.js').read_text())
  for row in rows:print(row)
- assert len(rows)==36
+ assert len(rows)==120
  for k in range(3):
   for i in range(3):
    assert any(t==k and car==i and mode in ['champion','win'] for t,car,lane,mode,*rest in rows)
- print('PASS all 9 track/car combinations have a winning strategy')
+ print('PASS all 9 original track/car combinations have a winning strategy')
  print(ev(Path('edge.js').read_text()))
  before=ev('s')
  after=ev('()=>{let original=s;s=structuredClone(original);paused=false;tick();paused=true;let copy=s;s=original;return copy}')

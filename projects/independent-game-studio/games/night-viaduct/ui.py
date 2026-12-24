@@ -51,7 +51,7 @@ with sync_playwright() as w:
     print('keyboard',k,ev('[s.mode,rank(),s.race.t,s.race.crashes,s.money,s.won]'))
     assert ev('s.won')==k+1 and ev('rank()===1&&valid(s)')
     snap=ev('s');p.reload();assert ev('s')==snap
-    if k==2:p.screenshot(path='champion.png')
+    if k==2:p.screenshot(path='firstcup.png')
     p.click('#start')
    assert ev('s.mode==="garage"&&s.won===3&&s.money===1270')
    print('PASS career, purchases, upgrades, nitro, finish reload and single rewards')
