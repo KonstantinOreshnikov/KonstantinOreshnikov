@@ -53,3 +53,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Дуга прилива 0.2.0 · 24 декабря 2026
 
 [Четыре арены, импульс, два уровня ИИ, локальная дуэль и перенос партии](games/tidal-arc/README.md). [Chromium PASS и ограничения](games/tidal-arc/STATUS.md). Кандидат на ручную проверку. SHA-256 1bb152dace2fbaaa9f8761fb5cc0f93eab2526a83365c161a55ba929168493fb
+
+## Tidal Arc 0.2.1 · 24 декабря 2026
+
+[Обновление](games/tidal-arc/CHANGELOG.md). [QA](games/tidal-arc/STATUS.md). SHA-256 ee80d51a067c65fca8e58bfd0edf63d902546b7f8f30a98b755ab2193943b4e3
