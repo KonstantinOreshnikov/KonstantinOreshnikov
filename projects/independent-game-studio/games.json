@@ -139,7 +139,8 @@
       "release_readiness": "NOT_READY",
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
-    }
+    },
+    {"id": "spark-yard", "canonical_path": "projects/independent-game-studio/games/spark-yard", "current_verified_release": null, "latest_development_candidate": "1.0", "source_path": "projects/independent-game-studio/games/spark-yard/SparkYard.html", "sha256": "5cebf7d7786fb169135058322f0fd02515c7b7635b0c21e1e547d5c28a213cf7", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }

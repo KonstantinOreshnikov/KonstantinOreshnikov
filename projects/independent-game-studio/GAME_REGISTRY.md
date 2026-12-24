@@ -61,3 +61,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 
 ## Genesis of Worlds — owner playtest / release readiness HOLD
 [14 pre-v1.0 work packages and future ideas](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). v0.9 Mars Beginner owner completion verified by screenshot; ×5 freezes reported; UX/acceptance open. Main v0.9; separate PR #42 automated CI PASS, not merged. Documentation only; no implementation until owner command.
+
+## Искровой двор 1.0 • 2026-12-24 Baku
+
+[Offline build](games/spark-yard/README.md) for concept 04 on this branch. Earlier counts are historical. [Chromium QA PASS](games/spark-yard/STATUS.md). No deployment or formal release. SHA-256 5cebf7d7786fb169135058322f0fd02515c7b7635b0c21e1e547d5c28a213cf7

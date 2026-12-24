@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Искровой двор 1.0 • 2026-12-24 Baku
+
+[Offline build](games/spark-yard/README.md) for concept 04 on this branch. Earlier counts are historical. [Chromium QA PASS](games/spark-yard/STATUS.md). No deployment or formal release. SHA-256 5cebf7d7786fb169135058322f0fd02515c7b7635b0c21e1e547d5c28a213cf7
