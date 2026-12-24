@@ -1,0 +1,323 @@
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Ночная эстакада · 1.0</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#35255d,#0b0d20 75%);color:#fff8f0;font:16px system-ui}
+main{max-width:1030px;padding:14px;margin:auto}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
+h1{font:bold italic clamp(21px,4.5vw,36px) system-ui;letter-spacing:-1px;margin:0}i{color:#ff739e}b{color:#7cfde3}
+article{display:grid;grid-template-columns:minmax(0,1fr) 284px;gap:14px}aside{display:flex;flex-direction:column;gap:10px}
+canvas{display:block;width:100%;border-radius:15px;border:2px solid #75508f}
+section{padding:11px 0;font-weight:bold}
+button,select{flex:1;background:#282344;border:1px solid #604e86;color:#fff;border-radius:11px;min-height:46px;font:bold 15px system-ui;padding:7px;cursor:pointer;touch-action:manipulation;user-select:none}
+button:active{background:#86467d}button:disabled{opacity:.54;cursor:default}
+#start{background:#ffca70;color:#2d1c35;flex:2}#nitro{color:#171739;background:#6ff5d6}
+#store{display:grid;gap:7px}small,p{font-size:14px;color:#cbc8e6;line-height:1.45;margin:0}#status{color:#ffcf87;font-weight:bold;min-height:42px}
+#drive{display:grid;grid-template-columns:1fr 1fr;gap:6px}#drive button{font-size:18px;touch-action:none}
+[hidden]{display:none!important}
+@media(orientation:portrait) and (max-width:750px){main{padding:8px}article,aside{display:flex;flex-direction:column;gap:7px}section{font-size:13px;padding:8px 0}#drive{grid-template-columns:1fr 1fr 1.3fr 1.3fr}#drive button{font-size:15px}#status{min-height:24px;font-size:14px}canvas{width:min(100%,61svh);align-self:center}}
+@media(orientation:landscape) and (max-height:570px){main{padding:5px}article{grid-template-columns:min(94svh,56vw) 1fr;gap:8px}aside{gap:6px}h1{font-size:22px}section{padding:3px 0;font-size:14px}#status{min-height:24px;font-size:14px}}
+</style>
+<main><header><h1>Ночная <i>эстакада</i></h1><b id=cash></b></header>
+<section><span id=trackName></span><b id=pos></b><span id=time></span></section>
+<article><canvas width=1200 height=960 aria-label="Ночная трасса с четырьмя полосами"></canvas>
+<aside>
+<div id=status role=status></div>
+<nav><button id=start>Старт</button><button id=garage>Гараж</button></nav>
+<div id=drive hidden><button id=left>◀︎</button><button id=right>▶︎</button><button id=brake>Тормоз</button><button id=nitro>Нитро</button></div>
+<div id=store><select id=track aria-label="Трасса"></select><select id=car aria-label="Автомобиль"></select>
+<small id=spec></small><button id=buy></button><nav><button id=motor></button><button id=tires></button></nav></div>
+<p>Победите на трёх трассах. Разгон автоматический. Успейте к каждой отсечке и финишируйте первым.</p>
+<p>Держитесь в 6–28 м за соперником, чтобы пополнить нитро. Перестройтесь до контакта. Столкновение отнимает скорость.</p>
+<small>← → смена полосы · ↓ тормоз · пробел нитро · P пауза · Enter старт</small><small id=save></small>
+</aside></article></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
+c.scale(2,2)
+const tracks=[
+ {name:'Медный порт',len:640,cut:[9,14,19],pace:36,sky:'#e5756d'},
+ {name:'Лунная бухта',len:820,cut:[10,16,22],pace:42,sky:'#4470ba'},
+ {name:'Кольцо огней',len:1020,cut:[11,18,25],pace:47,sky:'#b9428d'}]
+const cars=[
+ {name:'Искра',color:'#55f3d4',top:52,acc:12,grip:3.8,price:0},
+ {name:'Скат',color:'#ffe06e',top:56,acc:14,grip:5.3,price:420},
+ {name:'Вихрь',color:'#ff80aa',top:61,acc:15,grip:4.4,price:760}]
+const key='viaduct.1',dt=1/60,{sin,cos,abs,round,min,max}=Math,clamp=(x,a,b)=>min(b,max(a,x))
+const tones=['#fb605e','#9b85ff','#64b7ff']
+let s,paused=false,acc=0,stamp=0,note='',lastHUD='',held=new Set()
+function fresh(){return {v:1,mode:'garage',car:0,track:0,won:0,money:0,owned:[true,false,false],motor:[0,0,0],tires:[0,0,0],best:[0,0,0],race:null}}
+const track=()=>tracks[s.track],car=()=>cars[s.car],trio=(a,test)=>Array.isArray(a)&&a.length===3&&a.every(test)
+function valid(a){
+ let num=(n,h,l=0)=>Number.isFinite(n)&&n>=l&&n<=h,int=(n,h)=>num(n,h)&&Number.isInteger(n)
+ if(!a||a.v!==1||!int(a.car,2)||!int(a.track,2)||!int(a.won,3)||a.track>a.won||!int(a.money,1e9)||!['garage','play','loss','win','champion'].includes(a.mode))return false
+ if(!trio(a.owned,o=>typeof o==='boolean')||!a.owned[0]||!a.owned[a.car]||!trio(a.motor,n=>int(n,2))||!trio(a.tires,n=>int(n,2))||!trio(a.best,n=>num(n,30)))return false
+ let r=a.race,t=tracks[a.track]
+ if(a.mode==='garage')return r===null
+ if(!r||!int(r.t,1600)||!num(r.z,t.len+2)||!num(r.speed,90)||!num(r.x,3)||!int(r.lane,3)||!num(r.fuel,100)||!int(r.hit,80)||!int(r.crashes,500)||!int(r.gate,3)||!int(r.prize,1000))return false
+ if(!['boost','draft','brake'].every(k=>typeof r[k]==='boolean')||!trio(r.ai,o=>o&&num(o.z,2000)&&num(o.x,3)&&num(o.speed,70)&&int(o.lane,3)))return false
+ if(a.mode==='play')return r.gate===Math.floor(r.z*3/t.len)&&r.z<t.len&&r.gate<3&&!r.prize&&r.t<60*t.cut[r.gate]
+ if(a.mode==='loss')return !r.prize
+ return r.z>=t.len&&r.prize>0&&a.won>a.track&&(a.mode!=='champion'||a.won===3)
+}
+function restore(){
+ for(let k of [key,key+'.bak'])try{
+ let raw=localStorage.getItem(k)
+ if(!raw)continue
+ let a=JSON.parse(raw)
+ if(valid(a))return a
+ }catch{}
+ return fresh()
+}
+s=restore();paused=s.mode==='play'
+function save(){
+ try{
+ let old=localStorage.getItem(key),raw=JSON.stringify(s)
+ if(old!==raw){
+ if(old)try{if(valid(JSON.parse(old)))localStorage.setItem(key+'.bak',old)}catch{}
+ localStorage.setItem(key,raw)
+ }
+ $('save').textContent='Автосохранение · 1.0'
+ }catch{$('save').textContent='Хранилище недоступно'}
+}
+function newRace(){
+ if(s.mode==='play'||!s.owned[s.car]||s.track>s.won)return
+ s.mode='play';held.clear();paused=false;note='';acc=0
+ s.race={t:0,z:0,speed:0,x:1,lane:1,fuel:65,hit:0,crashes:0,gate:0,boost:false,draft:false,brake:false,prize:0,
+ ai:[1,3,0].map((lane,i)=>({x:lane,lane,z:10+i*9,speed:7+i}))}
+ sync();save()
+}
+const rank=()=>1+s.race.ai.filter(o=>o.z>s.race.z).length
+function finish(win){
+ if(s.mode!=='play')return
+ let r=s.race
+ held.clear();r.boost=false;r.brake=false
+ s.mode=win?'win':'loss'
+ if(win){
+ let first=s.won===s.track
+ r.prize=first?[500,650,900][s.track]:150
+ s.money+=r.prize
+ if(first&&++s.won===3)s.mode='champion'
+ let time=r.t*dt
+ if(!s.best[s.track]||time<s.best[s.track])s.best[s.track]=time
+ }
+ sync();save()
+}
+function bend(z,k=s.track){return sin(z/(71-9*k))*.65+sin(z/43+k)*.31}
+function tick(){
+ if(s.mode!=='play'||paused)return
+ let r=s.race,t=track(),a=car(),k=s.track
+ r.t++;if(r.hit)r.hit--
+ let grip=a.grip+s.tires[s.car]*.9
+ let vx=clamp(r.lane-r.x,-grip*dt,grip*dt)
+ r.x=clamp(r.x+vx,0,3)
+ r.brake=held.has('brake')
+ r.boost=held.has('nitro')&&r.fuel>.45&&!r.brake&&!r.hit
+ r.draft=false
+ let cap=a.top+3*s.motor[s.car]+(r.boost?16:0)-abs(bend(r.z))*(5+k*2)/grip*3
+ if(r.boost)r.fuel=max(0,r.fuel-26*dt)
+ if(r.brake)r.speed=max(0,r.speed-32*dt)
+ else r.speed+=clamp(cap-r.speed,-10*dt,(a.acc+s.motor[s.car]*3+(r.boost?14:0))*dt)
+ if(abs(vx)>.001)r.speed=max(0,r.speed-abs(vx)*6/grip)
+ let previous=r.z;r.z+=r.speed*dt
+ for(let [i,o] of r.ai.entries()){
+ let pace=t.pace+3-i*3+sin(o.z/45+i)*2
+ o.speed+=clamp(pace-o.speed,-9*dt,(10+i)*dt)
+ o.z+=o.speed*dt
+ if(k&&o.z>t.len*.38&&i===1)o.lane=2
+ if(k===2&&o.z>t.len*.58&&i===0)o.lane=0
+ o.x+=clamp(o.lane-o.x,-2*dt,2*dt)
+ let gap=o.z-r.z
+ if(abs(o.x-r.x)<.58){
+ if(gap>6&&gap<=28&&!r.boost){r.draft=true;r.fuel=min(100,r.fuel+22*dt)}
+ if(abs(gap)<5){
+ if(!r.hit){
+ r.hit=60;r.crashes++;r.speed*=.55
+ }
+ if(gap>=0){r.z=max(previous,o.z-5);r.speed=min(r.speed,o.speed)}
+ else {o.z=max(0,r.z-5);o.speed=min(o.speed,r.speed)}
+ }
+ }
+ }
+ while(r.gate<3&&r.z>=t.len*(r.gate+1)/3)r.gate++
+ if(r.z>=t.len){finish(rank()===1&&r.t<=60*t.cut[2]);return}
+ if(r.t>=60*t.cut[r.gate]){finish(false);return}
+ if(r.t%30===0)save()
+}
+function run(seconds){
+ if(paused||s.mode!=='play')return
+ acc+=seconds
+ while(acc+1e-9>=dt){tick();acc-=dt}
+}
+function toggle(){if(s.mode==='play'){held.clear();paused=!paused;save()}}
+function hold(){if(s.mode==='play'){held.clear();paused=true;save()}}
+function steer(d){if(!paused&&s.mode==='play')s.race.lane=clamp(s.race.lane+d,0,3)}
+function garage(){
+ if(s.mode==='play'&&!confirm('Выйти из гонки без награды?'))return
+ s.mode='garage';s.race=null;paused=false;held.clear();note='';sync();save()
+}
+function upgrade(k){
+ if(s.mode!=='garage'||s[k][s.car]>=2||s.money<180)return
+ s.money-=180;s[k][s.car]++;note='Улучшение установлено';sync();save()
+}
+function choose(i){
+ if(s.mode!=='garage'||!Number.isInteger(i)||!cars[i])return
+ if(!s.owned[i]){
+ if(s.money<cars[i].price)return
+ s.money-=cars[i].price;s.owned[i]=true
+ }
+ s.car=i;note='Выбран автомобиль «'+car().name+'»';sync();save()
+}
+function sync(){
+ lastHUD=''
+ $('store').hidden=s.mode!=='garage';$('drive').hidden=s.mode!=='play';$('garage').disabled=s.mode==='garage'
+ $('track').innerHTML=tracks.map((t,i)=>'<option '+(i>s.won?'disabled':'')+'>'+(i+1)+' · '+t.name+(i<s.won?' ✓':i>s.won?' 🔒':'')+'</option>').join('')
+ $('track').selectedIndex=s.track
+ $('car').innerHTML=cars.map((a,i)=>'<option>'+a.name+(s.owned[i]?'':' · '+a.price+' жет.')+'</option>').join('')
+ $('car').selectedIndex=s.car
+ for(let k of ['motor','tires']){
+ let n=s[k][s.car]
+ $(k).disabled=n>=2||s.money<180
+ $(k).textContent=(k==='motor'?'Мотор ':'Шины ')+n+'/2'+(n<2?' · 180':'')
+ }
+ preview()
+}
+function preview(){
+ let i=$('car').selectedIndex,a=cars[i]
+ $('spec').textContent=round((a.top+3*s.motor[i])*3.6)+' км/ч · разгон '+(a.acc+s.motor[i]*3)+' · сцепление '+(a.grip+s.tires[i]*.9).toFixed(1)
+ $('buy').disabled=i===s.car||!s.owned[i]&&s.money<a.price
+ $('buy').textContent=i===s.car?'За рулём · '+a.name:s.owned[i]?'Выбрать':'Купить за '+a.price+' жетонов'
+}
+$('track').onchange=e=>{if(e.target.selectedIndex<=s.won)s.track=e.target.selectedIndex;note='';e.target.blur();save()}
+$('car').onchange=e=>{preview();e.target.blur()}
+$('buy').onclick=()=>choose($('car').selectedIndex)
+for(let k of ['motor','tires'])$(k).onclick=()=>upgrade(k)
+$('garage').onclick=garage
+function act(){
+ if(s.mode==='play')toggle()
+ else if(s.mode==='win'&&s.track<2){s.track++;garage()}
+ else if(s.mode==='champion')garage()
+ else newRace()
+}
+$('start').onclick=act
+$('left').onclick=()=>steer(-1);$('right').onclick=()=>steer(1)
+for(let k of ['nitro','brake']){
+ let el=$(k)
+ el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);if(!paused&&s.mode==='play')held.add(k)}
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=()=>held.delete(k)
+ el.oncontextmenu=e=>e.preventDefault()
+}
+onkeydown=e=>{
+ if(e.target.tagName==='SELECT'||!['Enter','KeyP','ArrowLeft','ArrowRight','Space','ArrowDown'].includes(e.code))return
+ e.preventDefault();if(e.repeat)return
+ if(e.code==='Enter')act()
+ if(e.code==='KeyP')toggle()
+ if(e.code==='ArrowLeft')steer(-1)
+ if(e.code==='ArrowRight')steer(1)
+ if(s.mode==='play'&&!paused){
+ if(e.code==='Space')held.add('nitro')
+ if(e.code==='ArrowDown')held.add('brake')
+ }
+}
+onkeyup=e=>{if(e.code==='Space')held.delete('nitro');if(e.code==='ArrowDown')held.delete('brake')}
+onblur=hold;onpagehide=hold;document.onvisibilitychange=()=>{if(document.hidden)hold()}
+function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function text(t,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(t,x,y)}
+function poly(points,col){c.fillStyle=col;c.beginPath();for(let p of points)c.lineTo(...p);c.closePath();c.fill()}
+function sprite(x,y,z,col,model,boost=false,brake=false){
+ c.save();c.translate(x,y);c.scale(z,z)
+ box(-46,-7,92,11,'#151028')
+ for(let d of [-1,1]){
+ box(d*35-7,-24,14,25,'#090b18')
+ if(boost)poly([[d*26-7,-6],[d*26+7,-6],[d*26,18+sin(s.race.t)*7]],'#69efff')
+ }
+ let h=[48,43,39][model]
+ poly([[-42,-9],[-40,-29],[-28,-32],[-19,-h],[19,-h],[28,-32],[40,-29],[42,-9]],col)
+ poly([[-25,-30],[-17,-h+4],[17,-h+4],[25,-30]],'#221f3c')
+ box(-39,-27,78,4,'#ffffff73');box(-35,-21,70,9,'#3d2141')
+ if(model===2)box(-44,-35,88,5,col)
+ if(model===1)box(-5,-h,10,h-28,'#fff5dc')
+ for(let d of [-1,1]){
+ box(d*25-11,-21,22,7,brake?'#fff1bd':'#ff284f')
+ box(d*25-9,-20,18,2,'#ffc5bf')
+ }
+ box(-9,-16,18,7,'#fbe7c4');box(-36,-8,72,3,'#28253c')
+ c.restore()
+}
+function road(){
+ let r=s.race,z=r?.z||0,k=s.track,model=r?s.car:$("car").selectedIndex,shown=cars[model]
+ let sky=c.createLinearGradient(0,0,0,162)
+ sky.addColorStop(0,'#12133a');sky.addColorStop(1,track().sky)
+ box(0,0,600,180,sky)
+ for(let j=0;j<85;j++)box(j*331%600,j*j%130,2,2,'#fff9')
+ dot(430,93,51,'#ffcb9733');dot(430,93,38,k===1?'#d4e2ff':'#ffc589')
+ for(let j=0;j<32;j++){
+ let x=j*21-21,h=(j*41+13*k)%83+12
+ box(x,164-h,20,h,'#292348')
+ if(j%4===0)box(x+7,140-h,3,31,'#292348')
+ for(let a=0;a<h-6;a+=9)box(x+4,168-h+a,11,3,(a+j)%4?'#a15482':'#ffcb86')
+ }
+ box(0,158,600,322,k===0?'#381e43':k===1?'#152f50':'#301948')
+ const proj=d=>{
+ let q=22/(22+d)
+ return {x:300+155*bend(z+d)*(1-q)**2,y:143+263*q,w:261*q,q}
+ }
+ function strip(a,b,l,h,color){
+ poly([[a.x+a.w*l,a.y],[a.x+a.w*h,a.y],[b.x+b.w*h,b.y+1],[b.x+b.w*l,b.y+1]],color)
+ }
+ for(let j=93;j>=-2;j--){
+ let d=j*2-z%2,a=proj(d+2),b=proj(d),band=Math.floor((d+z)/6)%2===0
+ strip(a,b,-1.06,1.06,band?'#eb527d':'#ffda9f')
+ strip(a,b,-1,1,band?'#383851':'#35354f')
+ for(let l of [-.5,0,.5])if(band)strip(a,b,l-.008,l+.008,'#dbd9df')
+ if(Math.floor((z+d+.01)/2)%10===0)for(let side of [-1,1]){
+ let x=b.x+side*b.w*1.18
+ box(x,b.y-94*b.q,5*b.q,94*b.q,'#0c142e')
+ box(x-7*b.q,b.y-94*b.q,18*b.q,9*b.q,'#ffe9a2')
+ dot(x,b.y-92*b.q,19*b.q,'#ffc58638')
+ }
+ }
+ let gate=track().len*((r?.gate||0)+1)/3-z
+ if(gate>0&&gate<150){
+ let b=proj(gate)
+ for(let j=0;j<16;j++)box(b.x-b.w+j*b.w/8,b.y,b.w/8,9*b.q,j%2?'#fff':'#17162c')
+ text(r.gate===2?'ФИНИШ':'КП '+(r.gate+1),b.x,b.y-12,15,'#fff6c7')
+ }
+ let list=(r?.ai||[]).map((o,i)=>({...o,col:tones[i],model:i})).filter(o=>o.z-z>-5&&o.z-z<185)
+ list.push({z,x:r?.x??1.5,col:shown.color,model,mine:true})
+ list.sort((a,b)=>b.z-a.z)
+ for(let o of list){
+ let a=proj(o.z-z)
+ sprite(a.x+(o.x-1.5)*a.w/2,a.y,a.q*(r?1.15:2.3),o.col,o.model,o.mine&&r?.boost,o.mine&&r?.brake)
+ }
+ if(r){
+ box(0,430,600,50,'#13142e')
+ text(round(r.speed*3.6)+' км/ч',85,463,23,'#fff')
+ box(189,449,184,11,'#4a3659');box(189,449,1.84*r.fuel,11,'#6efbe6')
+ text('N₂O',401,463,18,'#72ffe7');text(round(r.z)+' м',524,463,21,'#ffd079')
+ box(0,0,600,6,'#51436e');box(0,0,min(600,600*z/track().len),6,'#ff7493')
+ if(r.hit){c.strokeStyle='#ff515a';c.lineWidth=9;c.strokeRect(0,0,600,480)}
+ }
+ let title=paused?'Пауза':{garage:shown.name,win:'Победа',loss:'Поражение',champion:'Кубок эстакады'}[s.mode]
+ if(title){
+ box(52,166,496,112,'#11132eee');box(52,166,496,4,shown.color)
+ text(title,300,218,34,'#fff2d9')
+ text(!r?'Карьера · '+s.won+' / 3 трасс':paused?'Гонка приостановлена':r.prize?'+'+r.prize+' жетонов · '+(r.t*dt).toFixed(2)+' с':r.gate<3?'Время вышло':'Финиш · место '+rank(),300,253,21,'#ffcc74')
+ }
+}
+function hud(){
+ let r=s.race,k=[s.mode,s.track,s.car,s.money,paused,r?.t,r?.lane,note].join('/')
+ if(k===lastHUD)return
+ lastHUD=k
+ $('cash').textContent=s.money+' жет.'
+ $('trackName').textContent=track().name
+ $('pos').textContent=r?rank()+' / 4':'Кубок '+s.won+'/3'
+ $('time').textContent=r&&s.mode==='play'?'КП '+(r.gate+1)+' · '+max(0,track().cut[r.gate]-r.t*dt).toFixed(1)+' с':track().len+' м'
+ $('status').textContent=r?paused?'Для продолжения нажмите P':s.mode!=='play'?'Контакты '+r.crashes+' · КП '+r.gate+'/3':r.hit?'Контакт · потеря скорости':r.boost?'Форсаж':r.draft?'Воздушный мешок · заряд':'Полоса '+(r.lane+1)+' · до КП '+Math.ceil(track().len*(r.gate+1)/3-r.z)+' м':note||('Отсечки '+track().cut.join(' / ')+' с'+(s.best[s.track]?' · рекорд '+s.best[s.track].toFixed(2):''))
+ $('start').textContent={garage:'Старт',play:paused?'Продолжить':'Пауза',loss:'Повторить',win:s.track===2?'Повторить':'Следующая',champion:'К трассам'}[s.mode]
+}
+function frame(t){
+ run(min(.16,(t-stamp)/1000));stamp=t
+ road();hud();requestAnimationFrame(frame)
+}
+sync();save();requestAnimationFrame(frame)
+</script></html>

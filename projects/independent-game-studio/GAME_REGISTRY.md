@@ -61,3 +61,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 
 ## Genesis of Worlds — owner playtest / release readiness HOLD
 [14 pre-v1.0 work packages and future ideas](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). v0.9 Mars Beginner owner completion verified by screenshot; ×5 freezes reported; UX/acceptance open. Main v0.9; separate PR #42 automated CI PASS, not merged. Documentation only; no implementation until owner command.
+
+## Ночная эстакада 1.0 • 2026-12-24 Baku
+
+[Offline build](games/night-viaduct/README.md) for concept 07 on this branch. Earlier counts are historical. [Chromium QA PASS](games/night-viaduct/STATUS.md). No deployment or formal release. SHA-256 60ad3fc2f6e842cce1807c6c9965fa5e4c0ba888343f60169d3dd600ff6d63d6

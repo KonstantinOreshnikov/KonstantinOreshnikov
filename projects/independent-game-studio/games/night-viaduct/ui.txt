@@ -1,0 +1,7 @@
+138.0.7204.0 2026-12-24 00:30:46.499046+00:00
+mobile ['loss', 8, 2, 0]
+PASS mobile boundary pause reload contact defeat replay
+keyboard 0 ['win', 1, 840, 0, 500, 1]
+keyboard 1 ['win', 1, 977, 0, 730, 2]
+keyboard 2 ['champion', 1, 1126, 0, 1270, 3]
+PASS career, purchases, upgrades, nitro, finish reload and single rewards

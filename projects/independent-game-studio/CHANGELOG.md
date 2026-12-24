@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Ночная эстакада 1.0 • 2026-12-24 Baku
+
+[Offline build](games/night-viaduct/README.md) for concept 07 on this branch. Earlier counts are historical. [Chromium QA PASS](games/night-viaduct/STATUS.md). No deployment or formal release. SHA-256 60ad3fc2f6e842cce1807c6c9965fa5e4c0ba888343f60169d3dd600ff6d63d6
