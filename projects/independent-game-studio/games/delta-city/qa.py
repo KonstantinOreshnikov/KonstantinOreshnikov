@@ -53,7 +53,7 @@ with sync_playwright() as w:
   print('PASS fiscal recovery bankruptcy deadline')
   go('again','tick')
   ev("let a={...s,v:1};delete a.f;delete a.aid;localStorage.setItem(key,JSON.stringify(a))")
-  p.reload();assert ev('s.v===2&&s.t===1&&s.aid&&s.f===1')
+  p.reload();assert ev('s.v===3&&s.t===1&&s.aid&&s.f===1')
   run(1);ev("localStorage.setItem(key,'{')");p.reload();assert ev('s.t===1')
   ev("localStorage.setItem(key,'{}');localStorage.setItem(key+'B','null')");p.reload();assert ev('s.t===0')
   print('PASS synthetic v1 migration backup fallback')

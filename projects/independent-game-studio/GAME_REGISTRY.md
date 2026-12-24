@@ -65,3 +65,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Город у дельты 0.1 • 2026-12-24 Baku
 
 [Offline candidate](games/delta-city/README.md) for concept 10 on this branch. Earlier counts are historical. [Chromium QA PASS](games/delta-city/STATUS.md). No deployment or formal release. SHA-256 717a663c1286a892cc5e9c2cc23698d51d0d30ebc7d4a3dd64646cace3be877c
+
+## Delta City 0.2 · 24 декабря 2026
+
+[Южные луга](games/delta-city/README.md). [Проверки Chromium](games/delta-city/STATUS.md). Кандидат на ручную проверку. SHA-256 4eb08b639b4d0585ea0b899ea3abab28c558c4b17f2eb1426f4bef0c59a7eea8
