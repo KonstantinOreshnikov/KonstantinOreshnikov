@@ -1,0 +1,8 @@
+138.0.7204.0 2026-12-23 23:59:55.410266+00:00
+PASS viewport movement launch pause exact reload hit and restart False
+PASS viewport movement launch pause exact reload hit and restart True
+PASS landscape width
+miss 0 ['ready', 2, 100]
+miss 1 ['ready', 1, 350]
+miss 2 ['lost', 0, 350]
+PASS defeat and replay

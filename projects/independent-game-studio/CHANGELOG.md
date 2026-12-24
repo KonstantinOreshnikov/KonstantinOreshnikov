@@ -133,3 +133,7 @@ Dates above identify source events; they do not imply new execution of old QA in
 
 ## 2026-11-27 — Genesis of Worlds owner playtest and release backlog (documentation only)
 Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pre-release work packages and deferred endgame concepts. [Backlog](games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md). Implementation HOLD; no game release or runtime changes.
+
+## Солнечный рикошет 1.0 • 2026-12-24 Baku
+
+[Offline build](games/solar-ricochet/README.md) for concept 06 on this branch. Earlier counts are historical. [Chromium QA PASS](games/solar-ricochet/STATUS.md). No deployment or formal release. SHA-256 e1a88e5830793e6d45a838111450a01fcb856b2fe0d63e37dca2deadecf15230
