@@ -1,0 +1,19 @@
+#phobos{background:radial-gradient(ellipse at top right,#193e56,transparent 65%),#081927;border:1px solid #387c93;border-radius:16px;margin:12px 0;padding:13px;scroll-margin-top:112px}
+#phobos h2{font-size:19px;color:#91ffea;margin:0}
+#phobos p{font-size:14px;line-height:1.45;margin:10px 0}
+#phobos strong{color:#ffc480;font-size:14px}
+.ph-track,.ph-level,.ph-orders{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr));font-size:13px;margin:10px 0}
+.ph-track{background:linear-gradient(#507993,#507993) center 19px/68% 2px no-repeat;text-align:center}
+.ph-track span{overflow-wrap:anywhere}
+.ph-track span:before{content:"";display:block;margin:4px auto 8px;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 3px #091e2f;border:1px solid #95b2ca;background:radial-gradient(circle at 32% 30%,#ffce90,#9f4933 46%,#111827 78%)}
+.ph-track span:nth-child(2):before{filter:hue-rotate(151deg)}
+.ph-track span:last-child:before{border-radius:45% 59% 36% 55%;background:radial-gradient(circle at 36% 37%,#514539 12%,#ddc8af 17%,#75655e 49%,#18212a 78%)}
+.ph-track span.lit:before{border-color:#63ffd6;box-shadow:0 0 10px #63ffd6}
+.ph-track span.working:before{outline:2px dashed #ffad51;outline-offset:2px}
+.ph-level progress{display:block;width:100%;accent-color:#60e2c7}
+.ph-level div:last-child progress{accent-color:#ffad51}
+.ph-orders{grid-template-columns:1fr 1fr}
+.ph-orders button{min-width:0;text-align:left;white-space:normal;font-size:14px;padding:10px}
+.ph-orders button:disabled{opacity:.73}
+.ph-orders small{display:block;font-size:12px;margin-top:4px}
+@media(max-width:540px){.ph-orders{grid-template-columns:1fr}.ph-track,.ph-level{font-size:12px}}
