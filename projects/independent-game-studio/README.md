@@ -61,3 +61,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Tidal Arc 0.2.2
 
 [Сохранение языка](games/tidal-arc/CHANGELOG.md). [QA](games/tidal-arc/STATUS.md). SHA-256 f58f112fe109ff95f87c4ce0b9ded96c5e7b5114cbd69287789d4aed3b391caa
+
+## Tidal Arc 0.3.0
+
+[Серия 2P](games/tidal-arc/CHANGELOG.md). [Баланс](games/tidal-arc/BALANCE.md). [QA](games/tidal-arc/STATUS.md). SHA-256 3eb49f461b6f9710508e78178b106d91852b36a60d3ae5c70560ae7f54d48e73

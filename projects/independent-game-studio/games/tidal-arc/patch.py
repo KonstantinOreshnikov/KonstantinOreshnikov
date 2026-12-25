@@ -20,7 +20,7 @@ with sync_playwright() as w:
     assert p.input_value('#language')==lang and p.evaluate('document.documentElement.lang')==lang.lower()
     assert p.inner_text('#fire')==labels[lang]
     assert snap()==saved
-   ctx=launch();p=start('baseline.html')
+   ctx=launch();p=start('previous.html')
    labels={'RU':p.inner_text('#fire'),'EN':'Fire','AZ':'Atəş'}
    p.select_option('#language','EN');p.reload();assert p.input_value('#language')=='RU'
    print(width,'0.2.1 EN reset to RU reproduced')

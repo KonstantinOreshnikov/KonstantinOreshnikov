@@ -62,11 +62,17 @@ nav{position:static;width:auto}h1{font-size:18px}main{padding:4px}label button{d
 @media(min-width:701px){nav{right:227px;width:35%}}
 @media(max-width:700px) and (orientation:portrait){#lead{flex:1 0 100%}#land{font-size:11px}}
 @media(orientation:landscape) and (max-height:540px){#language{min-height:30px}#back,#next{font-size:16px;min-height:30px}#panel{grid-row:5/7}}
+#cup,#advance{font-size:13px;min-height:42px;padding:4px 8px;color:#ffd987}#advance{background:#a8f9db;color:#092c36}#board{flex:1;text-align:center;font-weight:800;font-size:16px;padding:9px 0;background:#20394e;color:#ffe497;border-radius:12px;white-space:nowrap}nav{align-items:center;flex-wrap:nowrap}nav select{font-size:13px}#board[hidden]{display:none}
+@media(min-width:701px){nav{width:42%}}
+@media(max-width:900px) and (min-width:701px){nav{width:37%}nav select{font-size:11px}#board{font-size:12px}}
+@media(max-width:700px){#board{font-size:14px}nav select{font-size:12px}}
+.series #wind,.series #left,.series #right{white-space:nowrap}.series #board{background:linear-gradient(115deg,#184e51,#192c49 48%,#653c42);border:1px solid #668390}.series #land{font-weight:600;color:#ffe19c}
+@media(max-width:700px){.series #wind{font-size:11px}.series #wind em{font-size:16px}.series #land{font-size:12px}.series #left,.series #right{font-size:12px}}
 </style>
 <main>
 <header><div><small>АРХИПЕЛАГ　 /　 03</small><h1>Tidal Arc</h1></div><select id=language aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><button id=reset>↻ Заново</button></header>
 <nav><select aria-label="Арена" id=arena><option>Лагуна</option><option>Клыки</option><option>Атоллы</option><option>Базальт</option></select>
-<select aria-label="Соперник" id=rival><option>ИИ · матрос</option><option>ИИ · капитан</option><option>Два игрока</option></select></nav>
+<select aria-label="Соперник" id=rival><option>ИИ · матрос</option><option>ИИ · капитан</option><option>Два игрока</option></select><button id=cup></button><div hidden id=board aria-live=polite></div><button hidden id=advance></button></nav>
 <small id=land></small><section><b id=left></b><span id=wind></span><strong id=right></strong></section>
 <canvas width=1800 height=1000 aria-label="Слева ваши бирюзовые маяки, справа коралловые маяки противника"></canvas>
 <div id=msg role=status></div>
@@ -150,12 +156,13 @@ $('language').onchange=e=>{
  ui()
  try{
   localStorage.setItem(languageKey,e.target.value)
-  $('save').textContent=translate('Автосохранение на этом устройстве • 0.2.2')
+  $('save').textContent=translate('Автосохранение на этом устройстве • 0.3.0')
  }catch{$('save').textContent=tr('Язык не сохранён','Language not saved','Dil saxlanmadı')}
 }
 
 function save(){
- try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение на этом устройстве • 0.2.2'}
+ if(s.cup)series=s;else single=s
+ try{localStorage.setItem(s.cup?cupKey:key,JSON.stringify(s));$('save').textContent='Автосохранение на этом устройстве • 0.3.0'}
  catch{$('save').textContent='Хранилище недоступно • партия в памяти'}
  $('save').textContent=translate($('save').textContent)
 }
@@ -175,13 +182,74 @@ function valid(v){
 function decode(raw){
  let a=JSON.parse(raw)
  if(a.v===undefined)Object.assign(a,{v:2,map:0,mode:0,ammo:[1,1],pulse:false})
- if(!valid(a))throw Error()
+ if(!valid(a)||!cupValid(a))throw Error()
  return a
 }
 try{
  let raw=localStorage.getItem(key)??localStorage.getItem('tidalArc.01')
- s=raw===null?fresh():decode(raw)
+ s=raw===null?fresh():decode(raw);if(s.cup)throw Error()
 }catch{s=fresh();s.note='Нет доступного сохранения'}
+const cupKey='tidalArc.cup1',viewKey='tidalArc.view'
+let single=s,series=null
+function cupValid(a){
+ const g=a.cup
+ return g===undefined||!!(g&&a.mode===2&&a.lead===0&&Number.isInteger(g.start)&&g.start>=0&&g.start<4&&Array.isArray(g.log)&&g.log.length<8&&g.log.every(n=>[0,1,2].includes(n))&&a.map===(g.start+Math.floor(g.log.length/2))%4)
+}
+function cupGame(start,log=[]){
+ let a=fresh((start+Math.floor(log.length/2))%4,2)
+ a.cup={start,log}
+ return a
+}
+function tally(a){
+ let log=a.cup.log.slice(),swap=log.length%2
+ if(a.end)log.push(a.end==='Ничья'?1:(a.end==='Победа')!==!!swap?2:0)
+ let A=log.reduce((n,v)=>n+v,0),B=log.length*2-A
+ return {A,B,swap,log,done:log.length===8}
+}
+try{
+ let raw=localStorage.getItem(cupKey)
+ if(raw){let a=decode(raw);if(a.cup)series=a}
+ if(series&&localStorage.getItem(viewKey)==='cup')s=series
+}catch{}
+function switchTo(state){
+ epoch++;s=state;localize()
+ try{localStorage.setItem(viewKey,s.cup?'cup':'solo')}catch{}
+ ready()
+}
+function openSeries(){
+ if(s.cup){switchTo(single);return}
+ if(series){switchTo(series);return}
+ if(!confirm(tr('Серия для двоих. 4 карты по 2 боя со сменой сторон. Победа 2, ничья 1. Текущая партия сохранится.','Two players. Four maps, two games each. Swap sides. Win 2, draw 1. Your match stays saved.','İki oyunçu. Dörd xəritədə iki oyun, tərəflər dəyişir. Qələbə 2, heç-heçə 1. Matç saxlanılır.')))return
+ series=cupGame(s.map);switchTo(series)
+}
+$('cup').onclick=openSeries
+$('advance').onclick=()=>{
+ if(!s.cup||!s.end||busy)return
+ let t=tally(s)
+ if(t.done&&!confirm(tr('Сыграть новую серию?','Play another series?','Yeni seriya?')))return
+ series=cupGame(s.cup.start,t.done?[]:t.log);switchTo(series)
+}
+function cupUI(){
+ let active=!!s.cup;document.body.classList.toggle('series',active)
+ for(let id of ['arena','rival','reset','lead'])$(id).hidden=active
+ $('board').hidden=!active
+ $('advance').hidden=!active||!s.end
+ $('cup').textContent=active?tr('К партии','Match','Matç'):series?tr('Серия ↗','Series ↗','Seriya ↗'):tr('Серия 2P','Series 2P','Seriya 2P')
+ $('cup').disabled=busy
+ if(!active)return
+ let {A,B,swap,log,done}=tally(s),left=swap?'B':'A',right=swap?'A':'B'
+ $('left').textContent=left+' · '+s.u.slice(0,2).map(o=>o.hp||'×').join('/')
+ $('right').textContent=right+' · '+s.u.slice(2).map(o=>o.hp||'×').join('/')
+ let score='A '+A+' : '+B+' B'
+ $('board').textContent=(s.cup.log.length+1)+'/8　'+score
+ $('advance').disabled=busy
+ $('advance').textContent=done?tr('Ещё серия','New series','Yeni seriya'):tr('Дальше','Next','Növbəti')
+ let result=done?(A===B?tr('Ничья','Draw','Heç-heçə'):tr('Победитель ','Winner ','Qalib ')+(A>B?'A':'B')):s.end?(log.at(-1)===1?'A +1 · B +1':log.at(-1)===2?'A +2':'B +2'):tr('Ход ','Turn ','Növbə ')+(side()?right:left)
+ $('land').textContent=$('arena').selectedOptions[0].textContent+' · '+result+(log.length?'　'+log.map((v,j)=>(j&&j%2===0?' / ':'')+['B','＝','A'][v]).join(''):'')
+ if(s.end)$('msg').textContent=done?result+' · '+score:tr('Следующий бой','Next game','Növbəti oyun')+' · '+(swap?'A':'B')+tr(' слева и начинает',' starts on the left',' soldan başlayır')
+ document.querySelector('main>p').textContent=tr('Серия на двоих · два боя на карте, затем новая карта. Меняйтесь сторонами. Победа 2, ничья 1.','Local series · swap sides after each game. Two games per map. Win 2, draw 1.','Yerli seriya · hər oyundan sonra tərəfləri dəyişin. Hər xəritədə iki oyun. Qələbə 2, heç-heçə 1.')
+}
+
 const actor=()=>s.u[s.turn],side=()=>s.turn>>1,Y=u=>s.h[u.x]-19
 function trace(a,p){
  let u=actor(),r=a*Math.PI/180,v=p*4,dx=cos(r)*v*(side()?-1:1),dy=-sin(r)*v,path=[]
@@ -275,6 +343,7 @@ function ui(){
  for(let id of ['mode','msg','left','right'])$(id).textContent=translate($(id).textContent)
  $('wind').innerHTML=translate($('wind').innerHTML)
  if(!locked)trail=trace(s.a,s.p)
+ cupUI()
 }
 function ready(){
  busy=false;orb=blast=aiAim=null;trail=[];save();ui()
@@ -303,6 +372,7 @@ for(let id of ['angle','power'])$(id).oninput=()=>{s.a=+$('angle').value;s.p=+$(
 for(let id of ['angle','power'])for(let n of [-1,1])$(id+(n<0?'Down':'Up')).onclick=()=>{let el=$(id);el.value=+el.value+n;el.oninput()}
 for(let d of [-1,1])$(d<0?'back':'next').onclick=()=>{actor().x+=12*d;s.steps--;save();ui()}
 function restart(lead){
+ if(s.cup)return
  if(!s.end&&!confirm(tr('Начать новую партию?','Start a new match?','Yeni oyuna başlamaq?')))return
  epoch++;s=fresh(s.map,s.mode);s.lead=lead;s.turn=lead*2;ready()
 }
@@ -314,7 +384,7 @@ for(let id of ['arena','rival'])$(id).onchange=()=>{
  epoch++;s=fresh($('arena').selectedIndex,$('rival').selectedIndex);ready()
 }
 $('out').onclick=()=>{
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download='TidalArc.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s)],{type:'application/json'}));a.download=s.cup?'TidalArc-Series.json':'TidalArc.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 $('inp').onclick=()=>$('file').click()
 $('file').onchange=async e=>{
@@ -323,7 +393,7 @@ $('file').onchange=async e=>{
  try{
  if(f.size>50000)throw Error()
  let state=decode(await f.text())
- if(confirm(tr('Заменить партию сохранением?','Replace this match with the save?','Saxlanmış oyunu açmaq?'))){epoch++;s=state;ready()}
+ if(confirm(tr('Заменить партию сохранением?','Replace this match with the save?','Saxlanmış oyunu açmaq?'))){switchTo(state)}
  }catch{$('save').textContent=translate('Файл повреждён · партия сохранена')}
 }
 onkeydown=e=>{
@@ -454,7 +524,7 @@ function draw(t){
  }else if(s.end){
  box(0,135,900,130,'#08172bea')
  label(s.mode===2&&s.end!=='Ничья'?(s.end==='Победа'?'Мята победила':'Коралл победил'):s.end,450,199,44,'#fff')
- label('Раунд '+s.round+'  •  ↻ Заново',450,238,24,colors[0])
+ label(s.cup?'A '+tally(s).A+' : '+tally(s).B+' B':'Раунд '+s.round+'  •  ↻ Заново',450,238,24,colors[0])
  }
  requestAnimationFrame(draw)
 }
