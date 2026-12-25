@@ -53,3 +53,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Delta City 0.2 · 24 декабря 2026
 
 [Южные луга](games/delta-city/README.md). [Проверки Chromium](games/delta-city/STATUS.md). Кандидат на ручную проверку. SHA-256 4eb08b639b4d0585ea0b899ea3abab28c558c4b17f2eb1426f4bef0c59a7eea8
+
+## Delta City 0.2.1
+
+[Изменения](games/delta-city/CHANGELOG.md). [QA](games/delta-city/STATUS.md). SHA-256 e9ffe707e743ecd2c9211c25eb2cdd1577c6d4299278cdbf92d43eac6f970b39

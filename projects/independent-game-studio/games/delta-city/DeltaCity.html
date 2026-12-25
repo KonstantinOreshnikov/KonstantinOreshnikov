@@ -1,19 +1,22 @@
-<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Город у дельты</title>
+<!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Delta City</title>
 <style>
 *{box-sizing:border-box}body{background:#091e30;color:#e7f4ed;font:15px/1.4 system-ui;margin:auto;max-width:1060px;padding:12px}header,nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}h1{font:italic bold clamp(21px,4vw,36px) Georgia;margin:0 auto 0 0}button,select{border:1px solid #3b6276;background:#21435a;color:inherit;border-radius:9px;font:bold 14px system-ui;padding:10px;touch-action:manipulation;cursor:pointer}button:hover{border-color:white}.on,#tick{color:#092634;background:#ffc56b}button:disabled{opacity:.5}main{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}article,aside,#end{background:#123247;border-radius:15px;padding:12px}#hud,#tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:10px 0}#hud{grid-template-columns:repeat(6,1fr)}#hud div{background:#163b51;padding:8px;border-radius:9px}b{color:#75ead4}#hud b{display:block;font-size:19px}#map{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:#366463;border-radius:9px;overflow:hidden}#map button{padding:0;border:0;border-radius:0;position:relative}svg{display:block;width:100%}#map button:hover,#map button:focus{outline:3px solid white;outline-offset:-3px}small{display:block;color:#b0cfd9}h3,p{margin:8px 0}#msg,#end{color:#ffd592}#end{margin-bottom:8px;border:1px solid}#tools button{padding:7px 1px;font-size:13px}footer{margin-top:12px}summary{cursor:pointer}#note{min-height:44px}#end button{margin-left:10px}
 @media(max-width:760px){main{display:block}#hud{grid-template-columns:repeat(3,1fr)}#hud div{padding:3px 7px;font-size:12px}#hud b{display:inline;margin-left:4px;font-size:14px}article,aside{padding:7px}body{padding:6px;font-size:14px}#tools{grid-template-columns:repeat(4,1fr)}button,select{padding:8px 5px}#tools button{font-size:12px}aside{margin-top:6px}}
 #map button.border{border-top:3px solid #ffc56b}#map .dim svg{opacity:.45}#map .line svg{outline:3px solid #ffca54;outline-offset:-3px}#map .near svg{outline:3px solid #65ffdc;outline-offset:-3px}#south{color:#ffc56b}article nav:not(:empty){margin-bottom:5px}
 @media(max-width:420px){#tools{grid-template-columns:repeat(3,1fr)}#tools button{min-height:38px}}
+body{max-width:1280px;background:linear-gradient(145deg,#133b49,#071e34);min-height:100vh}main{grid-template-columns:minmax(0,1.83fr) minmax(365px,1fr)}article{padding:8px}h1{font:800 30px system-ui;letter-spacing:-1px;color:#b2ffdc}#hud div{border-top:3px solid #5bcab8}#map{gap:0}#map button{box-shadow:inset 0 0 0 1px #143342}#map button:after{content:"";position:absolute;inset:0;border:1px solid #10394d24}#map button.covered:after{background:#47f8ef44;border:2px dashed #0d697a}#map button.focus:after{border:4px solid #ffce38;box-shadow:inset 0 0 0 2px #4b3025}#map button.out:after{background:#132e4a66}#tools{grid-template-columns:repeat(6,1fr)}#tools button{font-size:14px;min-height:44px;overflow-wrap:anywhere}#layers{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}#layers button{flex:1;padding:6px;font-size:14px;min-height:41px}#readout{color:#b1f3e2;font-size:14px;margin:6px 0}#map .line svg{outline:4px solid #ffbb25}#map .near svg{outline:4px solid #47ffce}#hud b{color:#ffe4a3}
+@media(max-width:900px){main{display:block}body{padding:5px}article{padding:3px}#tools{grid-template-columns:repeat(4,minmax(0,1fr))}#tools button{font-size:12px}#layers button{font-size:12px;padding:3px}h1{font-size:21px}#hud div{padding:4px}#hud b{display:block;margin:0;font-size:16px}#hud{margin:6px 0}header{gap:4px}#lang{padding:6px 2px}#map button{min-width:0}}
+#viewport{overflow:auto;border-radius:9px;max-height:78vh}#viewport.big #map{width:150%}#layers{display:grid;grid-template-columns:auto repeat(3,1fr)}#apply{grid-column:1/-1;color:#092634;background:#ffc56b}#map button.covered:after{border:1px dashed #145459;background:#37fff735}#map button.focus:after{border:4px solid #ffce38;background:transparent}#map button[hidden]{display:none}#map button{min-width:0}#layers button{overflow-wrap:anywhere}#readout:empty{display:none}
 </style>
-<header><h1>Город у дельты</h1><strong id=date></strong><button id=tick>Месяц →</button><button id=auto>▶</button></header>
+<header><h1>Delta City</h1><select id=lang aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><strong id=date></strong><button id=tick>Месяц →</button><button id=auto>▶</button></header>
 <div id=hud></div><div hidden id=end></div>
-<main><article><nav><button id=district hidden>Открыть Южные луга · грант +330</button><button id=route hidden>Схема линии</button><small id=south hidden></small></nav><div id=map></div><p id=msg role=status></p><div id=tools></div><small id=note></small></article>
+<main><article><nav><button id=district hidden>Открыть Южные луга · грант +330</button><button id=route hidden>Схема линии</button><small id=south hidden></small></nav><div id=layers><button id=zoom>150%</button><button id=plan></button><button id=service></button><button id=water></button></div><div id=readout role=status></div><div id=viewport><div id=map></div></div><p id=msg role=status></p><div id=tools></div><small id=note></small></article>
 <aside><nav>Налог <select id=tax aria-label=Налог><option>6</option><option>10</option><option>16</option><option>22</option></select>% <select id=fund aria-label=Службы><option value=0>Экономия</option><option value=1>Службы 100%</option><option value=2>Службы 150%</option></select></nav>
 <div id=report></div><button id=aid>Резерв +100 · раз при казне &lt; 30</button>
 <h3>План развития</h3><div id=goal></div><p id=last></p><small id=status></small></aside></main>
 <footer><nav><button id=copy>Сохранить копию</button><button id=load>Загрузить</button><button id=reset>Новый город</button></nav>
 <details><summary>Как управлять городом</summary>
-Начните с жилья и торговли вдоль дороги. Выберите инструмент, затем клетку. Для победы нужен действующий экоцех и подключённое здание на новом берегу. Въезд слева питает сеть по дорогам в четырёх направлениях. Здания работают вплотную к сети. Красная точка означает разрыв. Обслуживание оплачивается и при простое. Продлите дорогу к реке после выкупа берега.
+«Проект» показывает результат до оплаты. Пунктир отмечает радиус служб. H — жильё, $ — торговля, F — завод, S — школа, + — клиника, E — экоцех, W — вода, R — переработка, U — кампус, P — гавань. Начните с жилья и торговли вдоль дороги. Выберите инструмент, затем клетку. Для победы нужен действующий экоцех и подключённое здание на новом берегу. Въезд слева питает сеть по дорогам в четырёх направлениях. Здания работают вплотную к сети. Красная точка означает разрыв. Обслуживание оплачивается и при простое. Продлите дорогу к реке после выкупа берега.
 <p>Школа, парк и клиника повышают комфорт в пределах 2, 4 или 6 шагов по горизонтали и вертикали в сумме, в зависимости от бюджета. Учитывается доля домов в охвате каждого вида. Каждый завод даёт 20 выбросов, парк снимает 4, экоцех даёт 2. Перестройка занимает два расчёта.</p>
 При комфорте от 55 город растёт до предела жилья и рабочих мест. Ниже 45 жители уезжают. Работает половина населения. Налог поступает с занятых. План нужно выполнить за 24 месяца. Три месяца подряд с отрицательной казной означают банкротство. Пробел проводит месяц. Автосохранение в этом браузере.
 <p>После победы войдите в свободную игру. Южные луга добавят четыре ряда и откроют новый план. Сделайте остановки на двух дорогах, соединённых со въездом. Здание у дороги в пределах двух дорожных шагов от остановки получает доступ к линии. Доступность рабочих мест повышается с 65% до 75–100% в зависимости от охвата домов. За каждые 100 занятых с учётом охвата город получает монету.</p>
@@ -46,7 +49,7 @@ function read(k){
 let s=read(key)||read(key+'B')||read('delta.city')||read('delta.cityB')||fresh(),tool=0,msg='Выберите инструмент и клетку. Осмотр покажет доступ к сети.',timer
 function save(k=key){
  try{let old=read(k);if(k===key&&old&&JSON.stringify(old)!==JSON.stringify(s))localStorage.setItem(key+'B',JSON.stringify(old))
- localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.2':'Копия записана'}
+ localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.2.1':'Копия записана'}
  catch{$('status').textContent='Запись недоступна'}
 }
 const dist=(i,j)=>Math.abs(i%8-j%8)+Math.abs((i>>3)-(j>>3)),live=()=>['play','free'].includes(s.state)
@@ -107,7 +110,8 @@ function step(a){
  else if(a.state==='play'&&win(a,model(a)))a.state='won'
  else if(a.state==='play'&&a.t>=24)a.state='time'
 }
-function place(i){
+const city=()=>s
+function place(i,s=city()){
  let k=s.m[i],locked=i%8>=6&&!s.land
  if(!live()||!tool)return locked?'Закрытый берег':names[k]+' · '+((k===11||k===12)?(k-10)+' мес.':k?model(s).active[i]?'в сети'+(s.metro&&k!==1?(model(s).served(i)?' · у линии':' · далеко от линии'):''):'нет связи со въездом':'свободно')
  if(tool===10&&!locked)return 'Нужна закрытая клетка'
@@ -129,39 +133,43 @@ function place(i){
 }
 const sign=n=>n>0?'+'+n:n
 function art(i,k,on){
- let x=i%8,locked=x>=6&&!s.land
- let rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>'
- let v=rect(0,0,64,64,locked?'#31657a':x===7?'#75bcb3':(i+x+(i>>3))%3?'#81b79b':'#91c5a3')
- function tree(x,y){return rect(x-2,y,4,12,'#685641')+'<circle cx="'+x+'" cy="'+y+'" r="8" fill="#227964"/><circle cx="'+(x-2)+'" cy="'+(y-3)+'" r="5" fill="#43a36c"/>'}
- if(locked)v+='<path d="M0 18Q16 7 32 18T64 18M0 48Q16 37 32 48T64 48" fill="none" stroke="#5593a8"/><text x="32" y="38" text-anchor="middle" fill="white" font-size="21">+</text>'
+ const x=i%8,locked=x>=6&&!s.land
+ const R=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>',P=(d,c)=>'<path d="'+d+'" fill="'+c+'"/>',C=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+ const tree=(x,y,r)=>C(x+2,y+4,r,'#244f5144')+R(x-1,y,2,r+4,'#855534')+C(x,y,r,'#15675b')+C(x-1,y-2,r*.8,'#389751')+C(x-2,y-3,r*.48,'#96cf55')
+ let v=R(0,0,64,64,i>=48?'#b5cd82':['#94c89a','#a0ce9e','#99c992'][i%3])
+ for(let j=0;j<11;j++)v+=C((i*11+j*29)%62,(i*17+j*13)%61,1.5,j%3?'#497d5938':'#fff2a576')
+ if(locked||x===7){
+ let a=locked?x===6?5:-14:49
+ v+='<g transform="translate('+a+' 0)">'+P('M0 0Q14 16 3 32T0 64H85V0Z','#ffe2a2')+P('M4 0Q18 16 7 32T4 64H85V0Z','#89e5d4')+P('M8 0Q22 16 11 32T8 64H85V0Z','#2788a4')
+ for(let j=0;j<5;j++)v+=R(21+(i+j*17)%35,5+12*j,13,2,'#7dd2db',1)
+ v+='</g>'
+ }
+ if(locked)v+=C(33,31,11,'#10496399')+P('M27 30h5v-5h2v5h5v2h-5v5h-2v-5h-5Z','#b1f3ee')
  else if(road(k)){
- v+=rect(19,19,26,26,'#425562')
- for(let j of [i-1,i+1,i-8,i+8])if(dist(i,j)===1&&road(s.m[j])){
- let h=Math.abs(i-j)===1,a=h?(j<i?0:32):19,b=h?19:j<i?0:32
- v+=rect(a,b,h?32:26,h?26:32,'#425562')+rect(a+(h?9:12),b+(h?12:9),h?12:2,h?2:12,'#ffe197')
+ for(let w of [36,28]){
+ let c=w===36?'#e4d8bb':'#314658',t=32-w/2
+ v+=R(t,t,w,w,c,5)
+ for(let [j,d] of [[i+1,0],[i+8,90],[i-1,180],[i-8,270]])if((dist(i,j)===1&&road(s.m[j]))||(i===24&&d===180))v+='<g transform="rotate('+d+' 32 32)">'+R(32,t,33,w,c)+(w===28?R(44,30.5,14,3,'#ffde93')+R(32,20,32,1,'#a6bdc5')+R(32,43,32,1,'#a6bdc5'):'')+'</g>'
  }
- if(k===13)v+=rect(12,13,40,36,'#ffb636')+rect(16,19,32,14,'#21364b')+rect(16,39,7,5,'white')+rect(41,39,7,5,'white')
- if(i===24)v+='<path fill="#ffd362" d="M3 29H20V22L32 32L20 42V35H3Z"/>'
- }else if(k===7||!k){
- if(k)v+='<path stroke="#ffdfa2" stroke-width="7" fill="none" d="M22 64Q60 40 10 0"/>'
- if(k||i%3===0)v+=tree(14,32)+tree(25,22)
- if(k||i%5===0)v+=tree(49,38)
+ if(i===24)v+=P('M4 28H23V19L39 32L23 45V36H4Z','#ffd05e')
+ else if(k===13)v+=R(13,9,38,47,'#162741',7)+R(15,9,34,41,'#ffb135',6)+R(19,17,26,17,'#224c65',3)+R(22,12,20,3,'white')+C(22,42,3,'white')+C(42,42,3,'white')
+ else if(i%3===0)v+=R(22,21,18,9,'#f47451',3)+R(26,22,9,7,'#c5eaf2',2)
+ }else if(!k||k===7){
+ if(k===7)v+=P('M3 64Q53 24 25 0H37Q62 30 15 64Z','#ffe4a0')+C(37,33,12,'#f5ecd0')+C(37,33,9,'#37aacc')+C(36,31,4,'#afffff')+tree(14,21,11)+tree(50,48,9)
+ else if(i%3===0||i%5===0)v+=tree(14,27,8)+tree(24,38,10)+tree(31,18,6)
  }else{
- let c=['','','#ffbc72','#6ac9ea','#bc7962','#ac9bfa','#fb8880','','#39d6ac'][k]||'#ffd154',y=k===2?9:22
- v+=rect(13,48,46,9,'#609380')+rect(10,y,43,33+20-y,c)+rect(43,y,10,53-y,'#315166')+rect(9,y,45,5,'#f9efd9')
- for(let b=y+9;b<48;b+=10)for(let a=14;a<39;a+=10)v+=rect(a,b,6,6,'#224556')
- if(k===4||k===8)v+=rect(33,6,9,16,'#425869')+rect(33,9,9,4,c)
- if(k===6)v+=rect(24,10,7,21,'white')+rect(17,17,21,7,'white')
- if(k===3)v+=rect(6,32,40,6,'#fff2bd')
- if(k===5)v+=rect(17,8,2,14,'#28445a')+rect(19,8,13,8,c)
- if(k>=14){
- let color=['#38c8ed','#73e49c','#b5a4ff','#ff9970'][k-14]
- v+=rect(9,8,42,44,color)+rect(12,12,36,36,'#17354a')+'<text x="30" y="38" font-size="24" font-weight="bold" text-anchor="middle" fill="'+color+'">'+['≈','♻','К','⚓'][k-14]+'</text>'
+ let c=['','','#ffac65','#46c4ed','#cd624d','#9984e2','#fb7789','','#24b48c','','','#be9345','#be9345','','#22abd4','#67c448','#835abc','#fc8657'][k]
+ const tower=(x,y,w,h,c)=>'<g transform="translate('+x+' '+y+')">'+R(0,0,w,h,c)+R(w-7,0,7,h,'#16395088')+P('M-2 0L6 -6H'+(w+2)+'L'+(w-5)+' 1Z','#ffefcb')+Array.from({length:Math.floor((h-3)/8)},(_,j)=>R(3,4+j*8,w-13,4,'#193d55')+R(4,4+j*8,4,4,j%2?'#fff5b2':'#88ddec')).join('')+'</g>'
+ v+=P('M4 48L19 34H54L64 53L49 60H9Z','#34515b77')
+ if(k===2)v+=tower(25,10,25,40,c)+tower(7,24,26,31,'#f39059')+P('M3 25L16 13L36 25Z','#b84938')
+ else if(k===3)v+=tower(12,9,34,42,c)+R(6,38,45,17,'#f5e8cf')+R(10,42,37,13,'#195679')+R(4,36,50,6,'#f5aa3d')
+ else if([4,8,11,12,15].includes(k))v+=R(36,7,10,34,'#546276')+R(36,12,10,5,c)+tower(6,30,46,23,c)+P('M6 31V16L21 27V16L36 30Z',c)+(k===4?C(41,5,5,'#e5e2db')+C(49,3,5,'#b0bdc8'):'')
+ else if(k===14)v+=R(14,17,33,36,'#196a97',7)+R(18,20,21,31,c)+C(30,21,17,'#d5f6fc')+C(30,21,12,'#399eda')+P('M30 11Q17 28 30 29Q42 28 30 11','#afffff')
+ else if(k===17)v+=R(5,39,56,14,'#854f37')+R(8,32,24,10,c)+R(12,21,21,10,'#377694')+P('M31 39V7H62V12H39V39Z','#fac056')+R(55,10,2,14,'#12324c')+R(49,24,14,10,'#e65742')
+ else v+=tower(7,26,47,28,c)+tower(18,15,26,40,c)+(k===6?P('M28 9H35V16H42V23H35V30H28V23H21V16H28Z','white'):P('M9 17L31 3L53 17Z','#51436e')+C(31,13,4,'#ffe898'))
+ v+=tree(53,48,8)+R(1,1,21,21,'#0a2844',6)+'<text x="11" y="17" font-size="16" text-anchor="middle" fill="white">'+['','','H','$','F','S','+','','E','','','2','1','','W','R','U','P'][k]+'</text>'
  }
- if(k===11||k===12)v+='<path d="M8 48L48 22" stroke="#ffd655" stroke-width="8" stroke-dasharray="6 3"/>'
- v+=tree(54,46)
- }
- if(k&&!on)v+='<circle cx="53" cy="11" r="8" fill="#e53151" stroke="white" stroke-width="2"/>'
+ if(k&&!on)v+=C(53,11,9,'white')+C(53,11,7,'#e82f49')
  return '<svg viewBox="0 0 64 64">'+v+'</svg>'
 }
 function stop(){clearInterval(timer);timer=null;$('auto').textContent='▶'}
@@ -199,7 +207,7 @@ function paint(){
 function change(t){msg=t;save();paint()}
 function tick(){if(!live())return;step(s);if(s.d)stop();change(s.d?'Долг! Откройте резерв или сократите расходы.':s.last)}
 function add(parent,id,t,fn){let el=document.createElement('button');el.id=id;el.textContent=t;el.onclick=fn;$(parent).append(el)}
-for(let i=0;i<80;i++)add('map','m'+i,'',()=>{stop();change(place(i))})
+for(let i=0;i<80;i++)add('map','m'+i,'',()=>{stop();if(planning){pin=i;paint();if($('layers').getBoundingClientRect().top<0)$('layers').scrollIntoView()}else change(place(i))})
 let overlay=false
 const indices=cost.map((_,i)=>i).filter(i=>i!==11&&i!==12)
 $('route').onclick=()=>{overlay=!overlay;msg=overlay?'Золото — дорога линии, мята — здания у неё.':'Обычный вид';paint()}
@@ -207,7 +215,7 @@ $('district').onclick=()=>{
  if(s.metro||s.state!=='free'||!s.land)return
  stop();s.metro={age:0,streak:0,done:false};s.c+=330;s.m.push(...Array(32).fill(0));tool=1;overlay=false;change('Южные луга открыты · грант +330. Продлите дорогу за жёлтую границу.')
 }
-cost.forEach((c,i)=>indices.includes(i)&&add('tools','b'+i,names[i]+(c?' '+c:''),()=>{stop();tool=i;msg=tips[i];paint()}))
+cost.forEach((c,i)=>indices.includes(i)&&add('tools','b'+i,names[i]+(c?' '+c:''),()=>{stop();pin=-1;tool=i;msg=tips[i];paint()}))
 $('tick').onclick=()=>{stop();tick()}
 $('auto').onclick=()=>{if(timer)return stop();timer=setInterval(tick,1600);$('auto').textContent='Ⅱ'}
 $('tax').onchange=()=>{s.tax=+$('tax').value;change('Новый налог '+s.tax+'%')}
@@ -218,5 +226,71 @@ $('load').onclick=()=>{stop();let a=read(key+'M')||read('delta.cityM');if(a&&con
 $('reset').onclick=()=>{stop();if(confirm('Начать заново? Ручная копия останется.')){s=fresh();tool=0;change('Новый город')}}
 onblur=stop
 onkeydown=e=>{if(e.code==='Space'&&e.target===document.body&&!e.repeat){e.preventDefault();stop();tick()}}
+const lex={"Город у дельты": ["Delta City", "Delta City"], "Месяц": ["Month", "Ay"], "Открыть Южные луга": ["Open South Meadows", "Cənub çəmənlərini aç"], "грант": ["grant", "qrant"], "Схема линии": ["Transit map", "Xətt sxemi"], "Налог": ["Tax", "Vergi"], "Службы": ["Services", "Xidmət"], "Экономия": ["Savings", "Qənaət"], "Резерв": ["Reserve", "Ehtiyat"], "раз при казне": ["once if cash", "bir dəfə, pul"], "План развития": ["Development plan", "İnkişaf planı"], "Сохранить копию": ["Save copy", "Nüsxə saxla"], "Загрузить": ["Load", "Yüklə"], "Новый город": ["New city", "Yeni şəhər"], "Как управлять городом": ["City guide", "Bələdçi"], "Осмотр": ["Inspect", "Baxış"], "Дорога": ["Road", "Yol"], "Жильё": ["Housing", "Yaşayış"], "Торговля": ["Retail", "Ticarət"], "Завод": ["Factory", "Zavod"], "Школа": ["School", "Məktəb"], "Клиника": ["Clinic", "Klinika"], "Парк": ["Park", "Park"], "Экоцех": ["Eco plant", "Eko sex"], "Снос": ["Remove", "Sök"], "Берег": ["Coast", "Sahil"], "Ремонт": ["Refit", "Təmir"], "Узнайте состояние клетки и доступ к сети": ["Check the tile and road access", "Xananı və yol əlaqəsini yoxla"], "Соедините клетки со въездом слева. Расход": ["Connect to the west entrance. Cost", "Qərb girişinə qoş. Xərc"], "мест": ["places", "yer"], "расход": ["cost", "xərc"], "рабочих мест": ["jobs", "iş yeri"], "До": ["Up to", "Maks."], "к комфорту": ["comfort", "rahatlıq"], "Нажмите на завод. Через два месяца": ["Select a factory. In two months", "Zavodu seçin. İki ay sonra"], "Возврат трети цены. Въезд защищён": ["Refund one third. Entrance protected", "Üçdə biri qayıdır. Giriş qorunur"], "Нажмите на закрытый участок справа. Открывает": ["Select locked coast to unlock", "Bağlı sahili seçib açın"], "клеток": ["tiles", "xana"], "Остановка": ["Stop", "Dayanacaq"], "Водозабор": ["Intake", "Su qəbulu"], "Переработка": ["Recycling", "Emal"], "Кампус": ["Campus", "Kampus"], "Гавань": ["Port", "Liman"], "Улучшает дорогу. Две остановки в сети запускают линию. Содержание": ["Upgrade roads. Two connected stops start service. Upkeep", "İki bağlı dayanacaq xətti açır. Xərc"], "вместе с дорогой": ["including road", "yol daxil"], "Водозабор на востоке": ["Eastern intake", "Şərqdə su qəbulu"], "мест снабжения, расход": ["water capacity, cost", "su tutumu, xərc"], "выбросов и": ["emissions and", "tullantı və"], "рабочих мест и до": ["jobs and up to", "iş yeri və maks."], "комфорта в радиусе служб": ["comfort in service range, cost", "xidmət dairəsində rahatlıq, xərc"], "Юго": ["South", "Cənub"], "восточный берег": ["east coast", "şərq sahili"], "выбросов, расход": ["emissions, cost", "tullantı, xərc"], "Экспорт до": ["Exports up to", "Maks. ixrac"], "в месяц": ["per month", "ayda"], "Выберите инструмент и клетку. Осмотр покажет доступ к сети": ["Pick a tool and tile. Inspect shows network access", "Alət və xana seçin. Baxış əlaqəni göstərir"], "Автосохранение": ["Autosave", "Avtomatik qeyd"], "Копия записана": ["Copy saved", "Nüsxə saxlandı"], "Запись недоступна": ["Save unavailable", "Qeyd mümkün deyil"], "жителей": ["people", "sakin"], "жилые зоны на юге": ["southern homes", "cənub yaşayış zonası"], "транспорт": ["transit", "nəqliyyat"], "кампус для": ["campus for", "kampus üçün"], "зон": ["zones", "zona"], "экспорт": ["exports", "ixrac"], "вода": ["water", "su"], "экоцех и выбросы": ["eco plant and emissions", "eko sex və tullantı"], "комфорт": ["comfort", "rahatlıq"], "баланс": ["balance", "balans"], "без долга": ["without debt", "borcsuz"], "жители": ["people", "sakin"], "казна": ["cash", "pul"], "Закрытый берег": ["Locked coast", "Bağlı sahil"], "мес": ["mo", "ay"], "в сети": ["connected", "qoşulub"], "у линии": ["near transit", "xətt yaxın"], "далеко от линии": ["far from transit", "xətt uzaq"], "нет связи со въездом": ["no entrance connection", "girişə yol yoxdur"], "свободно": ["vacant", "boş"], "Нужна закрытая клетка": ["Select a locked tile", "Bağlı xana seçin"], "Сначала выкупите берег": ["Buy the coast first", "Əvvəl sahili alın"], "Снос недоступен": ["Cannot remove", "Sökülmür"], "Участок очищен": ["Cleared", "Təmizləndi"], "Сначала откройте юг": ["Open south first", "Əvvəl cənubu açın"], "Водозабор ставят на востоке": ["Build intake in the east", "Su qəbulu şərqdə tikilir"], "Для гавани нужен юго": ["Port requires south", "Liman üçün cənub"], "Выберите дорогу вне въезда": ["Select a road outside the entrance", "Girişdən başqa yol seçin"], "Нужен": ["Requires", "Lazımdır"], "обычный завод": ["regular factory", "adi zavod"], "свободный участок": ["vacant plot", "boş yer"], "Не хватает средств": ["Insufficient cash", "Pul çatmır"], "нет дороги до въезда": ["no road to entrance", "girişə yol yoxdur"], "К": ["U", "U"], "Юг": ["South", "Cənub"], "Казна": ["Cash", "Pul"], "Баланс": ["Balance", "Balans"], "Жители": ["People", "Sakin"], "Места": ["Jobs", "İş yeri"], "Комфорт": ["Comfort", "Rahatlıq"], "Выбросы": ["Emissions", "Tullantı"], "Жара": ["Heat", "İsti"], "До жары": ["Heat in", "İstiyə"], "План выполнен": ["Plan complete", "Plan hazırdır"], "После жары удерживайте цели": ["After heat hold targets for", "İstidən sonra hədəfləri saxlayın"], "месяца": ["months", "ay"], "Пусто": ["Empty", "Boş"], "Дефицит воды": ["Water shortage", "Su çatmır"], "Нет жилья в сети": ["No connected homes", "Bağlı ev yoxdur"], "Отток из": ["Outflow", "Köç"], "за низкого комфорта": ["low comfort", "aşağı rahatlıq"], "Для роста нужен комфорт": ["Growth needs comfort", "Artım üçün rahatlıq"], "Нужен водозабор": ["Intake needed", "Su qəbulu lazımdır"], "Нужно больше жилья": ["More homes needed", "Ev lazımdır"], "Нужны рабочие места": ["Jobs needed", "İş lazımdır"], "Есть жильё и работа": ["Housing and jobs available", "Ev və iş var"], "Прогноз": ["Forecast", "Proqnoz"], "занято": ["filled", "dolu"], "Налоги": ["Taxes", "Vergilər"], "проезд": ["fares", "gediş"], "расходы": ["expenses", "xərclər"], "долг": ["debt", "borc"], "Комфорт от": ["Base comfort", "Əsas rahatlıq"], "службы": ["services", "xidmət"], "налог": ["tax", "vergi"], "смог": ["smog", "tüstü"], "безработица": ["unemployment", "işsizlik"], "теснота": ["crowding", "sıxlıq"], "доступ и вода": ["access and water", "əlaqə və su"], "Охват домов из": ["Homes served out of", "Əhatə olunan evlər, cəmi"], "радиус": ["radius", "radius"], "клиника": ["clinic", "klinika"], "парк": ["park", "park"], "Вода": ["Water", "Su"], "жилых зон на юге": ["homes in south", "cənubda ev"], "Линия у": ["Transit near", "Xətt yaxın"], "из": ["of", "/"], "домов": ["homes", "ev"], "Кампус у": ["Campus near", "Kampus yaxın"], "доступно": ["accessible", "əlçatan"], "профицит без долга": ["surplus without debt", "borcsuz gəlir"], "здание в сети на берегу": ["connected coastal building", "şəbəkədə sahil binası"], "Победа": ["Victory", "Qələbə"], "союз районов": ["district union", "rayonlar birliyi"], "город устойчив": ["stable city", "sabit şəhər"], "Банкротство": ["Bankruptcy", "Müflislik"], "три месяца долга": ["three months in debt", "üç ay borc"], "Срок истёк": ["Time up", "Vaxt bitdi"], "план не выполнен": ["plan incomplete", "plan tamamlanmadı"], "Свободная игра": ["Free play", "Sərbəst oyun"], "Сначала": ["Restart", "Yenidən"], "Новый этап": ["New stage", "Yeni mərhələ"], "Долг": ["Debt", "Borc"], "Откройте резерв или сократите расходы": ["Use reserve or cut spending", "Ehtiyatı açın və ya xərci azaldın"], "Золото — дорога линии, мята — здания у неё": ["Gold marks roads, mint marks nearby buildings", "Qızılı yollar, nanə rəngli yaxın binalar"], "Обычный вид": ["Normal view", "Adi görünüş"], "Южные луга открыты": ["South Meadows open", "Cənub çəmənləri açıldı"], "Продлите дорогу за жёлтую границу": ["Extend roads past the gold border", "Yolu qızılı sərhəddən uzadın"], "Новый налог": ["New tax", "Yeni vergi"], "Бюджет служб изменён": ["Service budget changed", "Xidmət büdcəsi dəyişdi"], "Резерв использован": ["Reserve used", "Ehtiyat istifadə edildi"], "Вернуть месяц": ["Restore month", "Ayı bərpa et"], "Копия загружена": ["Copy loaded", "Nüsxə yükləndi"], "Нет исправной копии": ["No valid copy", "Düzgün nüsxə yoxdur"], "Начать заново": ["Restart", "Yenidən başla"], "Ручная копия останется": ["Manual copy will remain", "Əl nüsxəsi qalacaq"]}
+$('zoom').onclick=()=>{let z=$('viewport').classList.toggle('big');$('zoom').textContent=z?'100%':'150%'}
+let planning=false,pin=-1,layer=0
+const L=(r,e,a)=>[r,e,a][$('lang').selectedIndex]
+function preview(){
+ let draft=structuredClone(s),valid=planning&&pin>=0&&pin<s.m.length,desc=valid?place(pin,draft):'',b=model(draft),actual=model(s)
+ let type=[5,6,7,16].includes(tool)?tool:5
+ $('plan').textContent=L('Проект','Preview','Layihə')+(planning?' ✓':'')
+ $('plan').className=planning?'on':''
+ $('water').hidden=!s.metro
+ $('water').textContent=L('Вода','Water','Su')
+ $('service').textContent=L('Службы','Services','Xidmət')
+ $('service').className=layer===1?'on':''
+ $('water').className=layer===2?'on':''
+ let show=layer===1||(layer===0&&planning&&[5,6,7,16].includes(tool)),line=s.metro&&(overlay||planning&&[13,17].includes(tool))
+ let areas=draft.m.flatMap((k,j)=>b.active[j]&&(layer===1&&![5,6,7,16].includes(tool)?[5,6,7,16].includes(k):k===type)?[j]:[])
+ let list=[]
+ if(layer===1&&!planning)list.push(L('Пунктир — зона служб','Dashed service area','Kəsik xətt xidmət sahəsidir'))
+ if(planning&&tool===13&&draft.m.filter((k,j)=>k===13&&b.active[j]).length<2)list.push(L('Нужны две остановки в сети','Two connected stops needed','İki bağlı dayanacaq lazımdır'))
+ if(planning)list.push(valid?tr(desc):L('Выберите инструмент и клетку без оплаты','Pick a tool and tile to preview for free','Alət və xana seçin, ödəniş yoxdur'))
+ if(show||planning)list.push(L('Дома','Homes','Evlər')+' / '+[5,6,7,16].slice(0,s.metro?4:3).map((k,i)=>tr(names[k])+' '+[...b.reach,b.education][i]+'/'+b.capHomes).join(' · ')+(show?' • R '+b.radius:''))
+ if(s.metro&&(line||planning))list.push(L('Линия','Transit','Xətt')+' '+b.cover+'/'+b.capHomes+' · '+tr(names[13])+' × '+draft.m.filter((k,i)=>k===13&&b.active[i]).length)
+ if(s.metro&&(layer===2||planning))list.push(L('Весь город','Citywide','Bütün şəhər')+' · '+tr('Вода')+' '+s.p+'/'+b.water+' · '+L('В жару','Heat','İstidə')+' '+(b.water-(b.heat?0:400)))
+ if(valid)list.push(tr('Казна')+' '+draft.c+' · '+tr('Баланс')+' '+sign(actual.net)+' → '+sign(b.net))
+ $('readout').textContent=list.join('  |  ')
+ draft.m.forEach((k,i)=>{
+ let el=$('m'+i)
+ if(valid){el.innerHTML=art(i,k,b.active[i]);if(i===pin)el.setAttribute('aria-label',el.title+' → '+desc)}
+ if(line)el.classList.add(b.line.has(i)?'line':k&&b.active[i]&&b.served(i)?'near':'dim')
+ if(show&&areas.some(j=>dist(i,j)<=b.radius)&&!(i%8>=6&&!draft.land))el.classList.add('covered')
+ if(s.metro&&layer===2&&k!==14)el.classList.add('out')
+ if(valid&&pin===i)el.classList.add('focus')
+ })
+ $('apply').hidden=!valid||!live()||JSON.stringify(s)===JSON.stringify(draft)
+ $('apply').textContent=L('Применить','Apply','Tətbiq et')+' · '+sign(draft.c-s.c)
+}
+add('layers','apply','',()=>{if(planning&&pin>=0&&live()){let i=pin;pin=-1;change(place(i))}})
+$('plan').onclick=()=>{stop();planning=!planning;pin=-1;paint()}
+$('service').onclick=()=>{layer=layer===1?0:1;overlay=false;paint()}
+$('water').onclick=()=>{layer=layer===2?0:2;overlay=false;paint()}
+for(let id of ['route','load','reset'])$(id).addEventListener('click',()=>{pin=-1;layer=0;planning=false;paint()})
+const phrases=new RegExp(Object.keys(lex).sort((a,b)=>b.length-a.length).map(x=>x.replaceAll('.','[.]')).join('|'),'g')
+function tr(x){return $('lang').selectedIndex?x.replace(phrases,m=>lex[m][$('lang').selectedIndex-1]):x}
+const original=paint, cache=new WeakMap(), guide=document.querySelector('details'),help=guide.innerHTML,ask=window.confirm.bind(window)
+window.confirm=x=>ask(tr(x))
+function local(){
+ document.documentElement.lang=$('lang').value.toLowerCase()
+ let w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ while(w.nextNode()){
+ let n=w.currentNode
+ if(n.parentElement.closest('script,details,svg,#layers,#readout'))continue
+ if(/[А-Яа-яЁё]/.test(n.data))cache.set(n,n.data)
+ if(cache.has(n))n.data=tr(cache.get(n))
+ }
+ for(let n of document.querySelectorAll('[aria-label]')){
+ let v=n.getAttribute('aria-label')
+ if(/[А-Яа-яЁё]/.test(v))cache.set(n,v)
+ if(cache.has(n))n.setAttribute('aria-label',tr(cache.get(n)))
+ if(n.title)n.title=tr(n.title)
+ }
+ guide.innerHTML=L(help,'<summary>City guide</summary>Pick a tool then a tile. Preview tests a change before Apply. Connect roads to the west entrance. A red dot means disconnected. Service range is 2, 4 or 6 grid steps by funding. Grow at 55 comfort, lose people below 45. Win in 24 months. Three months of debt ends the game. After victory expand south. Two stops serve roads up to two road steps away. Intake adds 1200 citywide water, heat removes 400 in months 5–7. A port by transit needs water to export.','<summary>Bələdçi</summary>Alət və xana seçin. Layihə ilə təsiri ödənişsiz yoxlayın. Yolları qərb girişinə qoşun. Qırmızı nöqtə əlaqəsiz binadır. Büdcəyə görə xidmət radiusu 2, 4 və ya 6 addımdır. Rahatlıq 55 olduqda artım, 45-dən aşağı köç olur. 24 aya qalib gəlin. Üç ay borc məğlubiyyətdir. Sonra cənuba genişlənin. İki dayanacaq iki yol addımına xidmət edir. Su qəbulu 1200 əlavə edir, 5–7-ci aylarda isti 400 azaldır. İxrac üçün limana xətt və su lazımdır.')
+}
+paint=()=>{original();preview();local()}
+$('lang').onchange=paint
+$('copy').addEventListener('click',local)
+
 save();paint()
 </script></html>
