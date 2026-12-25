@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Зерно и парус · 0.2</title>
+<title>Grain &amp; Sail</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 32% 15%,#274b48,#10272d 80%);color:#fff3d9;font:15px system-ui;min-height:100vh}
 main{max-width:1150px;margin:auto;padding:15px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
@@ -26,9 +26,11 @@ aside,section,#panel,#banner,#inspect,#help{display:flex;flex-direction:column;g
 footer{margin:11px 0}hr{width:100%;border:0;border-top:1px solid #35555a}
 [hidden]{display:none!important}
 @media(max-width:830px){article{grid-template-columns:1fr}#stock{grid-template-columns:repeat(5,1fr)}main{padding:8px}section,aside{padding:9px}#stock div{padding:5px;font-size:12px}#stock b{font-size:16px}button,select{padding:6px;font-size:13px}#stock{margin:7px 0}header{gap:9px}#tabs button{font-size:13px}#grid button{min-width:0}}
+main{max-width:1290px}body{background:linear-gradient(145deg,#123e43,#0b212b 65%)}#stock div{border-top:3px solid #68c5ad;background:#173b40}#stock div:nth-child(1),#stock div:nth-child(7){border-color:#ffcb6c}#stock b{color:#fff1c6;font: bold 22px Georgia}#map{box-shadow:0 0 0 2px #e8c078;border-radius:10px;overflow:hidden}#grid .picked{box-shadow:inset 0 0 0 2px #563315;border:3px solid #fffba9}#tabs button{font-size:15px}#manifest{display:grid;grid-template-columns:1fr 1fr;gap:6px}#manifest div{padding:9px;background:#22494c;border-radius:7px;font-weight:bold}#manifest .low{background:#663a36;color:#ffe0b7}#stock div,button{overflow-wrap:anywhere}#panel svg{display:block}#lang{margin-right:auto}
+@media(max-width:830px){main{padding:6px}section{padding:5px}article{grid-template-columns:minmax(0,1fr)}#stock{grid-template-columns:repeat(3,1fr);gap:3px}#stock div{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:5px 4px;border-radius:6px}#stock b{font-size:16px}#tabs button{font-size:13px}header nav{width:100%}header{gap:4px}#lang{margin:0}#workers{font-size:13px}#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#inspect,#panel{gap:6px}#hint{font-size:14px}h2{font-size:18px}}
 </style>
 <main>
-<header><h1>Зерно <i>и</i> парус</h1><nav><strong id=date></strong><button id=day>+ День</button><button id=auto>▶ 1×</button><button id=fast>▶ 3×</button></nav></header>
+<header><h1>Grain <i>&amp;</i> Sail</h1><select id=lang aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><nav><strong id=date></strong><button id=day>+ День</button><button id=auto>▶ 1×</button><button id=fast>▶ 3×</button></nav></header>
 <div id=stock></div><div id=banner hidden></div>
 <article><section>
 <div class=row><h2>Тихая заводь</h2><span id=workers></span></div>
@@ -159,12 +161,12 @@ function guildPanel(){
  ids.push(id)
  return button(id,title,!order(structuredClone(s),id))
  }
- let map='<svg viewBox="0 0 330 104" width="100%" role="img" aria-label="Морские пути"><rect width="330" height="104" rx="12" fill="#15465c"/><path d="M50 50L167 24M50 50L276 68" stroke="#b0e4db" stroke-width="2" fill="none" stroke-dasharray="5 5"/>'
- for(let [i,x,y,title] of [[-1,43,48,'Заводь'],[0,164,26,'Рудный мыс'],[1,274,66,'Остров']]){
+ let map='<svg viewBox="0 0 330 128" width="100%" role="img" aria-label="Морские пути"><rect width="330" height="128" rx="12" fill="#15465c"/><path d="M50 57L164 36M50 57L274 83" stroke="#b0e4db" stroke-width="2" fill="none" stroke-dasharray="5 5"/>'
+ for(let [i,x,y,title] of [[-1,47,57,'Заводь'],[0,164,36,'Рудный мыс'],[1,274,83,'Остров']]){
  let col=i<0||g.sites[i]?'#a2cb81':'#697b82'
- map+='<g transform="translate('+x+' '+y+')"><ellipse rx="28" ry="12" fill="'+col+'"/><path d="M-11 4V-8H10V4" fill="#ffde99"/><path d="M-16 -7L0 -21L16 -7Z" fill="#cc6953"/><text y="29" fill="white" text-anchor="middle" font-size="12">'+title+'</text></g>'
+ map+='<g transform="translate('+x+' '+y+')"><ellipse rx="40" ry="18" fill="#55adb6"/><ellipse rx="36" ry="15" stroke="#ffdf9c" stroke-width="3"  fill="'+col+'"/><path d="M-11 4V-8H10V4" fill="#ffde99"/><path d="M-16 -7L0 -21L16 -7Z" fill="#cc6953"/><path d="M-31 0l9 -20 8 20M14 2l7 -25 10 25" fill="#245e48"/><path d="M-6 0h6v7h-6M12 7h16v4H12" fill="#774324"/><text stroke="#15465c" stroke-width="5" paint-order="stroke" y="35"  fill="white" text-anchor="middle" font-size="15" font-weight="bold">'+title+'</text></g>'
  }
- if(g.eta)map+='<g transform="translate('+(g.route?178:101)+' '+(g.route?58:35)+')"><path d="M-11 1H12L6 7H-6Z" fill="#ffa84f"/><path d="M0 -17L10 -1H0Z" fill="white"/></g>'
+ if(g.eta)map+='<g transform="translate('+(g.route?178:101)+' '+(g.route?72:45)+')"><path d="M-11 1H12L6 7H-6Z" fill="#ffa84f"/><path d="M0 -17L10 -1H0Z" fill="white"/></g>'
  let h='<h2>Союз · день '+g.age+'</h2>'+map+'</svg><b>Руда '+g.ore+' · инструменты '+g.tools+' · полотно '+g.canvas+' · паруса '+g.sails+'</b><p>Свободны '+free(s)+' · содержание −'+g.sites.filter(Boolean).length+'/день. '+(g.eta?'В море · '+ports[g.route]+' · ещё '+g.eta+' дн.':'Судно готово · нужен 1 свободный житель')+(g.storm?' · ледостав '+g.storm+' дн.':'')+'</p>'
  for(let i=0;i<2;i++){
  h+='<h3>'+ports[i]+' · рейсов '+g.sent[i]+'</h3>'
@@ -207,7 +209,7 @@ function save(){
  try{
  let old=read(key),raw=JSON.stringify(s)
  if(old&&JSON.stringify(old)!==raw)localStorage.setItem(key+'.bak',JSON.stringify(old))
- localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2'
+ localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2.1'
  }catch{$('saved').textContent='Без локального сохранения'}
 }
 function log(a,t){a.log.unshift('День '+a.day+' · '+t);a.log.length=min(a.log.length,12)}
@@ -322,12 +324,22 @@ function tree(x,y){
  for(let j=0;j<3;j++)poly([[x-11+j*2,y-5-j*6],[x,y-24-j*5],[x+11-j*2,y-5-j*6]],['#20544a','#347455','#549858'][j])
 }
 function house(k){
+ ctx.shadowColor='#31242066';ctx.shadowOffsetY=6;ctx.shadowBlur=5
+ if(k===8){
+ box(-37,-4,76,22,'#623929')
+ for(let i=-35;i<38;i+=7)box(i,-5,6,19,'#e7b16a')
+ for(let i of [-32,31]){box(i,-10,5,29,'#563929');dot(i+2,-10,3,'#f9da93')}
+ poly([[-28,1],[30,1],[20,12],[-19,12]],'#532e29');box(-25,1,52,3,'#ee7843')
+ box(-5,-37,3,39,'#492b27');poly([[-1,-32],[22,-3],[-1,-3]],'#fff9cf');poly([[-7,-25],[-7,-2],[-25,-2]],'#ffb34a');poly([[-4,-38],[13,-34],[-4,-30]],'#d73524');return
+ }
+ ctx.translate(0,-4);ctx.scale(1.08,1)
+ ctx.shadowBlur=0;ctx.shadowOffsetY=0
  const roof=['','#895236','#d79e42','#915836','#b44e35','#8876ac','#447c88','#b85939','#386d84'][k]
  if(k===2||k===5){
  box(-32,-24,64,45,'#815936')
  for(let j=-28;j<29;j+=8){
- box(j,-24,5,44,k===2?'#dcaf50':'#83a966')
- for(let m=-21;m<19;m+=8)dot(j+2,m,2.8,k===2?'#ffda72':'#c6afff')
+ box(j,-24,6,44,k===2?'#dcaf50':'#83a966')
+ for(let m=-21;m<19;m+=8) {poly([[j,m+4],[j-3,m-2],[j+3,m+1],[j+7,m-4],[j+3,m+5]],'#517435');dot(j+2,m,2.8,k===2?'#ffda72':'#ead3ff')}
  }
  return
  }
@@ -339,43 +351,55 @@ function house(k){
  }
  box(-25,-4,46,26,'#5e5438');box(-24,-8,43,26,'#e6c384')
  box(-18,-3,10,21,'#573f35');box(0,-2,12,10,'#5b4235');box(2,0,8,6,'#ffdf83')
- if(k===4){box(7,-32,9,27,'#764237');dot(13,-36,4,'#ece7cb')}
+ if(k===4){for(let i=0;i<3;i++)dot(10+i*4,-27-i*3,4,'#fff9dbb0');box(7,-32,9,27,'#764237');dot(13,-36,4,'#ece7cb')}
  poly([[-31,-6],[-11,-27],[12,-27],[26,-6]],roof)
  poly([[-31,-6],[-11,-27],[0,-6]],'#633c31')
  box(-13,-15,5,6,'#ffe4a8')
+ for(let i=0;i<3;i++)box(-8+i*3,-11-i*5,29-i*3,1.6,'#ffe2a45c')
+ for(let i of [-24,-6,15])box(i,-5,3,23,'#76452f')
+ box(-25,16,46,3,'#593931');box(5,0,1,7,'#835032');box(2,3,8,1,'#835032')
+ poly([[0,-6],[13,-26],[27,-6]],'#ffffff27')
  if(k===3){
  ctx.save();ctx.translate(2,-12);ctx.rotate(.46)
  for(let j=0;j<4;j++){ctx.rotate(Math.PI/2);box(-2,-25,4,26,'#684431');box(-1,-25,7,15,'#fff1d3')}
  dot(0,0,4,'#633734');ctx.restore()
  }
+ if(k===4){dot(7,11,9,'#913c25');dot(7,12,6,'#ff9d39');dot(7,14,4,'#ffe880')}
+ if(k===7){box(-27,13,49,4,'#7e4830');for(let i=-26;i<=22;i+=6)box(i,10,3,10,'#ffe4ac')}
  if(k===1)for(let i=0;i<3;i++){box(4,11+i*4,21,4,'#774737');dot(5,13+i*4,2,'#fdc783')}
  if(k===6)for(let j=0;j<3;j++)box(-4+j*7,-8,7,7,j===1?'#f3ecd0':'#5199b1')
 }
+function badge(t){box(-39,17,78,22,'#102d30');ctx.fillStyle='#fff7cd';ctx.font='bold 20px sans-serif';ctx.textAlign='center';ctx.fillText(tr(t),0,35,75)}
 function draw(){
  for(let j=0;j<35;j++){
  let x=j%7,y=floor(j/7),k=abs(s.tile[j])
  ctx.save();ctx.translate(x*80+40,y*80+40)
  box(-40,-40,80,80,(x+y)%2?'#8eb06a':'#98b96e')
+ let hill=ctx.createLinearGradient(-35,-40,25,38);hill.addColorStop(0,'#fff99555');hill.addColorStop(1,'#08563638');box(-40,-40,80,80,hill)
+ for(let i=0;i<11;i++){let u=(j*17+i*27)%69-33,v=(i*37+j*19)%70-32;poly([[u-4,v-4],[u,v],[u+2,v-7],[u+3,v+2],[u,v+3]],'#46804461');if(i%5===0)dot(u,v,1.7,'#fff2a8')}
  if(s.day>23&&!s.freeplay)box(-40,-40,80,80,'#e4b25444')
  for(let a=0;a<7;a++)box((a*23+j*17)%70-35,(a*17+j*19)%67-33,3,4,'#547c4966')
  if(x===6){
- box(11,-40,29,80,'#dfc182');box(16,-40,24,80,'#498e9a')
+ box(-9,-40,49,80,'#f8d48a');box(-4,-40,44,80,'#19869a');for(let i=-40;i<40;i+=4){let u=4*Math.sin(i*.16+j*2);box(-6+u,i,9,4,'#a4eee1');box(2+u,i,9,4,'#50c5c3')}
  for(let a=-32;a<38;a+=16)box(19,a,13,2,'#9ddace')
  }
- if(!x){tree(-24,-1);tree(13,15);tree(0,25)}
+ if(!x&&!k){for(let [u,v] of [[-23,0],[3,5],[23,8],[-7,18],[11,30],[-25,34]]){dot(u,v-4,12,'#275d464d');tree(u,v);poly([[u,v-34],[u+9,v-6],[u,v-5]],'#12383960')}}
  if(y===2||x===2){if(y===2)box(-40,-7,80,14,'#d9b476');if(x===2)box(-7,-40,14,80,'#d9b476')}
+ if(x===2||y===2)for(let i=0;i<8;i++){let a=i*10-39,b=i%2*6-6;if(x===2)box(b,a,5,8,'#ffe19480');if(y===2)box(a,b,8,5,'#ffe19480')}
  if(k){
- house(k)
+ ctx.save();house(k);ctx.restore()
  let short=['','Лес','Зерно','Помол','Хлеб','Лён','Ткань','Изба','Причал'][k]
- box(-34,22,68,16,'#132f31df');label(short,0,35,13,'#fff8da')
+ badge(short)
  if(k<=6){dot(-29,-28,8,'#173738');dot(-29,-28,5,s.tile[j]>0?'#7bf8ba':'#fa9769')}
  }else if(x===5)for(let i=0;i<4;i++)dot(-24+i*10,7*sinFlower(i,j),3,'#ccb2ff')
- if(x>=4&&!s.land){box(-40,-40,80,80,'#15363591');label('·',0,5,25,'#c7d4b6')}
+ if(x>=4&&!s.land){box(-40,-40,80,80,'#fff0ba33')}
+ if(x===6&&!k&&!count(s,8)&&(!s.land?y===2:true)){
+ dot(0,-9,24,'#134356');ctx.fillStyle='#ffe694';ctx.font='bold 32px sans-serif';ctx.textAlign='center';dot(0,-23,6,'#ffdb7a');dot(0,-23,3,'#134356');box(-2,-19,4,28,'#ffdb7a');box(-11,-15,22,4,'#ffdb7a');poly([[-19,-7],[-9,-4],[-13,-2],[0,4],[13,-2],[9,-4],[19,-7],[16,0],[0,11],[-16,0]],'#ffdb7a');badge('Причал')}
  ctx.strokeStyle='#163c3859';ctx.strokeRect(-40,-40,80,80)
  ctx.restore()
  }
  if(!s.land){
- box(353,176,175,48,'#153034eb');label('Пойма · 12 монет',440,205,18,'#ffe3a6')
+ box(322,175,155,49,'#17383a');label(tr('Пойма')+' · 12',399,207,21,'#ffe3a6')
  }
 }
 function sinFlower(i,j){return Math.sin(i*5+j)}
@@ -430,6 +454,11 @@ function render(){
  }else{
  let ok=s.day<=26&&free(s)>=2&&s.wood>=4&&s.cloth>=5&&s.bread>=10&&s.coin>=5&&count(s,8)
  $('panel').innerHTML='<h2>За дальний мыс</h2><p>Выкупите пойму, поставьте причал в крайнем правом столбце. Нужны 2 свободных жителя, 4 дерева, 5 ткани, 10 хлеба и 5 монет.</p>'+button('sail',s.back?'Шхуна вернулась':s.trip?'До дома '+s.trip+' дн.':'Отправить шхуну',!live||!ok||s.trip||s.back,'gold')+'<p>Путь занимает 4 дня. Отправка до конца 26-го дня. Привезут 28 монет.</p>'
+ if(!s.trip&&!s.back){
+ let needsList=[['Причал',count(s,8),1],['Свободны',free(s),2],['Дерево',s.wood,4],['Ткань',s.cloth,5],['Хлеб',s.bread,10],['Казна',s.coin,5]]
+ $('sail').insertAdjacentHTML('beforebegin','<div id=manifest>'+needsList.map(([t,v,n])=>'<div class="'+(v<n?'low':'')+'">'+(v<n?'−'+(n-v):'✓')+' '+t+' '+v+'/'+n+'</div>').join('')+'</div>'+button('find','Показать причал'))
+ click('find',()=>{pick=count(s,8)?s.tile.findIndex(v=>abs(v)===8):[20,6,13,27,34].find(i=>!s.tile[i])??20;tab='build';render();$('map').scrollIntoView({block:'center'})})
+ }
  click('sail',()=>commit(sail(s)))
  }
  $('goal').innerHTML='<h3>К зиме · '+(s.freeplay?'свободная игра':'осталось '+(30-s.day)+' дн.')+'</h3><p>'+(s.back?'✓ Рейс завершён':s.trip?'Шхуна · '+s.trip+' дн.':'Нужен рейс')+' · '+s.pop+'/8 жителей · хлеб '+s.bread+'/'+need(s)+' · казна ≥ 0</p>'
@@ -462,5 +491,30 @@ click('restore',()=>{stop();let a=read(key+'.manual')||read('grain.sail.01.manua
 click('restart',()=>{stop();if(confirm('Начать новое поселение? Ручная копия сохранится.'))restart();else render()})
 onblur=()=>{stop();render()};onpagehide=()=>{stop();save()}
 onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat&&playable(s)){stop();day()}}}
+const lex={"Зерно и парус": ["Grain & Sail", "Grain & Sail"], "Зерно": ["Grain", "Taxıl"], "и": ["and", "və"], "парус": ["sail", "yelkən"], "День": ["Day", "Gün"], "Тихая заводь": ["Stillwater", "Sakit körfəz"], "Поселение на берегу": ["Coastal village", "Sahil kəndi"], "Стройка": ["Build", "Tikinti"], "Рынок": ["Market", "Bazar"], "Рейс": ["Voyage", "Səfər"], "Союз": ["Union", "Birlik"], "Летопись": ["Chronicle", "Salnamə"], "Сохранить копию": ["Save copy", "Nüsxə saxla"], "Загрузить копию": ["Load copy", "Nüsxəni yüklə"], "Новое поселение": ["New village", "Yeni kənd"], "Как устроена деревня": ["Village guide", "Kənd bələdçisi"], "Дерево": ["Wood", "Odun"], "Мука": ["Flour", "Un"], "Хлеб": ["Bread", "Çörək"], "Лён": ["Flax", "Kətan"], "Ткань": ["Cloth", "Parça"], "Луг": ["Meadow", "Çəmən"], "Свободная земля": ["Vacant land", "Boş sahə"], "Лесной двор": ["Lumber yard", "Meşə həyəti"], "дерева": ["wood", "odun"], "Нива": ["Farm", "Zəmi"], "зерна": ["grain", "taxıl"], "Мельница": ["Mill", "Dəyirman"], "муки": ["flour", "un"], "Пекарня": ["Bakery", "Çörəkxana"], "дерево": ["wood", "odun"], "хлеба": ["bread", "çörək"], "Льняное поле": ["Flax field", "Kətan sahəsi"], "льна": ["flax", "kətan"], "Ткацкая": ["Weaver", "Toxucu"], "ткани": ["cloth", "parça"], "Изба": ["House", "Ev"], "места для жителей": ["beds", "yer"], "Причал": ["Pier", "Liman"], "Открывает экспедицию": ["Unlocks sea travel", "Səfəri açır"], "Засуха": ["Drought", "Quraqlıq"], "Три дня нивы дадут на": ["For three days each farm loses", "Üç gün hər zəmi itirəcək"], "зерна меньше. Деревенский колодец можно углубить": ["grain unless you deepen the well", "taxıl. Quyunu dərinləşdirə bilərsiniz"], "Углубить": ["Dig deeper", "Dərinləşdir"], "Беречь лес": ["Save wood", "Odunu saxla"], "принять засуху": ["accept drought", "quraqlığı qəbul et"], "Шторм": ["Storm", "Fırtına"], "На пристани прохудился навес. Если не укрыть товар, пропадут до": ["The pier roof leaks. Uncovered goods at risk, up to", "Limanın damı axır. Risk altında"], "хлеба и": ["bread and", "çörək və"], "Нанять плотника": ["Hire carpenter", "Dülgər tut"], "монет": ["coins", "sikkə"], "Спасти людей": ["Save people", "İnsanları qoru"], "потерять товар": ["lose goods", "malı itir"], "Ледостав": ["Freeze", "Buzlanma"], "На три дня остановится движение судов. Потратьте": ["Ships stop for three days. Spend", "Gəmilər üç gün dayanır. Sərf et"], "инструмента на расчистку фарватера или ждите оттепели": ["tools to clear the channel or wait", "alət və yolu aç, yaxud gözlə"], "Расчистить": ["Clear", "Təmizlə"], "инструмента": ["tools", "alət"], "Переждать": ["Wait", "Gözlə"], "Ярмарка": ["Fair", "Yarmarka"], "Устройте пир за": ["Feast for", "Ziyafət üçün"], "хлеба и получите": ["bread to gain", "çörək ver və qazan"], "настроения или сдайте площадь за": ["morale or rent the square for", "əhval və ya meydanı icarəyə ver, qazan"], "монет с потерей": ["coins and lose", "sikkə və itir"], "настроения": ["morale", "əhval"], "Пир": ["Feast", "Ziyafət"], "Сдать площадь": ["Rent square", "İcarəyə ver"], "Рудный мыс": ["Ore Cape", "Filiz burnu"], "Льняной остров": ["Flax Isle", "Kətan adası"], "Штольня": ["Mine", "Mədən"], "руды": ["ore", "filiz"], "Кузня": ["Forge", "Dəmirçi"], "Белильня": ["Bleachery", "Ağartma"], "полотна": ["canvas", "bez"], "Парусная": ["Sail loft", "Yelkən sexi"], "Подписан устав союза": ["Union founded", "Birlik quruldu"], "Заложено поселение": ["Settlement founded", "Qəsəbə quruldu"], "Составлены карты морей": ["Sea charts ready", "Xəritələr hazırdır"], "Освоена ковка": ["Forging learned", "Dəmirçilik öyrənildi"], "Товар отправлен": ["Goods shipped", "Mal göndərildi"], "работает": ["active", "işləyir"], "остановлена": ["idle", "dayanıb"], "Ткань для жителей защищена": ["Cloth reserved", "Parça qorunur"], "Белильня может взять всю ткань": ["All cloth available", "Bütün parça açıqdır"], "кузня ждёт руду или дерево": ["forge needs ore or wood", "filiz və ya odun çatmır"], "белильня ждёт ткань сверх резерва": ["bleachery needs spare cloth", "əlavə parça lazımdır"], "белильне нужны": ["bleachery needs", "ağartma üçün lazımdır"], "парусная ждёт полотно или дерево": ["loft needs canvas or wood", "bez və ya odun çatmır"], "ледостав": ["ice", "buz"], "судно ждёт": ["ship waiting", "gəmi gözləyir"], "мон": ["coins", "sik."], "Оба поселения признали ваш торговый союз": ["Both settlements recognise the union", "Hər iki qəsəbə birliyi tanıdı"], "Союз островов": ["Island union", "Adalar birliyi"], "После зимней победы продолжите игру. Для союза нужен причал. Откроются два поселения, исследования и торговля. Каждое поселение стоит": ["Continue after winning winter with a pier to unlock two settlements, research and trade. Each settlement costs", "Qışı uğurla bitirib limanla davam edin. İki qəsəbə, tədqiqat və ticarət açılır. Hər qəsəbə üçün"], "монету в день": ["coin per day", "sikkə gündə"], "Основать союз": ["Found union", "Birlik qur"], "Морские пути": ["Sea routes", "Dəniz yolları"], "Заводь": ["Bay", "Körfəz"], "Остров": ["Isle", "Ada"], "день": ["day", "gün"], "Руда": ["Ore", "Filiz"], "инструменты": ["tools", "alət"], "полотно": ["canvas", "bez"], "паруса": ["sails", "yelkən"], "Свободны": ["Free", "Boş"], "содержание": ["upkeep", "xərc"], "В море": ["At sea", "Dənizdə"], "ещё": ["remaining", "qalıb"], "дн": ["days", "gün"], "Судно готово": ["Ship ready", "Gəmi hazırdır"], "нужен": ["requires", "lazımdır"], "свободный житель": ["free worker", "boş işçi"], "рейсов": ["voyages", "səfər"], "Заселить": ["Settle", "Məskunlaş"], "дер": ["wood", "odun"], "инстр": ["tools", "alət"], "Снять": ["Release", "Azad et"], "Рабочий": ["Worker", "İşçi"], "Резерв одежды": ["Clothing reserve", "Geyim ehtiyatı"], "вкл": ["on", "açıq"], "выкл": ["off", "bağlı"], "В рейс": ["Ship", "Göndər"], "Карты": ["Charts", "Xəritələr"], "рейсы на день короче": ["one day faster", "bir gün tez"], "Ковка": ["Forging", "Dəmirçilik"], "инструмент в день": ["tool per day", "alət gündə"], "казна": ["treasury", "xəzinə"], "хлеб": ["bread", "çörək"], "Заложите льняное поле и ткацкую. Продажа ткани оплатит причал": ["Grow flax and weave cloth to pay for the pier", "Kətan əkib parça sataraq liman tikin"], "Автосохранение": ["Autosave", "Avtomatik qeyd"], "Без локального сохранения": ["Local save unavailable", "Yerli qeyd yoxdur"], "стройка завершена": ["built", "tikildi"], "без работника": ["unstaffed", "işçisiz"], "Разборка": ["Dismantled", "Söküldü"], "Пойма открыта. Причал ставят у восточного берега": ["Floodplain open. Build a pier on the east coast", "Çaylaq açıldı. Limanı şərqdə tikin"], "Куплено": ["Bought", "Alındı"], "Продано": ["Sold", "Satıldı"], "Община прислала": ["Community sent", "İcma göndərdi"], "монет и": ["coins and", "sikkə və"], "Шхуна вышла в море с двумя жителями": ["Schooner sailed with two crew", "Gəmi iki nəfərlə yola düşdü"], "Фарватер расчищен": ["Channel clear", "Yol açıldı"], "Три дня без навигации": ["Three days without ships", "Üç gün səfər yoxdur"], "Жители празднуют": ["Village feast", "Kənd bayramı"], "Площадь сдана купцам": ["Square rented", "Meydan icarəyə verildi"], "Колодец углублён": ["Well deepened", "Quyu dərinləşdi"], "Засуха на три дня": ["Three days of drought", "Üç günlük quraqlıq"], "Склад укрыт": ["Store protected", "Anbar qorundu"], "Шторм испортил припасы": ["Storm damaged supplies", "Fırtına ehtiyatı korladı"], "мельнице нужно": ["mill needs", "dəyirmana lazımdır"], "печи нужны": ["bakery needs", "sobaya lazımdır"], "муки и": ["flour and", "un və"], "ткачам нужно": ["weaver needs", "toxucuya lazımdır"], "не хватило хлеба": ["bread shortage", "çörək çatmır"], "не хватило одежды": ["clothing shortage", "geyim çatmır"], "уехал житель": ["resident left", "sakin getdi"], "новый житель": ["new resident", "yeni sakin"], "экипаж вернулся с": ["crew returned with", "heyət gətirdi"], "монетами": ["coins", "sikkə"], "долг": ["debt", "borc"], "Казна": ["Treasury", "Xəzinə"], "хлеб на стол": ["bread consumed", "yeyilən çörək"], "Три дня в долгу": ["Three days in debt", "Üç gün borc"], "Поселение опустело": ["Village deserted", "Kənd boşaldı"], "Шхуна дома, зимний запас собран": ["Ship home and winter stores ready", "Gəmi qayıtdı, qış ehtiyatı hazırdır"], "Зима пришла раньше завершения подготовки": ["Winter arrived before preparations ended", "Qış hazırlıqdan əvvəl gəldi"], "Лес": ["Wood", "Meşə"], "Помол": ["Mill", "Un"], "Пойма": ["Floodplain", "Çaylaq"], "Сейчас это недоступно": ["Unavailable", "Mümkün deyil"], "Дней": ["Days", "Gün"], "Стоп": ["Stop", "Dayan"], "Жители": ["People", "Sakin"], "Настрой": ["Morale", "Əhval"], "из": ["of", "/"], "в море": ["at sea", "dənizdə"], "на островах": ["on islands", "adalarda"], "Опушка": ["Forest edge", "Meşə kənarı"], "Берег": ["Coast", "Sahil"], "Выкупить пойму": ["Buy floodplain", "Çaylağı al"], "нет работника": ["unstaffed", "işçisiz"], "Освободить": ["Release", "Azad et"], "Назначить": ["Assign", "Təyin et"], "Разобрать": ["Dismantle", "Sök"], "Выберите постройку на вкладке «Стройка": ["Choose a building in Build", "Tikinti bölməsindən bina seçin"], "Работник назначен": ["Worker assigned", "İşçi təyin edildi"], "Работник свободен": ["Worker free", "İşçi boşdur"], "Разобрать постройку": ["Dismantle building", "Bina sökülsün"], "Вернётся половина дерева с округлением вниз": ["Half the wood returns, rounded down", "Odunun yarısı aşağı yuvarlaqlaşdırılaraq qaytarılır"], "До банкротства": ["Bankruptcy in", "Müflisliyə qalıb"], "дн. Продайте товар до следующего вечера": ["days. Sell goods before evening", "gün. Axşamdan əvvəl mal satın"], "Начните с поля льна и ткацкой на свободных участках": ["Start with a flax field and a weaver on empty plots", "Boş sahədə kətan və toxucu ilə başlayın"], "Цена в дереве и монетах. Работник назначается при наличии свободных рук": ["Costs in wood and coins. Free workers are assigned automatically", "Qiymət odun və sikkə ilədir. Boş işçi avtomatik təyin edilir"], "Двор": ["Yard", "Həyət"], "дерево. Нива": ["wood. Farm", "odun. Zəmi"], "зерно": ["grain", "taxıl"], "мука": ["flour", "un"], "хлеб. Лён": ["bread. Flax", "çörək. Kətan"], "ткань. Причал доступен у восточного берега": ["cloth. Build the pier on the east coast", "parça. Limanı şərqdə tikin"], "Торговые ряды": ["Market stalls", "Bazar"], "Товар": ["Goods", "Mal"], "Количество": ["Quantity", "Miqdar"], "Продать": ["Sell", "Sat"], "Купить": ["Buy", "Al"], "В наличии": ["Stock", "Ehtiyat"], "Ткань дороже на монету каждые шесть дней, начиная с третьего": ["Cloth earns one extra coin every sixth day from day three", "Üçüncü gündən hər altı gündə parça bir sikkə bahadır"], "Помощь получена": ["Aid received", "Yardım alındı"], "Просить помощь": ["Request aid", "Yardım istə"], "Раз за игру при казне ниже": ["Once per game if treasury falls below", "Bir dəfə xəzinə aşağı olarsa"], "или нехватке хлеба община даёт": ["or bread runs short, receive", "və ya çörək çatmazsa, alın"], "За дальний мыс": ["Beyond the cape", "Burundan o yana"], "Выкупите пойму, поставьте причал в крайнем правом столбце. Нужны": ["Buy the floodplain and build a pier in the last column. Requires", "Çaylağı alın və son sütunda liman tikin. Lazımdır"], "свободных жителя": ["free workers", "boş işçi"], "Шхуна вернулась": ["Ship returned", "Gəmi qayıtdı"], "До дома": ["Home in", "Qayıdışa"], "Отправить шхуну": ["Send ship", "Gəmini göndər"], "Путь занимает": ["Journey lasts", "Səfər"], "дня. Отправка до конца": ["days. Depart by day", "gün çəkir. Son çıxış günü"], "го дня. Привезут": ["to earn", "gəlir"], "К зиме": ["Winter", "Qış"], "свободная игра": ["free play", "sərbəst oyun"], "осталось": ["remaining", "qalıb"], "Рейс завершён": ["Voyage complete", "Səfər bitdi"], "Шхуна": ["Ship", "Gəmi"], "Нужен рейс": ["Voyage needed", "Səfər lazımdır"], "жителей": ["people", "sakin"], "Союз признан": ["Union recognised", "Birlik tanındı"], "Грамота союза": ["Union charter", "Birlik fərmanı"], "Рейсы": ["Voyages", "Səfərlər"], "мыс": ["cape", "burun"], "остров": ["isle", "ada"], "исследования": ["research", "tədqiqat"], "жители": ["people", "sakin"], "настрой": ["morale", "əhval"], "Продолжайте свободно или откройте вкладку «Союз» для новых целей": ["Keep playing or open Union for new goals", "Davam edin və ya yeni məqsədlər üçün Birliyi açın"], "Завтра": ["Tomorrow", "Sabah"], "еда": ["food", "qida"], "за рейс": ["for voyage", "səfərdən"], "одежда": ["clothing", "geyim"], "одежда через": ["clothing in", "geyimə qalıb"], "Победа": ["Victory", "Qələbə"], "Зима встречена": ["Winter ready", "Qışa hazır"], "Поселение потеряно": ["Village lost", "Kənd itirildi"], "Продолжить торговлю": ["Continue trading", "Ticarətə davam"], "Продолжить без срока": ["Continue indefinitely", "Sərbəst davam et"], "Начать заново": ["Restart", "Yenidən başla"], "Свободная игра": ["Free play", "Sərbəst oyun"], "Копия": ["Copy", "Nüsxə"], "Ошибка записи": ["Write error", "Yazı xətası"], "Загрузить копию за день": ["Load copy from day", "Bu günün nüsxəsi yüklənsin"], "Копия загружена": ["Copy loaded", "Nüsxə yükləndi"], "Нет исправной копии": ["No valid copy", "Düzgün nüsxə yoxdur"], "Начать новое поселение": ["Start a new village", "Yeni kənd qurulsun"], "Ручная копия сохранится": ["Manual copy will remain", "Əl nüsxəsi qalacaq"], "Показать причал": ["Show pier", "Limanı göstər"]}
+const phrases=new RegExp(Object.keys(lex).sort((a,b)=>b.length-a.length).map(x=>x.replaceAll('.','[.]')).join('|'),'g')
+function tr(x){return $('lang').selectedIndex?x.replace('26-го','26 го').replace(phrases,m=>lex[m][$('lang').selectedIndex-1]):x}
+const original=render, cache=new WeakMap(), guide=$('help').innerHTML,ask=window.confirm.bind(window)
+window.confirm=x=>ask(tr(x))
+function local(){
+ document.documentElement.lang=$('lang').value.toLowerCase()
+ let w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
+ while(w.nextNode()){
+ let n=w.currentNode
+ if(n.parentElement.closest('#help'))continue
+ if(/[А-Яа-яЁё]/.test(n.data))cache.set(n,n.data)
+ if(cache.has(n))n.data=tr(cache.get(n))
+ }
+ for(let n of document.querySelectorAll('[aria-label]')){
+ let v=n.getAttribute('aria-label')
+ if(/[А-Яа-яЁё]/.test(v))cache.set(n,v)
+ if(cache.has(n))n.setAttribute('aria-label',tr(cache.get(n)))
+ }
+ $('help').innerHTML=[guide,'Select a tile, then a building. Forest edge +2 wood, eastern floodplain +1 flax. Green dots mark workers. Each pair eats one bread daily, each four need one cloth every four days, rounded up. At 70 morale with spare beds a resident arrives every third day. Hunger or morale below 25 drives people away. Each three on shore pay one coin. Workshops and pier cost one daily. Three days in debt ends the game. Events pause time. Send two free crew by day 26. After winter, open Union. Keep one sailor free and sell surplus. Ice and fair arrive on union days 5 and 11.','Xana, sonra bina seçin. Meşə kənarı +2 odun, şərq çaylağı +1 kətan verir. Yaşıl nöqtə işçidir. Hər iki nəfərə gündə bir çörək, hər dörd nəfərə dörd gündə bir parça lazımdır. Say yuxarı yuvarlaqlaşır. Əhval 70 olduqda boş yer varsa hər üç gündə sakin gəlir. Aclıqda və ya əhval 25-dən aşağı olduqda sakin gedir. Sahildə hər üç nəfər bir sikkə ödəyir. Sex və liman gündə bir sikkə tələb edir. Üç gün borc məğlubiyyətdir. Hadisələr vaxtı saxlayır. 26-cı günədək iki boş işçi göndərin. Qışdan sonra Birliyi açın. Bir dənizçi saxlayın və artığı satın. Buz və yarmarka birliyin 5-ci və 11-ci günüdür.'][$('lang').selectedIndex]
+}
+render=()=>{original();local()}
+$('lang').onchange=render
+$('manual').addEventListener('click',local)
+
 save();render()
 </script></html>

@@ -141,3 +141,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Grain & Sail 0.2 · 24 декабря 2026
 
 [Союз островов](games/grain-sail/README.md). [Проверки Chromium](games/grain-sail/STATUS.md). Кандидат на ручную проверку. SHA-256 849c3fa13d07a3b7cc7fbc6a4bfc61ac70c1c01af974785b5ae5e7060b697594
+
+## Grain & Sail 0.2.1
+
+[Изменения](games/grain-sail/CHANGELOG.md). [QA](games/grain-sail/STATUS.md). SHA-256 45e2060edc0de6108cf4ecf4af93809bcafd533d0f0c256e552366fba249196c

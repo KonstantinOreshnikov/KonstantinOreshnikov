@@ -43,6 +43,12 @@ with sync_playwright() as w:
   click('league');days(2);assert ev('s.event===2')
   click('yes','day');assert ev('s.guild.sent[0]===1')
   click('site1','job2','job3','reserve','reserve')
+  for lang in ["EN","AZ","RU"]:
+   p.select_option("#lang",lang)
+   if lang!="RU":
+    import re
+    assert not re.search("[А-Яа-яёЁ]",p.inner_text("body")),p.inner_text("body")
+  p.locator('#tabs').evaluate('n=>n.scrollIntoView()');p.screenshot(path='route'+str(mobile)+'.png')
   p.screenshot(path='islands'+str(mobile)+'.png',full_page=True)
   days(1);sell('grain',10,2);sell('bread',10,2);click('league','tech1');days(2)
   click('ship1','manual');days(2)
