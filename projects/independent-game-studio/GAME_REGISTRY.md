@@ -69,3 +69,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Night Viaduct 1.1 · 24 декабря 2026
 
 [Шесть этапов кубка](games/night-viaduct/README.md). [Проверки Chromium](games/night-viaduct/STATUS.md). Кандидат на ручную проверку. SHA-256 8154b706acdc9a4454a4eda460598671667911bb0b510496100afac4bb61f2ae
+
+## Night Viaduct 1.1.1
+
+[Изменения](games/night-viaduct/CHANGELOG.md). [QA](games/night-viaduct/STATUS.md). SHA-256 3a4f0e25d92f310d8bda02470ed7f6f9ef942218848759b27561b878fb77676f

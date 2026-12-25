@@ -1,5 +1,5 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Ночная эстакада · 1.1</title>
+<title>Night Viaduct</title>
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at top,#35255d,#0b0d20 75%);color:#fff8f0;font:16px system-ui}
 main{max-width:1030px;padding:14px;margin:auto}header,section,nav{display:flex;align-items:center;justify-content:space-between;gap:7px}
@@ -17,14 +17,25 @@ button:active{background:#86467d}button:disabled{opacity:.54;cursor:default}
 @media(orientation:landscape) and (max-height:570px){main{padding:5px}article{grid-template-columns:min(94svh,56vw) 1fr;gap:8px}aside{gap:6px}h1{font-size:22px}section{padding:3px 0;font-size:14px}#status{min-height:24px;font-size:14px}}
 #store{grid-template-columns:minmax(0,1fr)}#store>*{min-width:0}#store select{width:100%}#store button,#store select{min-height:38px}
 @media(max-width:480px){section{font-size:12px}#store{gap:4px}#store button,#store select{min-height:35px;padding:4px}#status{font-size:13px}}
+main{max-width:min(1210px,calc(125svh + 175px));padding:12px}article{grid-template-columns:minmax(0,1fr) 319px;gap:18px}
+canvas{border:1px solid #996ba8;box-shadow:0 18px 50px #09061790}
+aside{min-width:0}button{min-height:48px}#drive button{min-height:64px;font-size:19px}
+#left:before,#right:before{content:'';display:block;margin:auto;width:41px;height:30px;background:#fff;clip-path:polygon(0 50%,45% 0,45% 32%,100% 32%,100% 68%,45% 68%,45% 100%)}
+#right:before{transform:rotate(180deg)}#brake{background:#8b2349;border-color:#ef698b}
+#nitro{background:linear-gradient(#92ffed,#2edacb)}#start{font-size:18px}
+#drive button:active{filter:brightness(1.35);box-shadow:inset 0 0 0 3px white}
+@media(orientation:portrait) and (max-width:750px){main{padding:6px 0}article{display:flex}header,section,aside{padding-inline:6px}#drive button{min-height:58px;font-size:16px;padding:3px}#status{font-size:14px}section{font-size:13px}}
+@media(orientation:landscape) and (max-height:570px){main{padding:4px}article{grid-template-columns:min(94svh,54vw) 1fr;gap:7px}#drive button{min-height:46px}button{min-height:38px}}
+#language{flex:none;width:72px;min-height:36px} #cash{white-space:nowrap}
+@media(max-width:480px){header{flex-wrap:wrap}#language{width:58px;padding:2px}#cash{font-size:13px}h1{font-size:20px}section{flex-wrap:wrap}}
 </style>
-<main><header><h1>Ночная <i>эстакада</i></h1><b id=cash></b></header>
+<main><header><h1>Night <i>Viaduct</i></h1><select id=language aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><b id=cash></b></header>
 <section><span id=trackName></span><b id=pos></b><span id=time></span></section>
 <article><canvas width=1200 height=960 aria-label="Ночная трасса с четырьмя полосами"></canvas>
 <aside>
 <div id=status role=status></div>
 <nav><button id=start>Старт</button><button id=garage>Гараж</button></nav>
-<div id=drive hidden><button id=left>◀︎</button><button id=right>▶︎</button><button id=brake>Тормоз</button><button id=nitro>Нитро</button></div>
+<div id=drive hidden><button id=left aria-label="Влево"></button><button id=right aria-label="Вправо"></button><button id=brake>Тормоз</button><button id=nitro>Нитро</button></div>
 <div id=store><select id=track aria-label="Трасса"></select><select id=car aria-label="Автомобиль"></select>
 <select id=tune aria-label="Настройка"><option>Баланс</option><option>Скорость +4 м/с · хват −1</option><option>Сцепление +1,6 · −3 м/с</option></select><small id=spec></small><button id=buy></button><nav><button id=motor></button><button id=tires></button></nav><button id=tank></button></div>
 <p>Шесть этапов · авторазгон. Полосы 1–4 слева направо. Выполните цель и успейте к каждой отсечке.</p>
@@ -33,21 +44,24 @@ button:active{background:#86467d}button:disabled{opacity:.54;cursor:default}
 </aside></article></main>
 <script>
 'use strict'
-const $=id=>document.getElementById(id),c=document.querySelector('canvas').getContext('2d')
+const $=id=>document.getElementById(id);let c=document.querySelector('canvas').getContext('2d')
 c.scale(2,2)
+let lang=0
+const words={"Ночная трасса с четырьмя полосами": ["Four-lane night race", "Dörd zolaqlı gecə yarışı"], "Старт": ["Start", "Başla"], "Гараж": ["Garage", "Qaraj"], "Влево": ["Left", "Sola"], "Вправо": ["Right", "Sağa"], "Тормоз": ["Brake", "Əyləc"], "Нитро": ["Nitro", "Nitro"], "Трасса": ["Track", "Tras"], "Автомобиль": ["Car", "Avtomobil"], "Настройка": ["Tuning", "Sazlama"], "Баланс": ["Balanced", "Balans"], "Скорость +4 м/с · хват −1": ["Speed +4 m/s · grip −1", "Sürət +4 m/s · tutuş −1"], "Сцепление +1,6 · −3 м/с": ["Grip +1.6 · −3 m/s", "Tutuş +1,6 · −3 m/s"], "Шесть этапов · авторазгон. Полосы 1–4 слева направо. Выполните цель и успейте к каждой отсечке.": ["Six events with automatic acceleration. Lanes run from 1 to 4, left to right. Meet the objective and beat each checkpoint deadline.", "Altı mərhələ, avtomatik sürətlənmə. Zolaqlar soldan sağa 1–4 nömrələnib. Tapşırığı yerinə yetirin və hər məntəqəyə vaxtında çatın."], "Держитесь в 6–28 м за соперником, чтобы пополнить нитро. Перестройтесь до контакта. Столкновение отнимает скорость.": ["Follow a rival at 6–28 m to refill nitro. Change lanes before contact. Collisions slow you down.", "Nitronu doldurmaq üçün rəqibdən 6–28 m arxada gedin. Toqquşmadan əvvəl zolağı dəyişin. Toqquşma sürəti azaldır."], "← → смена полосы · ↓ тормоз · пробел нитро · P пауза · Enter старт": ["← → steer · ↓ brake · Space nitro · P pause · Enter start", "← → zolağı dəyiş · ↓ əyləc · Boşluq nitro · P fasilə · Enter başla"], "Автосохранение · 1.1.1": ["Autosave · 1.1.1", "Avtomatik yaddaş · 1.1.1"], "Хранилище недоступно": ["Storage unavailable", "Yaddaş əlçatan deyil"], "Выйти из гонки без награды?": ["Leave without a reward?", "Mükafatsız çıxmaq istəyirsiniz?"], "Улучшение установлено": ["Upgrade installed", "Təkmilləşdirmə quraşdırıldı"], "Выбран автомобиль «": ["Selected «", "Seçildi «"], "жет.": ["tokens", "jeton"], "жетонов": ["tokens", "jeton"], "Мотор": ["Engine", "Mühərrik"], "Нитро · запас и расход": ["Nitro capacity and use", "Nitro ehtiyatı və sərfi"], "Шины": ["Tires", "Şinlər"], "км/ч": ["km/h", "km/saat"], "км/ч · разгон": ["km/h · acceleration", "km/saat · sürətlənmə"], "разгон": ["acceleration", "sürətlənmə"], "сцепление": ["grip", "tutuş"], "За рулём": ["Driving", "Sükanda"], "Выбрать": ["Select", "Seç"], "Купить за": ["Buy for", "Al ·"], "ФИНИШ": ["FINISH", "FİNİŞ"], "КП": ["CP", "NM"], "НИТРО": ["NITRO", "NİTRO"], "м": ["m", "m"], "с": ["s", "san"], "Ворота": ["Gate", "Keçid"], "полоса": ["lane", "zolaq"], "Пауза": ["Pause", "Fasilə"], "Победа": ["Victory", "Qələbə"], "Поражение": ["Defeat", "Məğlubiyyət"], "Кубок эстакады": ["Viaduct Cup", "Estakada kuboku"], "Карьера": ["Career", "Karyera"], "трасс": ["tracks", "tras"], "Гонка приостановлена": ["Race paused", "Yarış dayandırılıb"], "Контакт на снегу": ["Contact on snow", "Qarda toqquşma"], "Не та полоса": ["Wrong lane", "Yanlış zolaq"], "Время вышло": ["Time expired", "Vaxt bitdi"], "Финиш · место": ["Finish · place", "Finiş · yer"], "Слалом": ["Slalom", "Slalom"], "Кубок": ["Cup", "Kubok"], "Для продолжения нажмите P": ["Press P or Resume", "P və ya Davam et düyməsini basın"], "Контакты": ["Contacts", "Təmaslar"], "Контакт · потеря скорости": ["Contact · speed lost", "Təmas · sürət itkisi"], "Форсаж": ["Boost", "Sürətləndirmə"], "Воздушный мешок · заряд": ["Slipstream · recharging", "Hava axını · dolur"], "Полоса": ["Lane", "Zolaq"], "до КП": ["to CP", "NM-dək"], "Спринт · первое место": ["Sprint · finish first", "Sprint · birinci ol"], "рекорд": ["best", "rekord"], "Продолжить": ["Resume", "Davam et"], "Повторить": ["Retry", "Yenidən"], "Следующая": ["Next", "Növbəti"], "К трассам": ["Tracks", "Traslara"], "Медный порт": ["Copper Port", "Mis limanı"], "Лунная бухта": ["Moon Bay", "Ay körfəzi"], "Кольцо огней": ["Ring of Lights", "İşıq halqası"], "Дождевой створ": ["Rain Gates", "Yağış keçidi"], "Белый перевал": ["White Pass", "Ağ aşırım"], "Солнечная дуга": ["Solar Arc", "Günəş qövsü"], "Дождь · слалом по полосам 1 → 4 → 2": ["Rain · slalom lanes 1 → 4 → 2", "Yağış · slalom 1 → 4 → 2"], "Снег · первое место без контактов": ["Snow · win without contact", "Qar · təmassız qalib gəl"], "Сухой бетон · первое место": ["Dry concrete · finish first", "Quru beton · birinci ol"], "Искра": ["Spark", "Qığılcım"], "Скат": ["Ray", "Skat"], "Вихрь": ["Vortex", "Burulğan"], "Полюс": ["Pole", "Qütb"], "Комета": ["Comet", "Kometa"]}
+function tr(v){return lang?words[v][lang-1]:v}
 const tracks=[
- {name:'Медный порт',len:640,cut:[9,14,19],pace:36,sky:'#e5756d'},
- {name:'Лунная бухта',len:820,cut:[10,16,22],pace:42,sky:'#4470ba'},
- {name:'Кольцо огней',len:1020,cut:[11,18,25],pace:47,sky:'#b9428d'},
- {name:'Дождевой створ',len:960,cut:[10,17,23],pace:0,sky:'#397688',grip:.74,lanes:[0,3,1],goal:'Дождь · слалом по полосам 1 → 4 → 2'},
- {name:'Белый перевал',len:1190,cut:[12,20,28],pace:43,sky:'#94a9d5',grip:.63,goal:'Снег · первое место без контактов'},
- {name:'Солнечная дуга',len:1510,cut:[12,21,29],pace:53,sky:'#ff9245',grip:1.08,goal:'Сухой бетон · первое место'}]
+ {get name(){return tr('Медный порт')},len:640,cut:[9,14,19],pace:36,sky:'#e5756d'},
+ {get name(){return tr('Лунная бухта')},len:820,cut:[10,16,22],pace:42,sky:'#4470ba'},
+ {get name(){return tr('Кольцо огней')},len:1020,cut:[11,18,25],pace:47,sky:'#b9428d'},
+ {get name(){return tr('Дождевой створ')},len:960,cut:[10,17,23],pace:0,sky:'#397688',grip:.74,lanes:[0,3,1],get goal(){return tr('Дождь · слалом по полосам 1 → 4 → 2')}},
+ {get name(){return tr('Белый перевал')},len:1190,cut:[12,20,28],pace:43,sky:'#94a9d5',grip:.63,get goal(){return tr('Снег · первое место без контактов')}},
+ {get name(){return tr('Солнечная дуга')},len:1510,cut:[12,21,29],pace:53,sky:'#ff9245',grip:1.08,get goal(){return tr('Сухой бетон · первое место')}}]
 const cars=[
- {name:'Искра',color:'#55f3d4',top:52,acc:12,grip:3.8,price:0},
- {name:'Скат',color:'#ffe06e',top:56,acc:14,grip:5.3,price:420},
- {name:'Вихрь',color:'#ff80aa',top:61,acc:15,grip:4.4,price:760},
- {name:'Полюс',color:'#a6cfff',top:59,acc:18,grip:7.2,price:980},
- {name:'Комета',color:'#ff8844',top:69,acc:16,grip:4.9,price:1350}]
+ {get name(){return tr('Искра')},color:'#55f3d4',top:52,acc:12,grip:3.8,price:0},
+ {get name(){return tr('Скат')},color:'#ffe06e',top:56,acc:14,grip:5.3,price:420},
+ {get name(){return tr('Вихрь')},color:'#ff80aa',top:61,acc:15,grip:4.4,price:760},
+ {get name(){return tr('Полюс')},color:'#a6cfff',top:59,acc:18,grip:7.2,price:980},
+ {get name(){return tr('Комета')},color:'#ff8844',top:69,acc:16,grip:4.9,price:1350}]
 const key='viaduct.11',dt=1/60,{sin,cos,abs,round,min,max}=Math,clamp=(x,a,b)=>min(b,max(a,x))
 const tones=['#fb605e','#9b85ff','#64b7ff']
 let s,paused=false,acc=0,stamp=0,note='',lastHUD='',held=new Set()
@@ -87,8 +101,8 @@ function save(){
  if(old)try{if(valid(JSON.parse(old)))localStorage.setItem(key+'.bak',old)}catch{}
  localStorage.setItem(key,raw)
  }
- $('save').textContent='Автосохранение · 1.1'
- }catch{$('save').textContent='Хранилище недоступно'}
+ $('save').textContent=tr('Автосохранение · 1.1.1')
+ }catch{$('save').textContent=tr('Хранилище недоступно')}
 }
 function newRace(){
  if(s.mode==='play'||!s.owned[s.car]||s.track>s.won)return
@@ -172,12 +186,12 @@ function toggle(){if(s.mode==='play'){held.clear();paused=!paused;save()}}
 function hold(){if(s.mode==='play'){held.clear();paused=true;save()}}
 function steer(d){if(!paused&&s.mode==='play')s.race.lane=clamp(s.race.lane+d,0,3)}
 function garage(){
- if(s.mode==='play'&&!confirm('Выйти из гонки без награды?'))return
+ if(s.mode==='play'&&!confirm(tr('Выйти из гонки без награды?')))return
  s.mode='garage';s.race=null;paused=false;held.clear();note='';sync();save()
 }
 function upgrade(k){
  if(s.mode!=='garage'||s[k][s.car]>=2||s.money<180)return
- s.money-=180;s[k][s.car]++;note='Улучшение установлено';sync();save()
+ s.money-=180;s[k][s.car]++;note=tr('Улучшение установлено');sync();save()
 }
 function choose(i){
  if(s.mode!=='garage'||!Number.isInteger(i)||!cars[i])return
@@ -185,28 +199,28 @@ function choose(i){
  if(s.money<cars[i].price)return
  s.money-=cars[i].price;s.owned[i]=true
  }
- s.car=i;note='Выбран автомобиль «'+car().name+'»';sync();save()
+ s.car=i;note=tr('Выбран автомобиль «')+car().name+'»';sync();save()
 }
 function sync(){
  lastHUD=''
  $('store').hidden=s.mode!=='garage';$('drive').hidden=s.mode!=='play';$('garage').disabled=s.mode==='garage'
  $('track').innerHTML=tracks.map((t,i)=>'<option '+(i>s.won?'disabled':'')+'>'+(i+1)+' · '+t.name+(i<s.won?' ✓':i>s.won?' 🔒':'')+'</option>').join('')
  $('track').selectedIndex=s.track
- $('car').innerHTML=cars.map((a,i)=>'<option>'+a.name+(s.owned[i]?'':' · '+a.price+' жет.')+'</option>').join('')
+ $('car').innerHTML=cars.map((a,i)=>'<option>'+a.name+(s.owned[i]?'':' · '+a.price+(" "+tr('жет.')))+'</option>').join('')
  $('car').selectedIndex=s.car;$('tune').selectedIndex=s.tune
  for(let k of ['motor','tires','tank']){
  let n=s[k][s.car]
  $(k).disabled=n>=2||s.money<180
- $(k).textContent=(k==='motor'?'Мотор ':k==='tank'?'Нитро · запас и расход ':'Шины ')+n+'/2'+(n<2?' · 180':'')
+ $(k).textContent=(k==='motor'?(tr('Мотор')+" "):k==='tank'?(tr('Нитро · запас и расход')+" "):(tr('Шины')+" "))+n+'/2'+(n<2?' · 180':'')
  }
  preview()
 }
 function preview(){
  let i=$('car').selectedIndex,a=cars[i]
- $('spec').textContent=round(topSpeed(i)*3.6)+' км/ч · разгон '+(a.acc+s.motor[i]*3)+' · сцепление '+traction(i).toFixed(1)
+ $('spec').textContent=round(topSpeed(i)*3.6)+(" "+tr('км/ч · разгон')+" ")+(a.acc+s.motor[i]*3)+(" · "+tr('сцепление')+" ")+traction(i).toFixed(1)
  for(let k of ['motor','tires','tank'])$(k).disabled=i!==s.car||s[k][s.car]>=2||s.money<180
  $('buy').disabled=i===s.car||!s.owned[i]&&s.money<a.price
- $('buy').textContent=i===s.car?'За рулём · '+a.name:s.owned[i]?'Выбрать':'Купить за '+a.price+' жетонов'
+ $('buy').textContent=i===s.car?(tr('За рулём')+" · ")+a.name:s.owned[i]?tr('Выбрать'):(tr('Купить за')+" ")+a.price+(" "+tr('жетонов'))
 }
 $('track').onchange=e=>{if(e.target.selectedIndex<=s.won)s.track=e.target.selectedIndex;note='';e.target.blur();preview();save()}
 $('tune').onchange=e=>{s.tune=e.target.selectedIndex;e.target.blur();preview();save()}
@@ -246,47 +260,100 @@ function box(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
 function text(t,x,y,size,col){c.fillStyle=col;c.font='bold '+size+'px system-ui';c.textAlign='center';c.fillText(t,x,y)}
 function poly(points,col){c.fillStyle=col;c.beginPath();for(let p of points)c.lineTo(...p);c.closePath();c.fill()}
+function soft(x,y,w,h,r,col){
+ c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()
+}
+function fade(y,h,...tones){
+ let g=c.createLinearGradient(0,y,0,y+h)
+ tones.forEach((v,j)=>g.addColorStop(j/(tones.length-1),v));return g
+}
+function glow(x,y,r,col){
+ let g=c.createRadialGradient(x,y,0,x,y,r)
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');dot(x,y,r,g)
+}
 function sprite(x,y,z,col,model,boost=false,brake=false){
  c.save();c.translate(x,y);c.scale(z,z)
- box(-46,-7,92,11,'#151028')
+ let h=[49,44,41,54,39][model],roof=[19,16,23,24,17][model]
+ c.beginPath();c.ellipse(0,-1,51,6,0,0,7);c.fillStyle='#080a1cbf';c.fill()
  for(let d of [-1,1]){
- box(d*35-7,-24,14,25,'#090b18')
- if(boost)poly([[d*26-7,-6],[d*26+7,-6],[d*26,18+sin(s.race.t)*7]],'#69efff')
+ soft(d*35-8,-25,16,27,4,'#070917')
+ if(boost){
+ glow(d*26,4,18,'#38ddff')
+ poly([[d*26-6,-6],[d*26+6,-6],[d*26,15+sin(s.race.t)*4]],'#6efaff')
+ poly([[d*26-3,-6],[d*26+3,-6],[d*26,9]],'#fff')
  }
- let h=[48,43,39,53,38][model]
- poly([[-42,-9],[-40,-29],[-28,-32],[-19,-h],[19,-h],[28,-32],[40,-29],[42,-9]],col)
- poly([[-25,-30],[-17,-h+4],[17,-h+4],[25,-30]],'#221f3c')
- box(-39,-27,78,4,'#ffffff73');box(-35,-21,70,9,'#3d2141')
- if(model===3){box(-28,-h-4,56,5,'#213252');for(let x of [-18,12])box(x,-h-5,7,5,'#fff')}
- if(model===4){box(-47,-40,94,6,col);for(let x of [-32,28])box(x,-36,5,10,'#24233a')}
- if(model===2)box(-44,-35,88,5,col)
- if(model===1)box(-5,-h,10,h-28,'#fff5dc')
+ }
+ poly([[-44,-10],[-43,-28],[-31,-32],[-roof,-h],[roof,-h],[31,-32],[43,-28],[44,-10],[35,-5],[-35,-5]],fade(-h,h-5,'#fff',col,col,'#25203d'))
+ poly([[-27,-31],[-roof+2,-h+3],[roof-2,-h+3],[27,-31]],fade(-h,h-30,'#899bdf','#29264b','#0e1532'))
  for(let d of [-1,1]){
- box(d*25-11,-21,22,7,brake?'#fff1bd':'#ff284f')
- box(d*25-9,-20,18,2,'#ffc5bf')
+ poly([[d*41,-26],[d*27,-30],[d*14,-29],[d*19,-26]],'#fff9')
+ soft(d*31-5,-35,10,4,2,col)
  }
- box(-9,-16,18,7,'#fbe7c4');box(-36,-8,72,3,'#28253c')
+ if(model===3){soft(-29,-h-4,58,5,2,'#182438');for(let a of [-19,14])box(a,-h-5,6,5,'#eef9ff')}
+ if(model===4||model===2){
+ let v=model===4?-39:-34
+ for(let a of [-31,27])box(a,v,4,-26-v,'#17192b')
+ soft(-46,v,92,5,2,'#17182b');box(-45,v,90,1.5,col)
+ }
+ if(model===1)for(let a of [-6,2])box(a,-h,4,h-24,'#fff5dc')
+ soft(-41,-25,82,13,4,'#180f28');soft(-36,-11,72,7,3,'#0b1026')
+ for(let d of [-1,1]){
+ glow(d*28,-19,brake?23:14,brake?'#ff244d':'#ff274598')
+ if(model===2||model===4){
+ for(let a of [21,33]){dot(d*a,-19,5,'#ff3149');dot(d*a,-19,2.7,brake?'white':'#680e2c')}
+ }else{
+ soft(d*26-12,-22,24,6,2,brake?'#fff7bd':'#ff193e')
+ box(d*26-11,-22,22,2,'#ffb5b8')
+ }
+ dot(d*26,-7,3,'#a1a6c5');dot(d*26,-7,2,'#0d1228')
+ }
+ soft(-10,-17,20,7,1,'#e5e0d7');box(-7,-15,14,2,'#605166')
  c.restore()
+}
+let skyline=document.createElement('canvas'),scene=-1
+skyline.width=1200;skyline.height=360
+function horizon(k){
+ if(scene!==k){
+ scene=k
+ let screen=c;c=skyline.getContext('2d');c.setTransform(2,0,0,2,0,0)
+ let col=track().sky
+ box(0,0,600,180,fade(0,166,['#241b42','#091332','#200e49','#172237','#25365e','#7a204e'][k],col,k===4?'#f8ffff':k===3?'#69a7ac':'#ffc7ac'))
+ for(let i=0;i<72;i++)dot(i*313%600,i*i%128,i%3?.7:1.3,'#fff8')
+ let x=[445,123,300,420,385,167][k]
+ glow(x,81,95,k===1?'#86adff':'#ffd989a1')
+ dot(x,81,k===5?51:32,k===1?'#deefff':k===3?'#a4bdd7':'#ffe39f')
+ if(k===5)for(let y=82;y<=131;y+=7)box(x-56,y,112,3,'#ee9256')
+ for(let j=0;j<9;j++){
+ let u=j*90,h=(k===4?30:90)+(j*37)%61
+ poly([[u-120,167],[u,h],[u+105,167]],k===4?'#53618a':'#39234f7d')
+ poly([[u,h],[u+105,167],[u+25,167]],'#1a254854')
+ if(k===4)poly([[u-40,h+(167-h)*.33],[u,h],[u+35,h+(167-h)*.33],[u+3,h+17]],'#e2f3ff')
+ }
+ for(let row=0;row<2;row++)for(let j=0;j<37;j++){
+ let x=j*(17+9*row)-12,h=10+((j*43+row*19+11*k)%[62,38,111,77,20,46][k]),y=164-h
+ box(x,y,16+row*8,h,row?'#151831':'#362953ad')
+ if(k===2)box(x+1,y,2,h,j%2?'#57d5ee':'#ff6bad')
+ for(let a=4;a<h-4;a+=7)for(let b=4;b<15+row*8;b+=6)box(x+b,y+a,3,2,(a*b+j)%5?'#7f86b48c':'#ffcf96')
+ }
+ if(k===0)for(let x of [67,472]){
+ box(x,68,7,97,'#272039');box(x-36,73,120,5,'#241b35')
+ poly([[x-30,73],[x,50],[x+60,73],[x,58]],'#191732')
+ box(x+63,74,2,36,'#241b35');box(x+59,107,9,5,'#291c37');glow(x,51,9,'#ff5659')
+ }
+ if(k===1||k===3){
+ for(let x of [105,495]){box(x,62,9,104,'#101936');dot(x+4,60,3,'#ff777c')}
+ c.beginPath();c.moveTo(110,67);c.quadraticCurveTo(300,193,500,67);c.strokeStyle='#99e6ff';c.lineWidth=2;c.stroke()
+ for(let j=0;j<=20;j++){let t=j/20;box(110+390*t,67+252*t*(1-t),1,100,'#96e0ff70')}
+ }
+ c=screen
+ }
+ c.drawImage(skyline,0,0,600,180)
 }
 function road(){
  let r=s.race,z=r?.z||0,k=s.track,model=r?s.car:$("car").selectedIndex,shown=cars[model]
- let sky=c.createLinearGradient(0,0,0,162)
- sky.addColorStop(0,'#12133a');sky.addColorStop(1,track().sky)
- box(0,0,600,180,sky)
- for(let j=0;j<85;j++)box(j*331%600,j*j%130,2,2,'#fff9')
- dot(430,93,51,'#ffcb9733');dot(430,93,38,k===1?'#d4e2ff':'#ffc589')
- for(let j=0;j<32;j++){
- let x=j*21-21,h=(j*41+13*k)%83+12
- box(x,164-h,20,h,'#292348')
- if(j%4===0)box(x+7,140-h,3,31,'#292348')
- for(let a=0;a<h-6;a+=9)box(x+4,168-h+a,11,3,(a+j)%4?'#a15482':'#ffcb86')
- }
- if(k===4)for(let j=0;j<7;j++){
- let x=j*105,h=45+(j*37)%89
- poly([[x-130,160],[x,h],[x+110,160]],'#384771')
- poly([[x-40,h+(160-h)*.31],[x,h],[x+34,h+(160-h)*.31],[x+3,h+17]],'#e2f3ff')
- }
+ horizon(k)
  box(0,158,600,322,k===4?'#b0c6ed':k===3?'#123342':k===5?'#692847':k===0?'#381e43':k===1?'#152f50':'#301948')
+ if(k===1||k===0)for(let j=0;j<80;j++)box((j*79)%600,162+j*j%180,6+j%15,1.5,k?'#87cfff45':'#ff857542')
  const proj=d=>{
  let q=22/(22+d)
  return {x:300+155*bend(z+d)*(1-q)**2,y:143+263*q,w:261*q,q}
@@ -298,12 +365,19 @@ function road(){
  let d=j*2-z%2,a=proj(d+2),b=proj(d),band=Math.floor((d+z)/6)%2===0
  strip(a,b,-1.06,1.06,band?'#eb527d':'#ffda9f')
  strip(a,b,-1,1,k===4?(band?'#697698':'#647391'):k===3?(band?'#254050':'#273d55'):band?'#383851':'#35354f')
- for(let l of [-.5,0,.5])if(band)strip(a,b,l-.008,l+.008,'#dbd9df')
+ for(let side of [-1,1]){
+ strip(a,b,.96*side,.98*side,'#fffaf1')
+ strip(a,b,side*.83,side*.94,k===3?'#9cdcff38':'#12122930')
+ strip(a,b,side*1.08,side*1.115,k===2?'#4bfff9':'#777990')
+ }
+ for(let l of [-.5,0,.5])if(band)strip(a,b,l-.011,l+.011,'#f5f4ff')
+ if(k===3)for(let l of [-.66,.66])strip(a,b,l,l+.04,band?'#bcffff22':'#9baeff15')
  if(Math.floor((z+d+.01)/2)%10===0)for(let side of [-1,1]){
  let x=b.x+side*b.w*1.18
  box(x,b.y-94*b.q,5*b.q,94*b.q,'#0c142e')
  box(x-7*b.q,b.y-94*b.q,18*b.q,9*b.q,'#ffe9a2')
- dot(x,b.y-92*b.q,19*b.q,'#ffc58638')
+ glow(x,b.y-91*b.q,30*b.q,k===2?'#f978ffbb':'#ffe0a585')
+ if(k===4)poly([[x-40*b.q,b.y],[x,b.y-134*b.q],[x+40*b.q,b.y]],'#203450')
  }
  }
  if(k===3||k===4)for(let j=0;j<90;j++){
@@ -320,9 +394,11 @@ function road(){
  box(x-b.w*.23,b.y-7,b.w*.46,12,'#63ffce')
  for(let d of [-1,1])box(x+d*b.w*.23-2,b.y-28,4,30,'#63ffce')
  }
- text(r.gate===2?'ФИНИШ':'КП '+(r.gate+1),b.x,b.y-12,15,'#fff6c7')
+ let yy=min(135,b.y-40)
+ soft(b.x-49,yy-25,98,30,8,'#10132eee')
+ text(r.gate===2?tr('ФИНИШ'):(tr('КП')+" ")+(r.gate+1),b.x,yy-3,20,'#ffec95')
  }
- let list=(r?.ai||[]).map((o,i)=>({...o,col:tones[i],model:i})).filter(o=>o.z-z>-5&&o.z-z<185)
+ let list=(r?.ai||[]).map((o,i)=>({...o,col:tones[i],model:[2,3,1][i]})).filter(o=>o.z-z>-5&&o.z-z<185)
  list.push({z,x:r?.x??1.5,col:shown.color,model,mine:true})
  list.sort((a,b)=>b.z-a.z)
  for(let o of list){
@@ -330,38 +406,53 @@ function road(){
  sprite(a.x+(o.x-1.5)*a.w/2,a.y,a.q*(r?1.15:2.3),o.col,o.model,o.mine&&r?.boost,o.mine&&r?.brake)
  }
  if(r){
- box(0,430,600,50,'#13142e')
- text(round(r.speed*3.6)+' км/ч',85,463,23,'#fff')
- box(189,449,184,11,'#4a3659');box(189,449,1.84*r.fuel,11,'#6efbe6')
- text('N₂O',401,463,18,'#72ffe7');text(round(r.z)+' м',524,463,21,'#ffd079')
+ box(0,428,600,52,'#0c1028')
+ text(round(r.speed*3.6)+(" "+tr('км/ч')),80,463,25,'#fff')
+ soft(160,438,280,32,8,'#483054');if(r.fuel>0)soft(160,438,2.8*r.fuel,32,7,r.boost?'#fff278':'#58ebcf')
+ soft(223,441,154,26,6,'#12182de8')
+ text((tr('НИТРО')+"  ")+round(r.fuel)+'%',300,461,19,'#e4fff9')
+ text(round(r.z)+(" "+tr('м')),521,463,24,'#ffd079')
  box(0,0,600,6,'#51436e');box(0,0,min(600,600*z/track().len),6,'#ff7493')
+ if(!track().lanes&&r.gate<3){
+ soft(156,13,288,34,9,'#0c182eef')
+ text((r.gate===2?tr('ФИНИШ'):(tr('КП')+" ")+(r.gate+1))+'   ·   '+max(0,Math.ceil(gate))+(" "+tr('м')+"   ·   ")+max(0,track().cut[r.gate]-r.t*dt).toFixed(1)+(" "+tr('с')),300,37,21,'white')
+ }
  if(track().lanes&&r.gate<3){
  box(163,18,274,35,'#0c182eda')
- text('Ворота '+(r.gate+1)+' · полоса '+(track().lanes[r.gate]+1),300,43,22,'#77ffdd')
+ text((tr('Ворота')+" ")+(r.gate+1)+(" · "+tr('полоса')+" ")+(track().lanes[r.gate]+1),300,43,22,'#77ffdd')
  }
  if(r.hit){c.strokeStyle='#ff515a';c.lineWidth=9;c.strokeRect(0,0,600,480)}
  }
- let title=paused?'Пауза':{garage:shown.name,win:'Победа',loss:'Поражение',champion:'Кубок эстакады'}[s.mode]
+ let title=paused?tr('Пауза'):{garage:shown.name,win:tr('Победа'),loss:tr('Поражение'),champion:tr('Кубок эстакады')}[s.mode]
  if(title){
  box(52,166,496,112,'#11132eee');box(52,166,496,4,shown.color)
  text(title,300,218,34,'#fff2d9')
- text(!r?'Карьера · '+s.won+' / 6 трасс':paused?'Гонка приостановлена':r.prize?'+'+r.prize+' жетонов · '+(r.t*dt).toFixed(2)+' с':k===4&&r.crashes?'Контакт на снегу':k===3&&r.gate<3&&r.z>=track().len*(r.gate+1)/3?'Не та полоса':r.gate<3?'Время вышло':'Финиш · место '+rank(),300,253,21,'#ffcc74')
+ text(!r?(tr('Карьера')+" · ")+s.won+(" / 6 "+tr('трасс')):paused?tr('Гонка приостановлена'):r.prize?'+'+r.prize+(" "+tr('жетонов')+" · ")+(r.t*dt).toFixed(2)+(" "+tr('с')):k===4&&r.crashes?tr('Контакт на снегу'):k===3&&r.gate<3&&r.z>=track().len*(r.gate+1)/3?tr('Не та полоса'):r.gate<3?tr('Время вышло'):(tr('Финиш · место')+" ")+rank(),300,253,21,'#ffcc74')
  }
 }
 function hud(){
  let r=s.race,k=[s.mode,s.track,s.car,s.money,paused,r?.t,r?.lane,note].join('/')
  if(k===lastHUD)return
  lastHUD=k
- $('cash').textContent=s.money+' жет.'
+ $('cash').textContent=s.money+(" "+tr('жет.'))
  $('trackName').textContent=track().name
- $('pos').textContent=r?track().lanes?'Слалом':rank()+' / 4':'Кубок '+s.won+'/6'
- $('time').textContent=r&&s.mode==='play'?'КП '+(r.gate+1)+' · '+max(0,track().cut[r.gate]-r.t*dt).toFixed(1)+' с':track().len+' м'
- $('status').textContent=r?paused?'Для продолжения нажмите P':s.mode!=='play'?'Контакты '+r.crashes+' · КП '+r.gate+'/3':r.hit?'Контакт · потеря скорости':r.boost?'Форсаж':r.draft?'Воздушный мешок · заряд':'Полоса '+(r.lane+1)+' · до КП '+Math.ceil(track().len*(r.gate+1)/3-r.z)+' м':(track().goal||'Спринт · первое место')+' · '+(note||('КП '+track().cut.join(' / ')+' с'+(s.best[s.track]?' · рекорд '+s.best[s.track].toFixed(2):'')))
- $('start').textContent={garage:'Старт',play:paused?'Продолжить':'Пауза',loss:'Повторить',win:s.track===5?'Повторить':'Следующая',champion:'К трассам'}[s.mode]
+ $('pos').textContent=r?track().lanes?tr('Слалом'):rank()+' / 4':(tr('Кубок')+" ")+s.won+'/6'
+ $('time').textContent=r&&s.mode==='play'?(tr('КП')+" ")+(r.gate+1)+' · '+max(0,track().cut[r.gate]-r.t*dt).toFixed(1)+(" "+tr('с')):track().len+(" "+tr('м'))
+ $('status').textContent=r?paused?tr('Для продолжения нажмите P'):s.mode!=='play'?(tr('Контакты')+" ")+r.crashes+(" · "+tr('КП')+" ")+r.gate+'/3':r.hit?tr('Контакт · потеря скорости'):r.boost?tr('Форсаж'):r.draft?tr('Воздушный мешок · заряд'):(tr('Полоса')+" ")+(r.lane+1)+(" · "+tr('до КП')+" ")+Math.ceil(track().len*(r.gate+1)/3-r.z)+(" "+tr('м')):(track().goal||tr('Спринт · первое место'))+' · '+(note||((tr('КП')+" ")+track().cut.join(' / ')+(" "+tr('с'))+(s.best[s.track]?(" · "+tr('рекорд')+" ")+s.best[s.track].toFixed(2):'')))
+ $('start').textContent={garage:tr('Старт'),play:paused?tr('Продолжить'):tr('Пауза'),loss:tr('Повторить'),win:s.track===5?tr('Повторить'):tr('Следующая'),champion:tr('К трассам')}[s.mode]
 }
 function frame(t){
  run(min(.16,(t-stamp)/1000));stamp=t
  road();hud();requestAnimationFrame(frame)
+}
+const labels=[...document.querySelectorAll('p,small,#garage,#brake,#nitro,#tune option')].filter(el=>el.id!=='save'&&words[el.textContent]).map(el=>[el,el.textContent])
+const aria=[...document.querySelectorAll('[aria-label]')].filter(el=>words[el.ariaLabel]).map(el=>[el,el.ariaLabel])
+$('language').onchange=e=>{
+ let carIndex=$('car').selectedIndex
+ lang=e.target.selectedIndex;document.documentElement.lang=['ru','en','az'][lang]
+ for(let [el,v] of labels)el.textContent=tr(v)
+ for(let [el,v] of aria)el.setAttribute('aria-label',tr(v))
+ note='';sync();$('car').selectedIndex=carIndex;preview();save();hud();road();e.target.blur()
 }
 sync();save();requestAnimationFrame(frame)
 </script></html>
