@@ -73,3 +73,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Tidal Arc 0.2.1 · 24 декабря 2026
 
 [Обновление](games/tidal-arc/CHANGELOG.md). [QA](games/tidal-arc/STATUS.md). SHA-256 ee80d51a067c65fca8e58bfd0edf63d902546b7f8f30a98b755ab2193943b4e3
+
+## Tidal Arc 0.2.2
+
+[Сохранение языка](games/tidal-arc/CHANGELOG.md). [QA](games/tidal-arc/STATUS.md). SHA-256 f58f112fe109ff95f87c4ce0b9ded96c5e7b5114cbd69287789d4aed3b391caa

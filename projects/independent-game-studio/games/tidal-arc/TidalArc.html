@@ -137,10 +137,25 @@ function localize(){
  for(let [id,ru,en,az] of [['arena','Арена','Arena','Arena'],['rival','Соперник','Opponent','Rəqib'],['back','Шаг влево','Step left','Sola'],['next','Шаг вправо','Step right','Sağa']])$(id).setAttribute('aria-label',tr(ru,en,az))
  field.setAttribute('aria-label',tr('Мята слева, Коралл справа','Mint left, Coral right','Nanə solda, Mərcan sağda'))
 }
-$('language').onchange=e=>{lang=e.target.selectedIndex;e.target.blur();localize();save();ui()}
+const languageKey='tidalArc.language'
+try{
+ const pref=localStorage.getItem(languageKey)
+ if(['RU','EN','AZ'].includes(pref))$('language').value=pref
+}catch{}
+lang=$('language').selectedIndex
+$('language').onchange=e=>{
+ lang=e.target.selectedIndex
+ e.target.blur()
+ localize()
+ ui()
+ try{
+  localStorage.setItem(languageKey,e.target.value)
+  $('save').textContent=translate('Автосохранение на этом устройстве • 0.2.2')
+ }catch{$('save').textContent=tr('Язык не сохранён','Language not saved','Dil saxlanmadı')}
+}
 
 function save(){
- try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение на этом устройстве • 0.2.1'}
+ try{localStorage.setItem(key,JSON.stringify(s));$('save').textContent='Автосохранение на этом устройстве • 0.2.2'}
  catch{$('save').textContent='Хранилище недоступно • партия в памяти'}
  $('save').textContent=translate($('save').textContent)
 }
