@@ -49,7 +49,7 @@ function read(k){
 let s=read(key)||read(key+'B')||read('delta.city')||read('delta.cityB')||fresh(),tool=0,msg='Выберите инструмент и клетку. Осмотр покажет доступ к сети.',timer
 function save(k=key){
  try{let old=read(k);if(k===key&&old&&JSON.stringify(old)!==JSON.stringify(s))localStorage.setItem(key+'B',JSON.stringify(old))
- localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.2.1':'Копия записана'}
+ localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.2.2':'Копия записана'}
  catch{$('status').textContent='Запись недоступна'}
 }
 const dist=(i,j)=>Math.abs(i%8-j%8)+Math.abs((i>>3)-(j>>3)),live=()=>['play','free'].includes(s.state)
@@ -207,7 +207,7 @@ function paint(){
 function change(t){msg=t;save();paint()}
 function tick(){if(!live())return;step(s);if(s.d)stop();change(s.d?'Долг! Откройте резерв или сократите расходы.':s.last)}
 function add(parent,id,t,fn){let el=document.createElement('button');el.id=id;el.textContent=t;el.onclick=fn;$(parent).append(el)}
-for(let i=0;i<80;i++)add('map','m'+i,'',()=>{stop();if(planning){pin=i;paint();if($('layers').getBoundingClientRect().top<0)$('layers').scrollIntoView()}else change(place(i))})
+for(let i=0;i<80;i++)add('map','m'+i,'',()=>{stop();if(planning){pin=i;paint();if($('layers').getBoundingClientRect().top<0)$('layers').scrollIntoView()}else commitTile(i)})
 let overlay=false
 const indices=cost.map((_,i)=>i).filter(i=>i!==11&&i!==12)
 $('route').onclick=()=>{overlay=!overlay;msg=overlay?'Золото — дорога линии, мята — здания у неё.':'Обычный вид';paint()}
@@ -262,7 +262,7 @@ function preview(){
  $('apply').hidden=!valid||!live()||JSON.stringify(s)===JSON.stringify(draft)
  $('apply').textContent=L('Применить','Apply','Tətbiq et')+' · '+sign(draft.c-s.c)
 }
-add('layers','apply','',()=>{if(planning&&pin>=0&&live()){let i=pin;pin=-1;change(place(i))}})
+add('layers','apply','',()=>{if(planning&&pin>=0&&live()){commitTile(pin)}})
 $('plan').onclick=()=>{stop();planning=!planning;pin=-1;paint()}
 $('service').onclick=()=>{layer=layer===1?0:1;overlay=false;paint()}
 $('water').onclick=()=>{layer=layer===2?0:2;overlay=false;paint()}
@@ -289,7 +289,33 @@ function local(){
  guide.innerHTML=L(help,'<summary>City guide</summary>Pick a tool then a tile. Preview tests a change before Apply. Connect roads to the west entrance. A red dot means disconnected. Service range is 2, 4 or 6 grid steps by funding. Grow at 55 comfort, lose people below 45. Win in 24 months. Three months of debt ends the game. After victory expand south. Two stops serve roads up to two road steps away. Intake adds 1200 citywide water, heat removes 400 in months 5–7. A port by transit needs water to export.','<summary>Bələdçi</summary>Alət və xana seçin. Layihə ilə təsiri ödənişsiz yoxlayın. Yolları qərb girişinə qoşun. Qırmızı nöqtə əlaqəsiz binadır. Büdcəyə görə xidmət radiusu 2, 4 və ya 6 addımdır. Rahatlıq 55 olduqda artım, 45-dən aşağı köç olur. 24 aya qalib gəlin. Üç ay borc məğlubiyyətdir. Sonra cənuba genişlənin. İki dayanacaq iki yol addımına xidmət edir. Su qəbulu 1200 əlavə edir, 5–7-ci aylarda isti 400 azaldır. İxrac üçün limana xətt və su lazımdır.')
 }
 paint=()=>{original();preview();local()}
-$('lang').onchange=paint
+function commitTile(i){
+ stop()
+ const draft=structuredClone(s)
+ const result=place(i,draft)
+ if(draft.c<s.c && tool!==10 && !model(draft).active[i]){
+  const price=s.c-draft.c, upkeep=model(draft).out-model(s).out
+  const site=tr(names[tool])+' · '+(i%8+1)+'×'+(1+(i>>3))
+  const warning=L(
+   'Нет дороги до въезда. Объект не будет работать до подключения. Стоимость '+price+', дополнительные расходы в месяц +'+upkeep+'. Построить всё равно?',
+   'No road to the entrance. This site will be inactive until connected. Cost '+price+', extra monthly upkeep +'+upkeep+'. Build anyway?',
+   'Girişə yol yoxdur. Obyekt qoşulana qədər işləməyəcək. Qiymət '+price+', əlavə aylıq xərc +'+upkeep+'. Yenə də tikilsin?')
+  if(!ask(site+'\n'+warning))return
+ }
+ pin=-1
+ s=draft
+ change(result)
+}
+const languageKey='delta.city.language'
+try{
+ const savedLang=localStorage.getItem(languageKey)
+ if(['RU','EN','AZ'].includes(savedLang))$('lang').value=savedLang
+}catch{}
+$('lang').onchange=()=>{
+ paint()
+ try{localStorage.setItem(languageKey,$('lang').value)}
+ catch{$('status').textContent=L('Язык не сохранён','Language not saved','Dil saxlanmadı')}
+}
 $('copy').addEventListener('click',local)
 
 save();paint()

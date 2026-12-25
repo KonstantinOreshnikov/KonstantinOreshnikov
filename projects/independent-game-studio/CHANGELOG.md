@@ -145,3 +145,7 @@ Recorded Mars Beginner completion, usability and ×5 performance findings, 14 pr
 ## Delta City 0.2.1
 
 [Изменения](games/delta-city/CHANGELOG.md). [QA](games/delta-city/STATUS.md). SHA-256 e9ffe707e743ecd2c9211c25eb2cdd1577c6d4299278cdbf92d43eac6f970b39
+
+## Delta City 0.2.2
+
+[Подтверждение строительства и сохранение языка](games/delta-city/CHANGELOG.md). [QA](games/delta-city/STATUS.md). SHA-256 797408a93f5807ee3dea75b558cbea320da5071883984a33bc0ea983857df8c2
