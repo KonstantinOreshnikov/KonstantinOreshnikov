@@ -12,7 +12,7 @@ body{max-width:1280px;background:linear-gradient(145deg,#133b49,#071e34);min-hei
 <div id=hud></div><div hidden id=end></div>
 <main><article><nav><button id=district hidden>Открыть Южные луга · грант +330</button><button id=route hidden>Схема линии</button><small id=south hidden></small></nav><div id=layers><button id=zoom>150%</button><button id=plan></button><button id=service></button><button id=water></button></div><div id=readout role=status></div><div id=viewport><div id=map></div></div><p id=msg role=status></p><div id=tools></div><small id=note></small></article>
 <aside><nav>Налог <select id=tax aria-label=Налог><option>6</option><option>10</option><option>16</option><option>22</option></select>% <select id=fund aria-label=Службы><option value=0>Экономия</option><option value=1>Службы 100%</option><option value=2>Службы 150%</option></select></nav>
-<div id=report></div><button id=aid>Резерв +100 · раз при казне &lt; 30</button>
+<section hidden id=links style="background:#123444;padding:12px;border-radius:12px;line-height:1.45"></section><div id=report></div><button id=aid>Резерв +100 · раз при казне &lt; 30</button>
 <h3>План развития</h3><div id=goal></div><p id=last></p><small id=status></small></aside></main>
 <footer><nav><button id=copy>Сохранить копию</button><button id=load>Загрузить</button><button id=reset>Новый город</button></nav>
 <details><summary>Как управлять городом</summary>
@@ -22,7 +22,7 @@ body{max-width:1280px;background:linear-gradient(145deg,#133b49,#071e34);min-hei
 <p>После победы войдите в свободную игру. Южные луга добавят четыре ряда и откроют новый план. Сделайте остановки на двух дорогах, соединённых со въездом. Здание у дороги в пределах двух дорожных шагов от остановки получает доступ к линии. Доступность рабочих мест повышается с 65% до 75–100% в зависимости от охвата домов. За каждые 100 занятых с учётом охвата город получает монету.</p>
 <p>Водозабор у восточной кромки добавляет 1200 к базовой ёмкости 1000. Жара на месяцах 5–7 каждого года снижает лимит на 400. При дефиците начинается отток и останавливается экспорт. Гавань на юго-востоке у линии приносит до 16 монет, по одной за 45 занятых. Население даёт единицу выбросов на каждые начатые 400 жителей. Переработка и парки снижают загрязнение. Кампус использует радиус служб. Первая проверка целей проходит в конце седьмого месяца юга.</p></details></footer>
 <script>
-const $=id=>document.getElementById(id),key='delta.city.02',names=['Осмотр','Дорога','Жильё','Торговля','Завод','Школа','Клиника','Парк','Экоцех','Снос','Берег','Ремонт'],cost=[0,5,24,28,32,36,40,18,45,0,65],tips=['Узнайте состояние клетки и доступ к сети','Соедините клетки со въездом слева. Расход 1','250 мест · расход 1','140 рабочих мест · расход 2','260 рабочих мест · расход 3','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','Нажмите на завод. Через два месяца 230 мест · расход 3','Возврат трети цены. Въезд защищён','Нажмите на закрытый участок справа. Открывает 12 клеток']
+const $=id=>document.getElementById(id),key='delta.city.03',names=['Осмотр','Дорога','Жильё','Торговля','Завод','Школа','Клиника','Парк','Экоцех','Снос','Берег','Ремонт'],cost=[0,5,24,28,32,36,40,18,45,0,65],tips=['Узнайте состояние клетки и доступ к сети','Соедините клетки со въездом слева. Расход 1','250 мест · расход 1','140 рабочих мест · расход 2','260 рабочих мест · расход 3','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','До +11 к комфорту · расход 3/6/9','Нажмите на завод. Через два месяца 230 мест · расход 3','Возврат трети цены. Въезд защищён','Нажмите на закрытый участок справа. Открывает 12 клеток']
 names.push('Ремонт','Остановка','Водозабор','Переработка','Кампус','Гавань')
 cost.push(0,0,16,38,32,45,49)
 tips.push('','','Улучшает дорогу. Две остановки в сети запускают линию. Содержание 3 вместе с дорогой.','Водозабор на востоке · +1200 мест снабжения, расход 4','−14 выбросов и +60 рабочих мест · расход 4','220 рабочих мест и до +9 комфорта в радиусе служб · расход 5','Юго-восточный берег · 180 мест, +9 выбросов, расход 4. Экспорт до 16 в месяц.')
@@ -43,13 +43,14 @@ function read(k){
  if(a.v!==3||!Array.isArray(a.m)||a.m.length!==(z?80:48)||a.m[24]!==1||!a.m.every((n,i)=>Number.isInteger(n)&&(n>=0&&n<=8||n===11||n===12||z&&n>=13&&n<=17&&(n!==14||i%8>=6)&&(n!==17||i>=48&&i%8>=6))&&(!n||a.land||i%8<6)))return
  if(![6,10,16,22].includes(a.tax)||![0,1,2].includes(a.f)||typeof a.land!=='boolean'||typeof a.aid!=='boolean'||typeof a.last!=='string'||!['play','won','debt','time','free','region'].includes(a.state))return
  if(![a.t,a.c,a.p,a.d].every(Number.isSafeInteger)||a.t<0||a.t>1e7||Math.abs(a.c)>1e10||a.p<0||a.p>(z?20000:12000)||a.d<0||a.d>3||a.state==='play'&&a.t>=24||a.d===3&&a.state!=='debt')return
+ if(a.links!==undefined&&(!z?.done||![0,1,2,3].includes(a.links)))return
  return a
  }catch{}
 }
-let s=read(key)||read(key+'B')||read('delta.city')||read('delta.cityB')||fresh(),tool=0,msg='Выберите инструмент и клетку. Осмотр покажет доступ к сети.',timer
+let s=read(key)||read(key+'B')||read('delta.city.02')||read('delta.city.02B')||read('delta.city')||read('delta.cityB')||fresh(),tool=0,msg='Выберите инструмент и клетку. Осмотр покажет доступ к сети.',timer
 function save(k=key){
  try{let old=read(k);if(k===key&&old&&JSON.stringify(old)!==JSON.stringify(s))localStorage.setItem(key+'B',JSON.stringify(old))
- localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.2.2':'Копия записана'}
+ localStorage.setItem(k,JSON.stringify(s));$('status').textContent=k===key?'Автосохранение · 0.3.0':'Копия записана'}
  catch{$('status').textContent='Запись недоступна'}
 }
 const dist=(i,j)=>Math.abs(i%8-j%8)+Math.abs((i>>3)-(j>>3)),live=()=>['play','free'].includes(s.state)
@@ -72,12 +73,14 @@ function model(a){
  let water=z?1000+1200*n(14)-(heat?400:0):12000
  let shortage=Math.max(0,a.p-water),cap=Math.min(h.length*250,water)
  let slots=[0,0,0,140,260,0,0,0,230,0,0,0,0,0,0,60,220,180]
- let rawJobs=0,jobs=0
+ let capacity=m.map(()=>0),rawJobs=0,jobs=0
  m.forEach((k,i)=>{if(active[i]&&slots[k]){
  rawJobs+=slots[k]
- jobs+=!z?slots[k]:Math.floor(slots[k]*(served(i) ? .75+.25*ratio : .65))
+ jobs+=capacity[i]=!z?slots[k]:Math.floor(slots[k]*(served(i) ? .75+.25*ratio : .65))
  }})
  let workers=Math.floor(a.p/2),busy=Math.min(workers,jobs)
+ const links=a.links===undefined?null:dispatch(m,r,h,capacity,workers)
+ if(links)busy=links.busy
  let radius=2+2*a.f,reach=[5,6,7].map(k=>h.filter(i=>ids(k).some(j=>dist(i,j)<=radius)).length)
  let smoke=Math.max(0,20*n(4)+2*n(8)-4*n(7)+(z?9*n(17)+Math.ceil(a.p/400)-14*n(15):0)),bonus=Math.round(11*reach.reduce((x,y)=>x+y,0)/(h.length||1))
  let bad=Math.round(smoke*.6),tax=(a.tax-10)*3,un=Math.ceil(35*(workers-busy)/(workers||1)),crowd=a.p>cap?20:0
@@ -87,9 +90,10 @@ function model(a){
  let fare=z?Math.floor(busy*ratio/100):0
  let exports=shortage?0:Math.min(ids(17).filter(served).length*16,Math.floor(busy/45))
  let income=Math.floor(busy*a.tax/100)+fare+exports,out=m.reduce((v,k)=>v+([0,1,1,2,3,3+3*a.f,3+3*a.f,3+3*a.f,3,0,0,2,2,3,4,4,5,4][k]),0)
+ if(links)out+=4*links.missing
  let ceiling=Math.min(cap,jobs*2),growth=a.p>cap?-Math.min(150,a.p-cap):mood<45?-Math.min(a.p,80):mood>=55?Math.max(0,Math.min(mood>=70?135:85,ceiling-a.p)):0
  let south=h.filter(i=>i>=48).length
- return {capHomes:h.length,rawJobs,access,education,fare,exports,water,shortage,cover,ratio,heat,south,line,served,active,cap,jobs,busy,radius,reach,smoke,bonus,bad,tax,un,crowd,mood,income,out,net:income-out,growth,clean:n(8),east:active.some((v,i)=>v&&i%8>=6&&m[i]>1)}
+ return {links,capHomes:h.length,rawJobs,access,education,fare,exports,water,shortage,cover,ratio,heat,south,line,served,active,cap,jobs,busy,radius,reach,smoke,bonus,bad,tax,un,crowd,mood,income,out,net:income-out,growth,clean:n(8),east:active.some((v,i)=>v&&i%8>=6&&m[i]>1)}
 }
 function win(a,b){return a.p>=1000&&b.mood>=70&&b.net>0&&a.c>=0&&b.clean&&b.east&&b.smoke<=10}
 function targets(a,b){
@@ -102,6 +106,7 @@ function step(a){
  a.last='Месяц '+a.t+' · жители '+sign(b.growth)+' · казна '+sign(b.net)
  if(a.metro)a.metro.age++
  if(a.d===3)a.state='debt'
+ else if(a.links!==undefined&&a.links<3)a.links=qualifies(a,b)?a.links+1:0
  else if(a.metro&&!a.metro.done){
  let z=a.metro
  z.streak=z.age>=7&&targets(a,model(a)).every(pair=>pair[0])?z.streak+1:0
@@ -186,7 +191,7 @@ function paint(){
  for(let i=48;i<80;i++)$('m'+i).hidden=!s.metro
  $('south').textContent=s.metro?(b.heat?'Жара · вода −400. ':'До жары '+((4-s.metro.age%12+12)%12)+' мес. ')+(s.metro.done?'План выполнен':'После жары удерживайте цели 3 месяца · '+s.metro.streak+'/3'):''
  s.m.forEach((k,i)=>{
- let el=$('m'+i);el.innerHTML=art(i,k,b.active[i]);el.className=(i>=48&&i<56?'border ':'')+(s.metro&&overlay?(b.line.has(i)?'line':k&&b.active[i]&&b.served(i)?'near':'dim'):'');el.title=(i%8+1)+'×'+(1+(i>>3))+' '+(i%8>=6&&!s.land?'Берег':k?names[k]:'Пусто');el.setAttribute('aria-label',el.title)
+ let el=$('m'+i);el.style.outline="";el.style.outlineOffset="-3px";el.innerHTML=art(i,k,b.active[i]);el.className=(i>=48&&i<56?'border ':'')+(s.metro&&overlay?(b.line.has(i)?'line':k&&b.active[i]&&b.served(i)?'near':'dim'):'');el.title=(i%8+1)+'×'+(1+(i>>3))+' '+(i%8>=6&&!s.land?'Берег':k?names[k]:'Пусто');el.setAttribute('aria-label',el.title)
  })
  $('msg').textContent=msg;$('note').textContent=tips[tool]
  for(let i of indices)$('b'+i).className=tool===i?'on':''
@@ -222,7 +227,7 @@ $('tax').onchange=()=>{s.tax=+$('tax').value;change('Новый налог '+s.t
 $('fund').onchange=()=>{s.f=+$('fund').value;change('Бюджет служб изменён')}
 $('aid').onclick=()=>{s.aid=true;s.c+=100;change('Резерв использован')}
 $('copy').onclick=()=>{stop();save(key+'M')}
-$('load').onclick=()=>{stop();let a=read(key+'M')||read('delta.cityM');if(a&&confirm('Вернуть месяц '+a.t+'?')){s=a;tool=0;overlay=false;change('Копия загружена')}else if(!a)$('status').textContent='Нет исправной копии'}
+$('load').onclick=()=>{stop();let a=read(key+'M')||read('delta.city.02M')||read('delta.cityM');if(a&&confirm('Вернуть месяц '+a.t+'?')){s=a;tool=0;overlay=false;change('Копия загружена')}else if(!a)$('status').textContent='Нет исправной копии'}
 $('reset').onclick=()=>{stop();if(confirm('Начать заново? Ручная копия останется.')){s=fresh();tool=0;change('Новый город')}}
 onblur=stop
 onkeydown=e=>{if(e.code==='Space'&&e.target===document.body&&!e.repeat){e.preventDefault();stop();tick()}}
@@ -246,9 +251,10 @@ function preview(){
  if(layer===1&&!planning)list.push(L('Пунктир — зона служб','Dashed service area','Kəsik xətt xidmət sahəsidir'))
  if(planning&&tool===13&&draft.m.filter((k,j)=>k===13&&b.active[j]).length<2)list.push(L('Нужны две остановки в сети','Two connected stops needed','İki bağlı dayanacaq lazımdır'))
  if(planning)list.push(valid?tr(desc):L('Выберите инструмент и клетку без оплаты','Pick a tool and tile to preview for free','Alət və xana seçin, ödəniş yoxdur'))
- if(show||planning)list.push(L('Дома','Homes','Evlər')+' / '+[5,6,7,16].slice(0,s.metro?4:3).map((k,i)=>tr(names[k])+' '+[...b.reach,b.education][i]+'/'+b.capHomes).join(' · ')+(show?' • R '+b.radius:''))
+ if(show||planning)list.push((s.links===undefined?'':L('Радиус комфорта · ','Comfort radius · ','Rahatlıq radiusu · '))+L('Дома','Homes','Evlər')+' / '+[5,6,7,16].slice(0,s.metro?4:3).map((k,i)=>tr(names[k])+' '+[...b.reach,b.education][i]+'/'+b.capHomes).join(' · ')+(show?' • R '+b.radius:''))
  if(s.metro&&(line||planning))list.push(L('Линия','Transit','Xətt')+' '+b.cover+'/'+b.capHomes+' · '+tr(names[13])+' × '+draft.m.filter((k,i)=>k===13&&b.active[i]).length)
  if(s.metro&&(layer===2||planning))list.push(L('Весь город','Citywide','Bütün şəhər')+' · '+tr('Вода')+' '+s.p+'/'+b.water+' · '+L('В жару','Heat','İstidə')+' '+(b.water-(b.heat?0:400)))
+ if(valid&&b.links)list.push(L('Заняты','Employed','İşləyir')+' '+actual.busy+' → '+b.busy+L(' · Приём по дороге ',' · Road access to care ',' · Yolla tibbi xidmət ')+(b.capHomes-b.links.missing)+'/'+b.capHomes)
  if(valid)list.push(tr('Казна')+' '+draft.c+' · '+tr('Баланс')+' '+sign(actual.net)+' → '+sign(b.net))
  $('readout').textContent=list.join('  |  ')
  draft.m.forEach((k,i)=>{
@@ -288,7 +294,67 @@ function local(){
  }
  guide.innerHTML=L(help,'<summary>City guide</summary>Pick a tool then a tile. Preview tests a change before Apply. Connect roads to the west entrance. A red dot means disconnected. Service range is 2, 4 or 6 grid steps by funding. Grow at 55 comfort, lose people below 45. Win in 24 months. Three months of debt ends the game. After victory expand south. Two stops serve roads up to two road steps away. Intake adds 1200 citywide water, heat removes 400 in months 5–7. A port by transit needs water to export.','<summary>Bələdçi</summary>Alət və xana seçin. Layihə ilə təsiri ödənişsiz yoxlayın. Yolları qərb girişinə qoşun. Qırmızı nöqtə əlaqəsiz binadır. Büdcəyə görə xidmət radiusu 2, 4 və ya 6 addımdır. Rahatlıq 55 olduqda artım, 45-dən aşağı köç olur. 24 aya qalib gəlin. Üç ay borc məğlubiyyətdir. Sonra cənuba genişlənin. İki dayanacaq iki yol addımına xidmət edir. Su qəbulu 1200 əlavə edir, 5–7-ci aylarda isti 400 azaldır. İxrac üçün limana xətt və su lazımdır.')
 }
-paint=()=>{original();preview();local()}
+function dispatch(m,r,h,capacity,workers){
+ const beds=m.map((k,i)=>k===6&&nearby(i).some(j=>r.has(j))?4:0)
+ const rows=h.map((home,n)=>{
+  const q=nearby(home).filter(j=>r.has(j)).map(j=>[j]),seen=new Set(q.flat())
+  const routes=new Map()
+  for(const path of q){
+   for(const j of nearby(path.at(-1))){
+    if(r.has(j)&&!seen.has(j)&&path.length<10){seen.add(j);q.push([...path,j])}
+    if((capacity[j]||beds[j])&&!routes.has(j))routes.set(j,path)
+   }
+  }
+  return {home,demand:Math.floor(workers/h.length)+Number(n<workers%h.length),filled:0,care:null,trips:[],routes}
+ })
+ let busy=0,missing=rows.length
+ const pairs=rows.flatMap(row=>Array.from(row.routes,([dest,path])=>({row,dest,path}))).sort((a,b)=>a.path.length-b.path.length)
+ for(const {row,dest,path} of pairs){
+  if(beds[dest]&&row.care===null&&path.length<=4){row.care={dest,path};beds[dest]--;missing--}
+  if(path.length>4&&path.filter(j=>m[j]===13).length<2)continue
+  const count=Math.min(capacity[dest],row.demand-row.filled)
+  if(count){row.trips.push({dest,path,count});capacity[dest]-=count;row.filled+=count;busy+=count}
+ }
+ return {rows,busy,missing,workers}
+}
+function qualifies(a,b){
+ return a.p>=1750&&b.south>=3&&b.links.rows.length-b.south>=3&&!b.links.missing&&b.busy*10>=9*b.links.workers&&a.c>=0&&b.net>=5&&!b.shortage
+}
+let focusHome=-1
+function network(){
+ const el=$('links')
+ el.hidden=!s.metro?.done||s.state==='region'
+ if(el.hidden)return
+ const title=L('Город коротких путей','Short trips city','Qısa yollar şəhəri')
+ const rules=L('Работа по кратчайшей дороге до 4 клеток, до 10 с двумя остановками на пути. Клиника принимает 4 жилые зоны в пределах 4 клеток дороги. Ближние заявки первыми. Нет пути — нет налога с работы. Выездная помощь стоит 4 за зону без приёма каждый месяц.','Jobs need up to 4 road tiles, or 10 with two stops on the shortest path. Clinics take 4 zones within 4 road tiles. Nearest first. No commute means no job tax. Mobile care costs 4 per uncovered zone monthly.','İşə ən qısa yol 4 yol xanası, iki dayanacaqla 10 ola bilər. Klinika 4 yol xanasında 4 zonaya baxır. Yaxınlar əvvəl gəlir. Yol yoxdursa iş vergisi yoxdur. Səyyar yardım hər açıq zona üçün ayda 4-dür.')
+ el.innerHTML='<h3>'+title+'</h3>'+rules
+ if(s.links===undefined){
+  if(live())add('links','join',L('Включить до конца партии','Enable for this game','Oyunun sonuna qədər aktiv et'),()=>{stop();s.links=0;save();paint()})
+  return
+ }
+ $('goal').textContent=L('Союз районов ✓ · Город коротких путей ','Regional union ✓ · Short trips city ','Rayonlar birliyi ✓ · Qısa yollar şəhəri ')+s.links+'/3'
+ const b=model(s),d=b.links,xy=i=>(i%8+1)+'×'+(1+(i>>3)),pct=Math.floor(100*b.busy/(d.workers||1))
+ el.innerHTML+='<p>'+L('Белый дом · жёлтый путь на работу · бирюзовый путь в клинику. Радиус комфорта считается отдельно.','White home · gold commute · teal clinic route. Comfort radius is separate.','Ağ ev · sarı iş yolu · firuzəyi klinika yolu. Rahatlıq radiusu ayrıdır.')+'</p>'
+ el.innerHTML+='<p style="color:#67ecd4">'+(s.links===3?'★ '+L('Цель достигнута','Goal reached','Məqsədə çatdınız'):L('Месяцы подряд','Consecutive months','Ardıcıl aylar')+' '+s.links+'/3')+'</p>'+
+ L('Жители','Residents','Əhali')+' '+s.p+'/1750 · '+L('Север / юг ≥3','North / south ≥3','Şimal / cənub ≥3')+' · '+(d.rows.length-b.south)+' / '+b.south+'<br>'+
+ L('Работают','Employed','İşləyir')+' '+pct+'% ≥90% · '+L('Без клиники','Unserved','Xidmətsiz')+' '+d.missing+' (−'+4*d.missing+')<br>'+
+ L('Вода без дефицита · баланс ≥5 без долга','No water shortage · balance ≥5, no debt','Su çatışmazlığı yoxdur · balans ≥5, borcsuz')+' '+(qualifies(s,b)?'✓':'○')+
+ '<p>'+L('Выберите дом для просмотра путей. Добавьте остановки или рабочие места рядом. Для выездных зон стройте клинику.','Select a home to trace trips. Add stops or nearby jobs. Build a clinic for uncovered homes.','Yollar üçün ev seçin. Dayanacaq və ya yaxın iş yeri əlavə edin. Xidmətsiz zonalara klinika tikin.')+'</p>'
+ for(const row of d.rows){
+  const i=row.home
+  add('links','trip'+i,xy(i)+' · '+row.filled+'/'+row.demand+' · ✚ '+(row.care?xy(row.care.dest):'—'),()=>{focusHome=focusHome===i?-1:i;paint();if(focusHome>=0)$('map').scrollIntoView({block:'center'})})
+  if(i===focusHome){
+   const trace=(j,color)=>$('m'+j).style.outline='3px solid '+color
+   for(let trip of [...row.trips,row.care].filter(Boolean)){
+    const care=trip===row.care
+    el.insertAdjacentHTML('beforeend','<div>'+(care?'✚':trip.count)+' → '+xy(trip.dest)+' · '+trip.path.length+' ▪</div>')
+    for(let j of [...trip.path,trip.dest])trace(j,care?'#63ffe9':'#ffce52')
+   }
+   trace(i,'white')
+  }
+ }
+}
+paint=()=>{original();preview();local();network()}
 function commitTile(i){
  stop()
  const draft=structuredClone(s)

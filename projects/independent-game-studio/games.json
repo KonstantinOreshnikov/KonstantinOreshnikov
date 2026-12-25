@@ -140,7 +140,7 @@
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
     },
-    {"id": "delta-city", "canonical_path": "projects/independent-game-studio/games/delta-city", "current_verified_release": null, "latest_development_candidate": "0.2.2", "source_path": "projects/independent-game-studio/games/delta-city/DeltaCity.html", "sha256": "797408a93f5807ee3dea75b558cbea320da5071883984a33bc0ea983857df8c2", "qa_status": "Offline Chromium PASS, physical devices untested"}
+    {"id": "delta-city", "canonical_path": "projects/independent-game-studio/games/delta-city", "current_verified_release": null, "latest_development_candidate": "0.3.0", "source_path": "projects/independent-game-studio/games/delta-city/DeltaCity.html", "sha256": "75dcaa86c0fcc6d5656a57f1125a3c1b00c6faf3eb821b89f3ec98c13ba61ad0", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }

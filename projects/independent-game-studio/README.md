@@ -61,3 +61,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Delta City 0.2.2
 
 [Подтверждение строительства и сохранение языка](games/delta-city/CHANGELOG.md). [QA](games/delta-city/STATUS.md). SHA-256 797408a93f5807ee3dea75b558cbea320da5071883984a33bc0ea983857df8c2
+
+## Delta City 0.3.0
+
+[Город коротких путей](games/delta-city/CHANGELOG.md). [QA](games/delta-city/STATUS.md). SHA-256 75dcaa86c0fcc6d5656a57f1125a3c1b00c6faf3eb821b89f3ec98c13ba61ad0
