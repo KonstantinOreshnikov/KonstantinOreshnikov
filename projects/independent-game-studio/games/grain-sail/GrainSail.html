@@ -28,6 +28,11 @@ footer{margin:11px 0}hr{width:100%;border:0;border-top:1px solid #35555a}
 @media(max-width:830px){article{grid-template-columns:1fr}#stock{grid-template-columns:repeat(5,1fr)}main{padding:8px}section,aside{padding:9px}#stock div{padding:5px;font-size:12px}#stock b{font-size:16px}button,select{padding:6px;font-size:13px}#stock{margin:7px 0}header{gap:9px}#tabs button{font-size:13px}#grid button{min-width:0}}
 main{max-width:1290px}body{background:linear-gradient(145deg,#123e43,#0b212b 65%)}#stock div{border-top:3px solid #68c5ad;background:#173b40}#stock div:nth-child(1),#stock div:nth-child(7){border-color:#ffcb6c}#stock b{color:#fff1c6;font: bold 22px Georgia}#map{box-shadow:0 0 0 2px #e8c078;border-radius:10px;overflow:hidden}#grid .picked{box-shadow:inset 0 0 0 2px #563315;border:3px solid #fffba9}#tabs button{font-size:15px}#manifest{display:grid;grid-template-columns:1fr 1fr;gap:6px}#manifest div{padding:9px;background:#22494c;border-radius:7px;font-weight:bold}#manifest .low{background:#663a36;color:#ffe0b7}#stock div,button{overflow-wrap:anywhere}#panel svg{display:block}#lang{margin-right:auto}
 @media(max-width:830px){main{padding:6px}section{padding:5px}article{grid-template-columns:minmax(0,1fr)}#stock{grid-template-columns:repeat(3,1fr);gap:3px}#stock div{display:flex;align-items:center;justify-content:space-between;font-size:13px;padding:5px 4px;border-radius:6px}#stock b{font-size:16px}#tabs button{font-size:13px}header nav{width:100%}header{gap:4px}#lang{margin:0}#workers{font-size:13px}#tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#inspect,#panel{gap:6px}#hint{font-size:14px}h2{font-size:18px}}
+/* The canvas caption starts at 57/80 of the tile. Keep all indicators above it. */
+#grid button,#grid button.picked,#grid button:hover,#grid button:focus-visible{position:relative;border:none;background:transparent;box-shadow:none;outline:none;appearance:none}
+#grid button:is(.picked,:hover,:focus-visible)::after{content:"";position:absolute;inset:1px 1px 32%;pointer-events:none;border:2px solid white;border-radius:7px;box-shadow:inset 0 0 0 1px #183631}
+#grid button.picked::after{border:3px solid #fff790;box-shadow:inset 0 0 0 2px #503123}
+#grid button:focus-visible::after{border-style:dashed}
 </style>
 <main>
 <header><h1>Grain <i>&amp;</i> Sail</h1><select id=lang aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><nav><strong id=date></strong><button id=day>+ День</button><button id=auto>▶ 1×</button><button id=fast>▶ 3×</button></nav></header>
@@ -209,7 +214,7 @@ function save(){
  try{
  let old=read(key),raw=JSON.stringify(s)
  if(old&&JSON.stringify(old)!==raw)localStorage.setItem(key+'.bak',JSON.stringify(old))
- localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2.1'
+ localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2.2'
  }catch{$('saved').textContent='Без локального сохранения'}
 }
 function log(a,t){a.log.unshift('День '+a.day+' · '+t);a.log.length=min(a.log.length,12)}
@@ -513,7 +518,16 @@ function local(){
  $('help').innerHTML=[guide,'Select a tile, then a building. Forest edge +2 wood, eastern floodplain +1 flax. Green dots mark workers. Each pair eats one bread daily, each four need one cloth every four days, rounded up. At 70 morale with spare beds a resident arrives every third day. Hunger or morale below 25 drives people away. Each three on shore pay one coin. Workshops and pier cost one daily. Three days in debt ends the game. Events pause time. Send two free crew by day 26. After winter, open Union. Keep one sailor free and sell surplus. Ice and fair arrive on union days 5 and 11.','Xana, sonra bina seçin. Meşə kənarı +2 odun, şərq çaylağı +1 kətan verir. Yaşıl nöqtə işçidir. Hər iki nəfərə gündə bir çörək, hər dörd nəfərə dörd gündə bir parça lazımdır. Say yuxarı yuvarlaqlaşır. Əhval 70 olduqda boş yer varsa hər üç gündə sakin gəlir. Aclıqda və ya əhval 25-dən aşağı olduqda sakin gedir. Sahildə hər üç nəfər bir sikkə ödəyir. Sex və liman gündə bir sikkə tələb edir. Üç gün borc məğlubiyyətdir. Hadisələr vaxtı saxlayır. 26-cı günədək iki boş işçi göndərin. Qışdan sonra Birliyi açın. Bir dənizçi saxlayın və artığı satın. Buz və yarmarka birliyin 5-ci və 11-ci günüdür.'][$('lang').selectedIndex]
 }
 render=()=>{original();local()}
-$('lang').onchange=render
+const languageKey='grain.sail.language'
+try{
+ const selected=localStorage.getItem(languageKey)
+ if(['RU','EN','AZ'].includes(selected))$('lang').value=selected
+}catch{}
+$('lang').onchange=()=>{
+ render()
+ try{localStorage.setItem(languageKey,$('lang').value)}
+ catch{$('saved').textContent=['Язык не сохранён','Language not saved','Dil saxlanmadı'][$('lang').selectedIndex]}
+}
 $('manual').addEventListener('click',local)
 
 save();render()

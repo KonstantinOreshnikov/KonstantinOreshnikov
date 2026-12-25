@@ -57,3 +57,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Grain & Sail 0.2.1
 
 [Изменения](games/grain-sail/CHANGELOG.md). [QA](games/grain-sail/STATUS.md). SHA-256 45e2060edc0de6108cf4ecf4af93809bcafd533d0f0c256e552366fba249196c
+
+## Grain & Sail 0.2.2
+
+[Выделение причала и сохранение языка](games/grain-sail/CHANGELOG.md). [QA](games/grain-sail/STATUS.md). SHA-256 d69ee653a2a74feacd0be94477c5940b0195d8b3f5fed55faa4553ad40895eb6
