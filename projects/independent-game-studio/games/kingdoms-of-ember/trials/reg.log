@@ -1,0 +1,36 @@
+133.0.6943.0 KingdomsOfEmber_v1.0.html
+133.0.6943.0 KingdomsOfEmber_v1.1.html
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+capture, recruit, turn and restart PASS
+0 easy ['lose', 20, 5]
+0 normal ['lose', 25, 15]
+0 hard ['lose', 28, 13]
+1 easy ['lose', 44, 33]
+1 normal ['win', 42, 51]
+1 hard ['win', 14, 13]
+2 easy ['lose', 22, 15]
+2 normal ['lose', 27, 16]
+2 hard ['lose', 24, 13]
+3 easy ['lose', 32, 25]
+3 normal ['win', 29, 31]
+3 hard ['lose', 34, 23]
+4 easy ['win', 5, 0]
+4 normal ['win', 5, 0]
+4 hard ['win', 5, 0]
+5 easy ['win', 9, 8]
+5 normal ['lose', 9, 6]
+5 hard ['lose', 9, 6]
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+migration and campaign PASS
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+133.0.6943.0 KingdomsOfEmber_v1.4-rc1.html
+[[3, 1], None]
+[[4, 2], None]
+[[5, 4], 'win']
+UI defeat [4, 3]
+ru [390, 640]
+en [390, 640]
+az [390, 640]
+campaign and retry PASS

@@ -31,6 +31,7 @@ TERR.marsh={cost:3,def:6};
 function frontier(){
  const delta=G.scenario===4;
  if(delta)G.points=[0,0];
+ if(!delta)addUnit('wyvern',11,2,1,true);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    let tile='grass';
    if(delta){
@@ -40,12 +41,13 @@ function frontier(){
    }else{
      if([6,7,8].includes(x))tile=[3,7].includes(y)?'road':'mountain';
      if(x===5||x===9)tile=y===3||y===7?'hill':'forest';
+     if(y===4&&(x===7||x===8))tile='hill';
      if(y>8&&x<6)tile='marsh';
    }
    G.map[idx(x,y)]=tile;
  }
  G.buildings=G.buildings.slice(0,2);
- for(const [x,y,type] of delta?[[7,2,'town'],[7,5,'town'],[9,9,'town']]:[[5,3,'castle'],[5,7,'town'],[9,7,'castle']]){
+ for(const [x,y,type] of delta?[[7,2,'town'],[7,5,'town'],[9,8,'town']]:[[5,3,'castle'],[5,7,'town'],[9,7,'castle']]){
    G.buildings.push({x,y,type,owner:-1,hp:100});
    G.map[idx(x,y)]='grass';
  }
@@ -85,7 +87,98 @@ function income(side){return G.buildings.filter(b=>b.owner===side).reduce((s,b)=
 if(G.scenario>=4)checkFinish();return true;}
 function endTurn(){if(!G||lock)return;if(G.result)return endModal(G.result);let remain=G.units.some(u=>u.owner===0&&!u.acted);if(remain){modal(tr('endTurn'),tr('endTurnConfirm'),[[tr('yesEnd'),()=>{closeModal();performTurn()}],[tr('noEnd'),closeModal]]);}else performTurn();}
 function performTurn(){if(lock)return;lock=true;selected=null;moves={};startSide(1);render();const stateAtTurn=G;setTimeout(()=>{if(!G||G!==stateAtTurn||G.result){lock=false;return}aiTurn();if(!G.result)startSide(0);lock=false;save();render();},120);}
+// Reverse movement costs to the objective. Mountains split the two passes.
+// Occupancy is resolved by getMoves on the current turn, not treated as permanent.
+function frontierDistance(unit,goal){
+ const costs=Array(W*H).fill(Infinity), queue=[goal];
+ costs[idx(goal.x,goal.y)]=0;
+ for(let i=0;i<queue.length;i++){
+  const p=queue[i],step=canStep(unit,p.x,p.y);
+  if(step>=99)continue;
+  const cost=costs[idx(p.x,p.y)]+step;
+  for(const [x,y] of neighbors(p.x,p.y)){
+   const k=idx(x,y);
+   if(cost<costs[k]){costs[k]=cost;queue.push({x,y})}
+  }
+ }
+ return p=>costs[idx(p.x,p.y)];
+}
+function frontierOrders(side){
+ const delta=G.scenario===4;
+ const targets=G.buildings.filter(b=>delta?b.type==='town':b.x===5&&b.y===3);
+ const critical=p=>targets.some(b=>!dist(p,b));
+ const focus=delta?targets.find(b=>b.y===5):targets[0];
+ if(!focus)return;
+ const enemy=()=>G.units.filter(v=>v.owner!==side);
+ const own=()=>G.units.filter(v=>v.owner===side);
+ const danger=threatMap(1-side);
+ const cache=new Map();
+ const route=(u,b)=>{
+  const key=u.type+':'+idx(b.x,b.y);
+  if(!cache.has(key))cache.set(key,frontierDistance(u,b));
+  return cache.get(key);
+ };
+ // Let artillery and ranged units clear occupied sites before capturers arrive.
+ const priority=u=>u.type==='medic'?4:UT[u.type].max>1?0:UT[u.type].cap?2:1;
+ const army=own().sort((a,b)=>priority(a)-priority(b));
+ for(const u of army){
+  if(G.result)break;
+  if(u.acted||!byID(u.id))continue;
+  const stats=UT[u.type],foes=enemy(),friends=own();
+  const sites=G.buildings.filter(b=>b.owner!==side&&b.type!=='ruins');
+  const home=G.buildings.find(b=>b.owner===side&&b.type==='keep');
+  const invaders=foes.filter(v=>home&&UT[v.type].cap&&dist(v,home)<=UT[v.type].mov+1);
+  const guard=invaders.length&&dist(u,home)<=4&&!critical(u);
+  const goal=guard?home:focus;
+  const path=route(u,goal);
+  const options=[u,...Object.keys(getMoves(u)).map(k=>({...u,x:k%W,y:Math.floor(k/W),hasMoved:true}))];
+  let best=null;
+  for(const p of options){
+   const b=buildingAt(p.x,p.y),gap=path(p);
+   const cover=TERR[cell(p.x,p.y)].def+(b?BUILD[b.type].def:0);
+   let score=-Math.min(gap,60)*11+cover*.32;
+   if(critical(p)&&b.owner===side)score+=b===focus?58:8;
+   if(guard&&gap===0)score+=60;
+   if(!stats.cap&&critical(p)&&b.owner!==side)score-=180;
+   if(stats.cap)for(const site of sites.filter(critical)){
+    score=Math.max(score,-route(u,site)(p)*11+(site===focus?0:-26));
+   }
+   if(danger.has(idx(p.x,p.y))){
+    const exposed=foes.filter(v=>dist(p,v)>=UT[v.type].min&&dist(p,v)<=UT[v.type].max);
+    score-=p.hp<45?15:3;
+    if(exposed.reduce((s,v)=>s+damageCalc(v,p),0)>=p.hp)score-=45;
+   }
+   if(stats.max>1&&foes.some(v=>dist(p,v)<stats.min))score-=22;
+   let action=null,bonus=0;
+   if(stats.cap&&b&&sites.includes(b)){
+    bonus=b.type==='keep'?2000:critical(p)?420:48;
+    action=()=>captureUnit(u);
+   }else{
+    for(const v of foes)if(attackPossible(p,v)){
+     const hit=damageCalc(p,v),kill=hit>=v.hp,back=kill?0:counterDamage(v,p);
+     const value=Math.min(hit,v.hp)*1.45-back*.85+(kill?65:0)+(critical(v)?78:0)
+       +(invaders.includes(v)?65:0)+(v.type==='medic'?12:0)-(back>=p.hp?80:0);
+     if(value>bonus){bonus=value;action=()=>resolveAttack(u,v)}
+    }
+    if(u.type==='medic')for(const v of friends){
+     if(v===u||dist(p,v)!==1||v.hp>=UT[v.type].hp)continue;
+     const value=3*Math.min(30,UT[v.type].hp-v.hp)+(critical(v)?80:0);
+     if(value>bonus){bonus=value;action=()=>heal(u,v)}
+    }
+   }
+   score+=bonus;
+   if(!best||score>best.score)best={p,score,action};
+  }
+  if(best.p!==u)moveUnit(u,best.p.x,best.p.y);
+  if(best.action)best.action();
+  else{
+   const siege=sites.find(b=>canSiege(u,b));
+   if(siege)siegeBuilding(u,siege);else u.acted=true;
+  }
+ }
+}
 function aiTurn(side=1){if(!G||G.result||G.side!==side)return false;const rival=1-side;
+if(G.scenario>=4)frontierOrders(side);else {
 const worth={medic:15,scout:13,king:22,mage:15,catapult:17,wyvern:21,archer:13,rider:13,spear:11,engineer:9,golem:15,soldier:10,wisp:12};
 const attackScore=(u,v)=>{const dealt=damageCalc(u,v),back=dealt>=v.hp?0:counterDamage(v,u);return dealt*3-back*1.7+(dealt>=v.hp?110+worth[v.type]:0)+(v.type==='king'?38:0)+(u.hp<=back? -90:0);};
 const bestAttack=u=>G.units.filter(v=>v.owner===rival&&attackPossible(u,v)).sort((a,b)=>attackScore(u,b)-attackScore(u,a))[0];
@@ -103,6 +196,7 @@ if(u.type==='medic'&&heal(u,G.units.filter(v=>v.owner===side&&dist(u,v)===1&&v.h
 target=bestAttack(u);if(target){resolveAttack(u,target);continue;}
 const siege=G.buildings.filter(b=>canSiege(u,b)).sort((a,b)=>(BUILD[b.type].income-BUILD[a.type].income))[0];if(siege){siegeBuilding(u,siege);continue;}
 u.acted=true;
+}
 }
 const castles=G.buildings.filter(b=>b.owner===side&&['castle','keep'].includes(b.type));for(const b of castles){if(G.result||G.units.filter(u=>u.owner===side).length>=14)break;const army=G.units.filter(u=>u.owner===side);const capturers=army.filter(u=>UT[u.type].cap).length;const pool=G.difficulty==='easy'?['soldier','archer','spear']:['soldier','spear','archer','rider','mage','catapult','engineer','golem','wisp','wyvern'];const candidates=pool.filter(t=>G.gold[side]>=UT[t].cost);if(!candidates.length)continue;const desired=G.difficulty==='hard'?Math.min(3,Math.floor(G.turn/3)):2;let pick=(capturers<desired&&candidates.includes('soldier'))?'soldier':null;if(!pick){const scoreType=t=>{let q={soldier:12,spear:11,archer:13,rider:14,mage:13,catapult:11,engineer:7,golem:10,wisp:8,wyvern:10}[t];if(t==='archer'&&!army.some(v=>v.type==='archer'))q+=5;if(t==='rider'&&G.turn<=4)q+=4;if(t==='catapult'&&G.turn<4)q-=6;if(t==='catapult'&&G.turn>=7&&!army.some(v=>v.type==='catapult'))q+=16;if(t==='mage'&&G.turn>=5&&!army.some(v=>v.type==='mage'))q+=7;if(t==='archer'&&army.filter(v=>v.type==='archer').length>=3)q-=13;if(t==='soldier'&&army.filter(v=>v.type==='soldier').length>=4)q-=6;if(t==='engineer'&&!G.buildings.some(v=>v.owner===side&&v.hp<100))q-=5;return q+((G.difficulty==='easy')?aiRng()*12:(G.difficulty==='normal')?aiRng()*5:0)-UT[t].cost*.004;};candidates.sort((a,b)=>scoreType(b)-scoreType(a));pick=candidates[0];}recruit(pick,b,side);}return true;}
 function checkFinish(){if(G.result)return;const a=G.units.filter(u=>u.owner===0),e=G.units.filter(u=>u.owner===1);const ownKeeps=G.buildings.filter(b=>b.type==='keep'&&b.owner===0),enemyKeeps=G.buildings.filter(b=>b.type==='keep'&&b.owner===1);let result=null;if(!enemyKeeps.length||(!e.length&&!G.buildings.some(b=>b.owner===1&&['keep','castle'].includes(b.type))))result='win';else if(!ownKeeps.length||(!a.length&&!G.buildings.some(b=>b.owner===0&&['keep','castle'].includes(b.type))))result='lose';if(!result&&G.scenario===4)result=G.points[0]>=5?'win':G.points[1]>=5?'lose':null;

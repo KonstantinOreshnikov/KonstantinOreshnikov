@@ -1,0 +1,20 @@
+before-mobile  {'x': 16, 'y': 399, 'width': 343, 'height': 257.25} 375 []
+before-desktop  {'x': 29, 'y': 200, 'width': 1024, 'height': 768} 1280 []
+after-mobile  {'x': 5, 'y': 170.78125, 'width': 640, 'height': 480} 375 []
+after-mobile -delta {'x': 5, 'y': 170.78125, 'width': 640, 'height': 480} 375 []
+after-mobile -fit {'x': 5, 'y': 170.78125, 'width': 365, 'height': 273.75} 375 []
+after-mobile hired [660, 790]
+after-mobile turn 4 [3, 4, 6, 4, 7, 4, 105] 77
+after-mobile -combat {'x': 5, 'y': 170.78125, 'width': 365, 'height': 273.75} 375 []
+after-desktop  {'x': 29, 'y': 170, 'width': 862, 'height': 646.5} 1280 []
+after-desktop -delta {'x': 29, 'y': 170, 'width': 862, 'height': 646.5} 1280 []
+after-desktop hired [660, 790]
+after-desktop turn 4 [3, 4, 6, 4, 7, 4, 105] 77
+after-desktop -combat {'x': 29, 'y': 170, 'width': 862, 'height': 646.5} 1280 []
+v1.2 migration + restart + Delta capture
+4 easy [['win', 5, [5, 4], None], ['win', 5, [5, 4], None]]
+4 normal [['win', 5, [5, 4], None], ['win', 5, [5, 4], None]]
+4 hard [['win', 5, [5, 4], None], ['win', 5, [5, 4], None]]
+5 easy [['win', 9, None, 0], ['lose', 9, None, 1]]
+5 normal [['lose', 9, None, 1], ['lose', 9, None, 1]]
+5 hard [['lose', 9, None, 1], ['lose', 9, None, 1]]

@@ -1,3 +1,7 @@
+## 1.4 RC1 · Frontier tactics
+
+New tactical orders for chapters 5–6, southern Delta approach and Last Pass siege deployment. [Paired trials, migration and limitations](FRONTIER_RC1.md).
+
 ## 1.3.1 · Campaign journal
 
 Render opening and event history in RU, EN and AZ on switch and reload. Preserve legacy strings. [QA](JOURNAL.md).

@@ -51,7 +51,7 @@ with sync_playwright() as pw:
    saves.append(json.loads(dl.value.path().read_bytes()))
    p.close()
   ctx.close();ctx=b.new_context(offline=True,viewport=dict(width=w,height=h),has_touch=w==375,is_mobile=w==375)
-  openpage('1.3.1')
+  openpage('1.4-rc1')
   for l,title in zip(locales,titles):
    switch(l);assert rows()==[title]
   for i,s in enumerate(saves):
@@ -70,7 +70,7 @@ with sync_playwright() as pw:
    switch(l)
    expected=rows()
    assert expected[-1]==titles[locales.index(l)] and not any(' · ' in r and r.startswith(('Original','Оригинал','Orijinal')) for r in expected)
-   p.close();openpage('1.3.1')
+   p.close();openpage('1.4-rc1')
    assert p.evaluate('G')==state and rows()==expected and p.locator('#lang').input_value()==l
    p.locator('#log').screenshot(path=f'{w}-{l}.png')
    print(w,l,'reopened',len(expected),expected[:2])

@@ -4,7 +4,7 @@ import os
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM'])
  p=b.new_page(offline=True)
- p.goto((Path(__file__).resolve().parents[1]/'dist/KingdomsOfEmber_v1.3.1.html').as_uri())
+ p.goto((Path(__file__).resolve().parents[1]/'dist/KingdomsOfEmber_v1.4-rc1.html').as_uri())
  fixtures={}
  for l in ('ru','en','az'):
   p.select_option('#lang',l)

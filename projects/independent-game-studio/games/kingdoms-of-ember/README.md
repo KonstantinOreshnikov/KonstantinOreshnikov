@@ -1,3 +1,7 @@
+# Kingdoms of Ember 1.4 RC1
+
+Open dist/KingdomsOfEmber_v1.4-rc1.html. [Tactics, paired controls and manual review](docs/FRONTIER_RC1.md).
+
 # Kingdoms of Ember 1.3.1
 
 Open dist/KingdomsOfEmber_v1.3.1.html. [Journal patch and tests](docs/JOURNAL.md).
