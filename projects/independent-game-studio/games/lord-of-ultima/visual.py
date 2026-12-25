@@ -64,7 +64,7 @@ with sync_playwright() as pw:
             return data
         old=run(os.environ['AMBER_020'],'before')
         new=run('index.html','after')
-        assert json.loads(old)==json.loads(new)
+        assert dict(json.loads(old),version=3,pacts=[dict(city=None,trust=0,trip=None)]*4)==json.loads(new)
         p=b.new_page(offline=True,viewport=dict(width=width,height=height),has_touch=phone,is_mobile=phone)
         p.goto(Path('index.html').resolve().as_uri())
         p.locator('#setup button').first.click()

@@ -4,7 +4,7 @@
     name="viewport"
     content="width=device-width,initial-scale=1"
   />
-  <title>Янтарный рубеж · 0.2.1</title>
+  <title>Amber Frontier · 0.3.0</title>
   <style>
 *{box-sizing:border-box}body{margin:0;background:#132929;color:#f6e5b8;font:15px/1.4 Georgia,serif;--gold:#d7ac65}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 25%,#385f52,#0b2023)}
@@ -90,7 +90,10 @@ footer{padding-bottom:14px}
 .work svg{width:40px;height:40px}
 @media(min-width:951px){#left .work{grid-template-columns:1fr 1fr}#left:has(.work){padding:10px 12px}.work button{min-height:58px}.work svg{height:34px}}
 @media(max-width:950px){.work button{min-height:68px}#left>button,#right>button{min-width:40px}#choice button{max-width:128px}#choice{font-size:13px}#choice h3{font-size:15px}}
-  </style>
+  .council aside button{display:block;width:100%;min-height:44px;margin:6px 0}
+.council aside em{color:#813d20}
+@media(max-width:950px){.council #right{order:0}.council #left{order:1}.council #map{height:255px}}
+</style>
   <header id="hud"></header>
   <nav id="nav"></nav>
   <main>
@@ -222,7 +225,7 @@ footer{padding-bottom:14px}
     }
     function fresh(seed, mode, title) {
       return {
-        version: 2,
+        version: 3, pacts:partners.map(emptyPact),
         cargo: [],
         seed,
         mode,
@@ -276,6 +279,10 @@ footer{padding-bottom:14px}
       c.cells.forEach((b, i) => {
         if (b?.t > 0 && b.t <= 4) a[b.t - 1] += output(c, i);
       });
+      if(c.focus!=null&&level(c,c.focus+1)&&lord(c).gold>=2){
+        a[c.focus]+=40;a[4]-=2
+      }
+      if(charter(c))a[4]+=8
       return a;
     }
     function change(c, v, sign = 1) {
@@ -542,7 +549,7 @@ footer{padding-bottom:14px}
       )
         return "Выберите свой город";
       if (c.r[r] < 200) return "Мало запасов";
-      if (world.cargo.some((m) => m.from === c.id)) return "Караван в пути";
+      if (exporting(c)||world.cargo.some((m) => m.from === c.id)) return "Караван в пути";
       c.r[r] -= 200;
       world.cargo.push({
         from: c.id,
@@ -634,6 +641,115 @@ footer{padding-bottom:14px}
         "На кнопках видны запасы получателя.";
     }
 
+    // A settlement's active partner is a city, not a faction-wide inventory.
+    const partners = [
+      {id:34, name:"Линд", r:0}, {id:62, name:"Брек", r:1},
+      {id:143, name:"Вейр", r:2}, {id:176, name:"Орин", r:3}
+    ]
+    const emptyPact=()=>({city:null,trust:0,trip:null})
+    const bindings=c=>world.pacts.find(p=>p.city===c.id)
+    const exporting=c=>!!bindings(c)?.trip
+    const charter=c=>c.owner===0 && bindings(c)?.trust===2
+    const banners=()=>new Set(cities(0).filter(charter).map(c=>coast(c.id))).size
+
+    function leagueAction(c,idx,kind,preview=false){
+      const d=partners[idx],p=world.pacts[idx]
+      if(world.end||!d||c?.owner!==0||!['focus','gift','sign','cash','leave'].includes(kind))return "Недоступно"
+      if(coast(c.id)!==coast(d.id))return "Нужен город на этом берегу"
+      if(p.city!==null&&p.city!==c.id)return "Уже есть партнёр"
+      if(bindings(c)&&bindings(c)!==p)return "Сначала расторгните договор"
+      if(p.trip||world.cargo.some(m=>m.from===c.id))return "Караван в пути"
+      if(kind==='focus'){
+        if(c.focus===d.r)return "Специализация выбрана"
+        if(!level(c,d.r+1))return "Постройте здание · "+names[d.r+1]
+        if(lord(c).gold<80)return "Нужно ещё "+details([0,0,0,0,80-lord(c).gold])
+        if(!preview){lord(c).gold-=80;c.focus=d.r;report(c.title+" · Специализация · "+resources[d.r])}
+        return ""
+      }
+      if(kind==='leave'){
+        if(!p.trust)return "Недоступно"
+        if(!preview){world.pacts[idx]=emptyPact();report(c.title+" · "+d.name+" · Доверие 0/2")}
+        return ""
+      }
+      if(c.focus!==d.r||!level(c,d.r+1))return "Нужна специализация · "+resources[d.r]
+      if(p.trust!==(kind==='gift'?0:1))return "Недоступно"
+      const amount=kind==='gift'?200:350
+      if(c.r[d.r]<amount)return "Нужно ещё "+resources[d.r]+" "+(amount-c.r[d.r])
+      if(kind==='sign'&&lord(c).gold<90)return "Нужно ещё "+resources[4]+" "+(90-lord(c).gold)
+      if(!preview){
+        c.r[d.r]-=amount
+        if(kind==='sign')lord(c).gold-=90
+        p.city=c.id
+        p.trip={kind,eta:Math.ceil(route(c.id,d.id)/2)}
+        report(c.title+" → "+d.name+" · "+resources[d.r]+" −"+amount)
+      }
+      return ""
+    }
+    function settlePacts(){
+      world.pacts.forEach((p,i)=>{
+        if(p.city===null)return
+        const c=at(p.city),name=partners[i].name
+        if(!c||c.owner!==0){
+          world.pacts[i]=emptyPact()
+          report(name+" · Доверие 0/2")
+          return
+        }
+        if(!p.trip||--p.trip.eta>0)return
+        if(p.trip.kind==='cash'){
+          lord(c).gold+=220;world.pacts[i]=emptyPact()
+          report(name+" · Золото +220 · Доверие 0/2")
+        }else{
+          p.trip=null;p.trust++
+          report(name+" · Доверие "+p.trust+"/2")
+        }
+      })
+    }
+    function ratify(preview=false){
+      if(world.end)return "Недоступно"
+      if(banners()!==2)return "Нужны оба берега"
+      if(world.players[0].gold<400)return "Нужно ещё Золото "+(400-world.players[0].gold)
+      if(!preview){
+        world.players[0].gold-=400;world.leagueWin=true;world.end="Победа"
+        report("Торговая победа · Золото −400")
+      }
+      return ""
+    }
+    function openLeague(i){
+      view=4;target=partners[i].id;render()
+    }
+    function council(c){
+      const idx=partners.findIndex(d=>d.id===target),d=partners[idx],p=world.pacts[idx]
+      const timer=Math.ceil(route(c.id,d.id)/2)
+      const option=(kind,caption)=>{
+        const why=leagueAction(c,idx,kind,true)
+        return why?'<p>'+caption+'<br><em>'+why+'</em></p>':btn(caption,"act(leagueAction(here(),"+idx+",'"+kind+"'))")
+      }
+      $("left").innerHTML='<h3>Свободные города</h3>'+partners.map((town,i)=>{
+        const pact=world.pacts[i]
+        return btn(town.name+" · "+resources[town.r]+" · "+pact.trust+"/2","openLeague("+i+")",idx===i)
+      }).join("")+'<h3>Торговая победа · '+banners()+'/2</h3>Доведите доверие до 2 на каждом берегу. Затем заплатите 400 золотых. Осада остаётся доступна.<p>'+
+        (ratify(true)||btn("Основать лигу · 400","act(ratify())"))+'</p><p>Один партнёр на город. Поставки занимают караван.</p>'
+      const same=coast(c.id)===coast(d.id)
+      let panel='<h3>'+d.name+' · '+(coast(d.id)?"Восток":"Запад")+'</h3><b>Доверие '+p.trust+'/2</b> · '+resources[d.r]+'<p>Из города '+esc(c.title)+'</p>'
+      if(p.city!==null&&p.city!==c.id)panel+=btn(esc(at(p.city).title),"cityId="+p.city+";draft=zeros();render()")
+      else if(!same){
+        panel+="Нужен город на этом берегу<br>"
+        for(const town of cities(0).filter(a=>coast(a.id)===coast(d.id)))panel+=btn(esc(town.title),"cityId="+town.id+";draft=zeros();render()")
+      }else if(p.trip)panel+="Караван в пути · "+p.trip.eta+" ч"
+      else{
+        panel+='<p>Специализация · '+resources[d.r]+' +40/ч · Золото −2/ч</p>'
+        if(c.focus!==d.r)panel+=option('focus',"Выбрать · 80")
+        else if(!level(c,d.r+1))panel+="Постройте здание · "+names[d.r+1]
+        else if(p.trust===2)panel+="Договор · Золото +8/ч"
+        else{
+          panel+="Путь · "+timer+" ч<p>"+resources[d.r]+" "+c.r[d.r]+"</p>"
+          if(!p.trust)panel+=option('gift',"Дар · 200 → 1/2")
+          else panel+=option('sign',"Договор · 350 + 90 золота → 2/2")+"<p>Золото +8/ч</p>"+option('cash',"Продать 350 → 220 золота · 0/2")
+        }
+        if(p.trust)panel+="<hr>"+option('leave',"Расторгнуть · 0/2")
+      }
+      $("right").innerHTML=panel
+    }
     function bot() {
       let c = cities(1)[0],
         p = lord(c),
@@ -743,6 +859,7 @@ footer{padding-bottom:14px}
           if (world.end) break;
         }
       if (!world.end) {
+        settlePacts();
         deliver();
         bot();
       }
@@ -833,7 +950,7 @@ footer{padding-bottom:14px}
           .replaceAll("<", "&lt;")
           .replaceAll(">", "&gt;"),
       loc = (i) =>
-        at(i)?.title ||
+        at(i)?.title || partners.find(d=>d.id===i)?.name ||
         ([49, 140].includes(i) ? "⚓ Переправа через пролив" : "") ||
         (sites.includes(i)
           ? "Участок"
@@ -983,9 +1100,9 @@ footer{padding-bottom:14px}
       const pos=i=>[X+((i%n)-Math.floor(i/n))*w/2,Y+(i%n+Math.floor(i/n)-n+1)*h/2]
       $("grid").innerHTML=range(n*n).map(j=>{
         const i=j+(view&&target>=100?100:0),[x,y]=pos(j),d=view?at(i):null,b=c.cells[i],job=!view&&c.q.find(a=>a.i===i),
-          rand=(i*137+world.seed*19)%113,port=i===49||i===140,
-          t=!view?(job?.t??b?.t):d?0:empty(i)?-6:openRaid(i)?-5:i===54?14:port||j===0||j===99?null:rand<29?-1:rand<44?-2:null,
-          label=!view?(job?"⌛":t>=0?b.l:""):d?(d.owner?"Враг":"Наш"):empty(i)?"Форт":openRaid(i)?guard(i):i===54?"Храм":port?"⚓":"",
+          rand=(i*137+world.seed*19)%113,port=i===49||i===140,neutral=view&&partners.find(a=>a.id===i),
+          t=!view?(job?.t??b?.t):neutral?11:d?0:empty(i)?-6:openRaid(i)?-5:i===54?14:port||j===0||j===99?null:rand<29?-1:rand<44?-2:null,
+          label=!view?(job?"⌛":t>=0?b.l:""):neutral?neutral.name:d?(d.owner?"Враг":"Наш"):empty(i)?"Форт":openRaid(i)?guard(i):i===54?"Храм":port?"⚓":"",
           selected=i===focus
         return '<button aria-label="'+coord(i,n)+'" aria-pressed="'+selected+'" class="cell '+(selected?'chosen ':'')+(picks.includes(i)?'pick ':'')+(view&&!label?(j===0||j===99?'sea ':'wild '):'')+(d?(d.owner?'enemy':'ours'):job?'pending':openRaid(i)&&view?'den':'')+'" style="left:'+x+'px;top:'+y+'px;z-index:'+Math.round(y)+'" onmouseenter="hover('+i+')" onclick="selectTile('+i+')">'+(t!=null?art(t,view?1:b?.l,d?.owner):'')+'</button>'+(label?'<i class="mark '+(d?(d.owner?'foe':'ally'):openRaid(i)&&view?'foe':'')+'" style="left:'+x+'px;top:'+(y+h*.31)+'px">'+label+'</i>':'')+(selected?'<svg class="ring" style="left:'+x+'px;top:'+y+'px" viewBox="0 0 100 64"><path fill="none" stroke="#fff8ce" stroke-width="3" d="M17 22L2 32 17 42M83 22L98 32 83 42M36 54L50 63 64 54M36 10L50 1 64 10"/><path fill="#ffd55b" stroke="#744421" d="M42 -17H58L50 -4Z"/></svg>':'')
       }).join("")
@@ -1001,6 +1118,8 @@ footer{padding-bottom:14px}
     }
     function selectTile(i) {
       if (view) {
+        const idx=partners.findIndex(a=>a.id===i)
+        if(idx>=0){openLeague(idx);return}
         if (view === 3 && at(i)?.owner === 0) {
           cityId = i;
           draft = zeros();
@@ -1290,6 +1409,7 @@ footer{padding-bottom:14px}
         speed = 0;
         view = 2;
       }
+      document.body.classList.toggle("council",view===4);
       let v = rates(c);
       v[4] = cities(c.owner).reduce((sum, d) => sum + rates(d)[4], 0);
       $("hud").innerHTML =
@@ -1330,7 +1450,7 @@ footer{padding-bottom:14px}
           .join("") +
         btn("Карта и армия", "view=1;render()", view === 1) +
         btn("Торговля", "view=3;render()", view === 3) +
-        btn("Летопись", "view=2;render()", view === 2) +
+        btn("Лига","openLeague(coast(cityId)*2)",view===4)+btn("Летопись", "view=2;render()", view === 2) +
         '<div class="time">'+
         [0, 1, 4, 10]
           .map((x) =>
@@ -1340,7 +1460,7 @@ footer{padding-bottom:14px}
       let picks = view ? [] : options(c, type);
       draw(c, view ? sites.filter(empty) : picks.map((r) => r.i));
       if (!view) building(c, picks);
-      else if (view === 3) exchange(c);
+      else if(view===4)council(c); else if (view === 3) exchange(c);
       else if (view === 1) region(c);
       else {
         $("left").innerHTML =
@@ -1370,7 +1490,7 @@ footer{padding-bottom:14px}
         $("right").innerHTML =
           "<h2>" +
           world.end +
-          "</h2>Столица захвачена · " +
+          (world.leagueWin?"</h2>Торговая победа · ":"</h2>Столица захвачена · ") +
           world.h +
           " ч · слава " +
           p.fame +
@@ -1384,7 +1504,7 @@ footer{padding-bottom:14px}
         (v[3] < 0 ? "⚠ Дефицит еды · " : "") +
         (notice || "Автосохранение · 1 ч = 10 с");
       try {
-        localStorage.setItem("amber2", JSON.stringify(world));
+        localStorage.setItem("amber3", JSON.stringify(world));
       } catch {
         $("msg").textContent = "Сохраните JSON вручную";
       }
@@ -1443,10 +1563,21 @@ footer{padding-bottom:14px}
           );
       }
       ensure(
-        w.version === 2 &&
+        w.version === 3 &&
           Array.isArray(w.cargo) &&
           new Set(w.cargo.map((m) => m.from)).size === w.cargo.length,
       );
+      ensure(Array.isArray(w.pacts)&&w.pacts.length===partners.length)
+      const assigned=new Set()
+      for(const [i,p] of w.pacts.entries()){
+        ensure([0,1,2].includes(p.trust))
+        if(p.city===null){ensure(!p.trust&&!p.trip);continue}
+        ensure(!assigned.has(p.city)&&w.cities.some(c=>c.id===p.city&&c.focus===partners[i].r&&coast(c.id)===coast(partners[i].id)))
+        assigned.add(p.city)
+        if(p.trip)ensure(nat(p.trip.eta)&&p.trip.eta>0&&(p.trust===0?p.trip.kind==='gift':p.trust===1&&['cash','sign'].includes(p.trip.kind))&&!w.cargo.some(m=>m.from===p.city))
+        else ensure(p.trust>0)
+      }
+      for(const c of w.cities)ensure(c.focus==null||[0,1,2,3].includes(c.focus))
       for (let m of w.cargo)
         ensure(
           [0, 1].includes(m.owner) &&
@@ -1472,9 +1603,10 @@ footer{padding-bottom:14px}
     }
     function load(w) {
       if (w?.version === 1) w = { ...w, version: 2, cargo: [] };
+      if(w?.version===2)w={...w,version:3,pacts:partners.map(emptyPact)}
       validate(w);
       if (
-        w.version !== 2 ||
+        w.version !== 3 ||
         !Array.isArray(w.cities) ||
         !w.cities.some((c) => c.id === 22) ||
         !w.cities.some((c) => c.id === 77) ||
@@ -1720,6 +1852,32 @@ footer{padding-bottom:14px}
 По 200 за рейс. Один караван на город.|200 per trip. One caravan per city.|Hər səfərdə 200. Hər şəhərə bir karvan.
 Нужен второй город|Found a second city first|İkinci şəhər lazımdır
 На кнопках видны запасы получателя.|Buttons show the recipient’s stock.|Düymələr alıcının ehtiyatlarını göstərir.
+Лига|League|Liqa
+Линд|Lind|Lind
+Брек|Breck|Brek
+Вейр|Weir|Veyr
+Орин|Orin|Orin
+Недоступно|Unavailable|Əlçatan deyil
+Нужен город на этом берегу|You need a city on this shore|Bu sahildə şəhər lazımdır
+Уже есть партнёр|Already partnered|Artıq tərəfdaş var
+Сначала расторгните договор|End the current pact first|Əvvəl mövcud müqaviləni ləğv edin
+Специализация выбрана|Specialty selected|İxtisas seçildi
+Постройте здание|Build first|Əvvəl tikin
+Нужна специализация|Specialty required|İxtisas lazımdır
+Специализация|Specialty|İxtisas
+Доверие|Trust|Etimad
+Нужны оба берега|Both shores required|Hər iki sahil lazımdır
+Торговая победа|Trade victory|Ticarət qələbəsi
+Свободные города|Free cities|Azad şəhərlər
+Доведите доверие до 2 на каждом берегу. Затем заплатите 400 золотых. Осада остаётся доступна.|Reach trust 2 with one town on each shore. Pay 400 gold to win. Siege remains available.|Hər sahildə bir şəhərlə etimadı 2-yə çatdırın. Qələbə üçün 400 qızıl ödəyin. Mühasirə də mümkündür.
+Основать лигу|Form league|Liqa yarat
+Один партнёр на город. Поставки занимают караван.|One partner per city. Deliveries occupy its caravan.|Hər şəhərə bir tərəfdaş. Çatdırılma karvanı məşğul edir.
+Выбрать|Choose|Seç
+Договор|Pact|Müqavilə
+Путь|Travel|Yol
+Дар|Gift|Hədiyyə
+золота|gold|qızıl
+Расторгнуть|End pact|Ləğv et
 ч|h|saat`
         .split("\n")
         .map((line) => {
@@ -1758,7 +1916,7 @@ footer{padding-bottom:14px}
     function setLanguage(code) {
       language = ["ru", "az", "en"].includes(code) ? code : "ru";
       document.documentElement.lang = language;
-      document.title = tr("Янтарный рубеж · 0.2.1");
+      document.title = "Amber Frontier · 0.3.0";
       document
         .querySelectorAll(".language")
         .forEach((s) => (s.value = language));
@@ -1793,7 +1951,7 @@ footer{padding-bottom:14px}
     try {
       load(
         JSON.parse(
-          localStorage.getItem("amber2") || localStorage.getItem("amber1"),
+          localStorage.getItem("amber3")||localStorage.getItem("amber2") || localStorage.getItem("amber1"),
         ),
       );
     } catch {

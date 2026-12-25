@@ -47,8 +47,11 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
         click('Вся армия')
         send('5·3')
         saved=export()
-        ctx.close()
-        ctx,p=launch()
+        if os.getenv("RELOAD_TAB") and not legacy:
+            p.reload()
+        else:
+            ctx.close()
+            ctx,p=launch()
         if legacy:
             if p.locator("#setup").is_visible(): click("Начать на паузе")
             p.once("dialog",lambda d:d.accept())
@@ -56,7 +59,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
             expect(p.locator("#nav")).to_contain_text("Amber")
             before=json.loads(saved)
             assert before["version"]==1 and before["missions"]
-            assert json.loads(export())==dict(before,version=2,cargo=[])
+            assert json.loads(export())==dict(before,version=3,cargo=[],pacts=[dict(city=None,trust=0,trip=None)]*4)
             print("Migration PASS",flush=True)
         else:
             assert export()==saved
