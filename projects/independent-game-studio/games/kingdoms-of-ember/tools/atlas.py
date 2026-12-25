@@ -4,7 +4,7 @@ import os,json
 root=Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ['CHROMIUM'])
- for v in [2,3]:
+ for v in [2,'3.1']:
   for mobile in [True,False]:
    name=('before' if v==2 else 'after')+('-mobile' if mobile else '-desktop')
    p=b.new_page(offline=True,viewport=dict(width=375 if mobile else 1280,height=812 if mobile else 900),is_mobile=mobile,has_touch=mobile)

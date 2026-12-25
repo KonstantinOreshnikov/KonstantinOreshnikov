@@ -1,3 +1,7 @@
+# Kingdoms of Ember 1.3.1
+
+Open dist/KingdomsOfEmber_v1.3.1.html. [Journal patch and tests](docs/JOURNAL.md).
+
 # Kingdoms of Ember 1.3 · Field Atlas
 
 Open dist/KingdomsOfEmber_v1.3.html. [Controls, migration, QA and side comparison](docs/ATLAS.md).

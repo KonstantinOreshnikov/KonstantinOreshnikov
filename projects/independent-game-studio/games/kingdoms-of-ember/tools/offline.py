@@ -43,7 +43,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         page.click('#btnExport')
     snapshot = download.value.path().read_bytes()
     page.close()
-    file = root/'dist/KingdomsOfEmber_v1.3.html'
+    file = root/'dist/KingdomsOfEmber_v1.3.1.html'
     launch(file)
     page.click('#btnNew')
     page.click('#modalActions button:first-child')

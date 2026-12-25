@@ -1,3 +1,7 @@
+## 1.3.1 · Campaign journal
+
+Render opening and event history in RU, EN and AZ on switch and reload. Preserve legacy strings. [QA](JOURNAL.md).
+
 ## 1.3 · Field Atlas
 
 Mobile field and overview, save menu, hand-drawn class symbols and danger hatching. [Results](ATLAS.md).
