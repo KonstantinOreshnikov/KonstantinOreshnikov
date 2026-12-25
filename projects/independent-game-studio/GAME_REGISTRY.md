@@ -77,3 +77,7 @@ v0.9 Deep Strategy verified; [artifact](https://github.com/KonstantinOreshnikov/
 ## Grain & Sail 0.2.2
 
 [Выделение причала и сохранение языка](games/grain-sail/CHANGELOG.md). [QA](games/grain-sail/STATUS.md). SHA-256 d69ee653a2a74feacd0be94477c5940b0195d8b3f5fed55faa4553ad40895eb6
+
+## Grain & Sail 0.3.0
+
+[Островные склады](games/grain-sail/CHANGELOG.md). [QA](games/grain-sail/STATUS.md). SHA-256 90476fd952f3f66beeeb87d7b4fdf825ba0583152a3cb63c38e15160e8872f8d

@@ -33,6 +33,7 @@ main{max-width:1290px}body{background:linear-gradient(145deg,#123e43,#0b212b 65%
 #grid button:is(.picked,:hover,:focus-visible)::after{content:"";position:absolute;inset:1px 1px 32%;pointer-events:none;border:2px solid white;border-radius:7px;box-shadow:inset 0 0 0 1px #183631}
 #grid button.picked::after{border:3px solid #fff790;box-shadow:inset 0 0 0 2px #503123}
 #grid button:focus-visible::after{border-style:dashed}
+#depots{display:grid;min-width:0;gap:8px;background:linear-gradient(150deg,#1c5257,#103339);border:1px solid #719c96;padding:10px;border-radius:12px}#depots h3{color:#ffd48b}#depots small{color:#f0efe2}#depots .store{border-left:4px solid #efbd6a;padding:6px 9px;background:#0e3138;border-radius:5px;font-size:14px}#depots .store:nth-of-type(2){border-color:#ee886d}#depots .store:nth-of-type(3){border-color:#bcacff}#depots select{width:100%;min-width:0}#depots nav select{width:32%}#depots label{display:flex;align-items:center;gap:6px;min-height:44px}#pilot{width:22px;height:22px}#depots button:disabled{opacity:.8}#inTransit{padding:10px;background:#184968;border-radius:8px;color:#ffe7b4}#panel{min-width:0}
 </style>
 <main>
 <header><h1>Grain <i>&amp;</i> Sail</h1><select id=lang aria-label="Language"><option>RU</option><option>EN</option><option>AZ</option></select><nav><strong id=date></strong><button id=day>+ День</button><button id=auto>▶ 1×</button><button id=fast>▶ 3×</button></nav></header>
@@ -57,7 +58,7 @@ main{max-width:1290px}body{background:linear-gradient(145deg,#123e43,#0b212b 65%
 'use strict'
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d')
 ctx.scale(2,2)
-const key='grain.sail.02',resources=['wood','grain','flour','bread','flax','cloth'],labels={wood:'Дерево',grain:'Зерно',flour:'Мука',bread:'Хлеб',flax:'Лён',cloth:'Ткань'}
+const key='grain.sail.03',resources=['wood','grain','flour','bread','flax','cloth'],labels={wood:'Дерево',grain:'Зерно',flour:'Мука',bread:'Хлеб',flax:'Лён',cloth:'Ткань'}
 const prices=[1,1,2,1,2,5]
 const kinds=[
  ['Луг',0,0,'Свободная земля'],
@@ -85,6 +86,107 @@ const products=['ore','tools','canvas','sails']
 const ports=['Рудный мыс','Льняной остров']
 const recipes=['Штольня · +3 руды','Кузня · 3 руды + 2 дерева → 2 инструмента','Белильня · 2 ткани → 2 полотна','Парусная · 2 полотна + 1 дерево → 1 парус']
 const needs=[[4,0,4,3,42],[1,2,5,4,65]]
+const freightLots=[[6,0,0],[2,4,0],[0,0,2]]
+const say=(ru,en,az)=>[ru,en,az][$('lang').selectedIndex]
+function freightValid(g,int){
+ const d=g.depots
+ if(d===undefined)return true
+ if(!d||!g.sites.every(Boolean)||!['cape','isle','cloth','tools'].every(k=>int(d[k],1e9))||!int(d.seed,4294967295)||typeof d.badge!=='boolean')return false
+ if(!Array.isArray(d.done)||d.done.length!==3||!d.done.every(n=>int(n,g.age))||!Array.isArray(d.base)||d.base.length!==2||!d.base.every((n,i)=>int(n,g.sent[i])))return false
+ if(d.badge!==delivered(g))return false
+ let f=d.cargo
+ return f===null||!!(f&&int(f.lane,2)&&int(f.lots,3,1)&&typeof f.pilot==='boolean'&&typeof f.delay==='boolean'&&!(f.pilot&&f.delay)&&g.eta>0&&g.eta<=2+Number(f.delay)&&g.route===Number(f.lane>0))
+}
+function delivered(g){return g.depots.done.every(n=>n>0)&&g.sent.every((n,i)=>n>g.depots.base[i])}
+function separate(a){
+ let g=a.guild
+ if(!playable(a)||!g||g.depots||g.eta||!g.sites.every(Boolean))return false
+ g.depots={cape:0,isle:0,cloth:0,tools:0,seed:(a.day*48271+a.pop*113+a.wood*7+a.cloth)>>>0,cargo:null,done:[0,0,0],base:g.sent.slice(),badge:false}
+ return true
+}
+function quote(a,lane,lots,pilot){
+ let g=a.guild,d=g?.depots
+ if(!d||!Number.isInteger(lane)||!freightLots[lane]||!Number.isInteger(lots)||lots<1||lots>3||typeof pilot!=='boolean')return null
+ let [wood,cloth,tools]=freightLots[lane].map(n=>n*lots),fee=2+lots+(pilot?3:0),days=2-Number(g.tech[1]),keep=cloth&&g.reserve?ceil(shore(a)/4):0
+ let reason=!playable(a)?1:g.eta?2:g.storm?3:free(a)<1?4:a.coin<fee?5:a.wood<wood?6:cloth&&a.cloth<cloth+keep?7:g.tools<tools?8:0
+ return {wood,cloth,tools,fee,days,reason,keep}
+}
+function loadCargo(a,lane,lots,pilot){
+ let q=quote(a,lane,lots,pilot)
+ if(!q||q.reason)return false
+ let g=a.guild,d=g.depots
+ a.wood-=q.wood;a.cloth-=q.cloth;g.tools-=q.tools;a.coin-=q.fee
+ d.seed=(Math.imul(d.seed,1664525)+1013904223)>>>0
+ let delay=!pilot&&d.seed<1073741824
+ d.cargo={lane,lots,pilot,delay}
+ g.route=Number(lane>0);g.eta=q.days+Number(delay)
+ log(a,'Товар отправлен · '+ports[g.route]+' · −'+q.fee+' мон.')
+ return true
+}
+function localLot(a,i){
+ let d=a.guild?.depots
+ if(!d||!playable(a)||![0,1].includes(i)||a.coin<(i?13:10))return false
+ a.coin-=i?13:10
+ if(i){d.isle+=2;d.cloth+=4}else d.cape+=6
+ log(a,'Куплено · '+ports[i]+' · −'+(i?13:10)+' мон.')
+ return true
+}
+function unload(a,w){
+ const g=a.guild,d=g.depots,f=d?.cargo,i=g.route
+ g.route=-1
+ if(f){
+  let n=f.lots
+  if(f.lane===0)d.cape+=6*n
+  else if(f.lane===1){d.isle+=2*n;d.cloth+=4*n}
+  else d.tools+=2*n
+  d.done[f.lane]++;d.cargo=null
+  w.push('✓ '+ports[i]+' ×'+n)
+ }else{g.sent[i]++;a.coin+=needs[i][4];w.push(ports[i]+' +'+needs[i][4]+' мон.')}
+ if(d&&!d.badge&&delivered(g)){d.badge=true;a.coin+=45;w.push('★ +45 мон.')}
+}
+let lane=0,lots=1,pilot=false
+function freightUI(){
+ let a=s,g=a.guild,d=g.depots
+ if(!g.sites[1])return
+ let node=document.createElement('div');node.id='depots'
+ $('panel').querySelector('svg').after(node)
+ const t=say,wood=tr('Дерево'),cloth=tr('Ткань'),tools=tr('инструменты'),cape=tr(ports[0]),isle=tr(ports[1]),bay=tr('Заводь'),dayUnit=tr('дн.'),coin=tr('мон.')
+ let title=t('Портовая грамота','Port charter','Liman fərmanı')
+ if(!d){
+  node.innerHTML='<h3>'+title+'</h3><p>'+t('Дополнительная цель. Дерево и ткань останутся в Заводи. Вся руда и инструменты — на мысе, полотно и паруса — на острове. Новые склады сырья пусты. Для цехов понадобятся поставки или местные закупки. Обратный переход только через старую копию.','Optional goal. Wood and cloth stay in the bay. Ore and tools go to the cape, canvas and sails to the isle. New supply bins start empty. Deliver or buy inputs locally. Only an earlier save reverses this.','Əlavə məqsəd. Odun və parça körfəzdə qalır. Filiz və alət burunda, bez və yelkən adada qalır. Yeni anbarlar boşdur. Xammalı daşıyın və ya yerli alın. Yalnız köhnə nüsxə ilə geri dönmək olar.')+'</p>'+button('split',g.eta?t('Дождитесь судна','Wait for ship','Gəmini gözləyin'):t('Разделить склады','Separate stores','Anbarları ayır'),!playable(a)||!!g.eta,'gold')
+  click('split',()=>{stop();if(ask(t('Перейти на отдельные склады?','Switch to separate stores?','Ayrı anbarlara keçilsin?')))commit(separate(s));else render()})
+  return
+ }
+ const route=[bay+' → '+cape,bay+' → '+isle,cape+' → '+isle]
+ let manifest=(i,n)=>freightLots[i].map((v,j)=>v?v*n+' '+[wood,cloth,tools][j]:'').filter(Boolean).join(' + ')
+ let q=quote(a,lane,lots,pilot),f=d.cargo
+ let stock=(name,items)=>'<div class="store"><b>'+name+'</b><br>'+items.join(' · ')+'</div>'
+ let h='<h3>'+title+' '+(d.badge?'★ +45':'+45 '+coin)+'</h3><small>'+t('Доставьте груз по всем трём линиям и завершите по новому торговому рейсу от каждого острова.','Supply all three lanes and finish one new trade voyage from each island.','Hər üç xəttə yük çatdırın və hər adadan yeni ticarət səfəri tamamlayın.')+'</small><b>'+d.done.map((n,i)=>['I','II','III'][i]+(n?' ✓':' ○')).join('　')+'　·　'+g.sent.map((n,i)=>tr(ports[i])+(n>d.base[i]?' ✓':' ○')).join('　')+'</b>'
+ h+=stock(bay,[wood+' '+a.wood,cloth+' '+a.cloth,tr('Хлеб')+' '+a.bread,tr('Казна')+' '+a.coin])
+ h+=stock(cape,[wood+' '+d.cape,tr('Руда')+' '+g.ore,tools+' '+g.tools])
+ h+=stock(isle,[wood+' '+d.isle,cloth+' '+d.cloth,tr('полотно')+' '+g.canvas,tr('паруса')+' '+g.sails,tools+' '+d.tools])
+ h+='<small>'+t('Местные поставщики доставят сразу, без моряка. Цены за одну партию.','Local suppliers deliver immediately without crew. Prices per lot.','Yerli təchizatçı dərhal, dənizçisiz çatdırır. Qiymət bir partiya üçündür.')+'</small>'
+ for(let i of [0,1])h+=button('local'+i,tr(ports[i])+' · '+manifest(i,1)+' −'+(i?13:10)+' '+coin,!localLot(structuredClone(a),i))
+ h+='<h3>'+t('Каботаж','Coastal freight','Sahil daşımaları')+'</h3>'
+ if(f)h+='<div id="inTransit">'+route[f.lane]+' · '+manifest(f.lane,f.lots)+'<br>'+g.eta+' '+dayUnit+(f.delay?t(' · штиль +1 уже учтён',' · calm +1 included',' · sakitlik +1 daxildir'):'')+'</div>'
+ else{
+ h+='<select id="lane" aria-label="'+t('Маршрут','Route','Marşrut')+'">'+route.map((r,i)=>'<option value="'+i+'" '+(lane===i?'selected':'')+'>'+['I','II','III'][i]+' · '+r+'</option>').join('')+'</select>'
+ h+='<nav><select id="lots" aria-label="'+t('Партии','Lots','Partiyalar')+'">'+[1,2,3].map(n=>'<option value="'+n+'" '+(lots===n?'selected':'')+'>× '+n+'</option>').join('')+'</select><label><input type=checkbox id="pilot" '+(pilot?'checked':'')+'> '+t('Лоцман +3','Pilot +3','Lotsman +3')+'</label></nav>'
+ h+='<b>'+manifest(lane,lots)+' · −'+q.fee+' '+coin+'</b><small>'+q.days+' '+dayUnit+' · '+(pilot?t('без штиля','no calm delay','gecikməsiz'):t('25% штиль +1 день','25% calm +1 day','25% sakitlik +1 gün'))+' · '+t('1 моряк. Лёд задерживает все суда. Разгрузка после работы цехов.','One sailor. Ice delays all ships. Unload after production.','Bir dənizçi. Buz bütün gəmiləri saxlayır. Boşaltma istehsaldan sonradır.')+'</small>'
+ const why=[t('Погрузить и отправить','Load and sail','Yüklə və göndər'),t('Пауза','Paused','Fasilə'),t('Судно занято','Ship busy','Gəmi məşğuldur'),tr('Ледостав'),t('Нужен моряк','Need a sailor','Dənizçi lazımdır'),coin+' < '+q.fee,wood+' < '+q.wood,cloth+' < '+(q.cloth+q.keep),tools+' < '+q.tools]
+ h+=button('freight',why[q.reason],!!q.reason,'gold')
+ }
+ h+='<small>'+t('Для торговли хлеб берут в Заводи, инструменты и паруса — в порту отправления.','Trade uses bread from the bay and tools and sails from the departure port.','Ticarət üçün çörək körfəzdən, alət və yelkən çıxış limanından götürülür.')+'</small>'
+ node.innerHTML=h
+ for(let i of [0,1])click('local'+i,()=>commit(localLot(s,i)))
+ if(!f){
+ $('lane').onchange=e=>{lane=+e.target.value;render()}
+ $('lots').onchange=e=>{lots=+e.target.value;render()}
+ $('pilot').onchange=e=>{pilot=e.target.checked;render()}
+ click('freight',()=>commit(loadCargo(s,lane,lots,pilot)))
+ }
+}
+
 function guildValid(a,int){
  let g=a.guild
  if(g===null)return a.event<2
@@ -93,7 +195,7 @@ function guildValid(a,int){
  if(!products.every(k=>int(g[k],1e9))||!int(g.age,a.day)||!int(g.storm,3)||!int(g.route,1,-1)||!int(g.eta,4)||!!g.eta!==(g.route>=0))return false
  if(!Array.isArray(g.sent)||g.sent.length!==2||!g.sent.every(n=>int(n,g.age)))return false
  if(g.jobs.some((b,i)=>b&&!g.sites[i>>1])||g.sites[1]&&!g.sites[0]||g.eta&&!g.sites[g.route])return false
- return a.event<2||g.age===[5,11][a.event-2]
+ return freightValid(g,int)&&(a.event<2||g.age===[5,11][a.event-2])
 }
 function order(a,id){
  if(!playable(a)||!a.freeplay)return false
@@ -114,8 +216,8 @@ function order(a,id){
  }
  if(id==='ship'+i){
  let [u,v,b,d]=needs[i]
- if(!g.sites[i]||g.eta||free(a)<1||g.tools<u||g.sails<v||a.bread<b)return false
- g.tools-=u;g.sails-=v;a.bread-=b;g.route=i;g.eta=d-Number(g.tech[1])
+ if(!g.sites[i]||g.eta||free(a)<1||(i&&g.depots?g.depots.tools:g.tools)<u||g.sails<v||a.bread<b)return false
+ if(i&&g.depots)g.depots.tools-=u;else g.tools-=u;g.sails-=v;a.bread-=b;g.route=i;g.eta=d-Number(g.tech[1])
  log(a,'Товар отправлен · '+ports[i]);return true
  }
  }
@@ -128,23 +230,24 @@ function order(a,id){
 }
 function guildDay(a,w){
  let g=a.guild
+ let d=g.depots
  g.age++
  if(g.jobs[0])g.ore+=3
  if(g.jobs[1]){
- if(g.ore>=3&&a.wood>=2){g.ore-=3;a.wood-=2;g.tools+=2+Number(g.tech[0])}
+ if(g.ore>=3&&(d?d.cape:a.wood)>=2){g.ore-=3;if(d)d.cape-=2;else a.wood-=2;g.tools+=2+Number(g.tech[0])}
  else w.push('кузня ждёт руду или дерево')
  }
  if(g.jobs[2]){
- if(a.cloth>=2+(g.reserve?ceil(shore(a)/4):0)){a.cloth-=2;g.canvas+=2}
- else w.push(g.reserve?'белильня ждёт ткань сверх резерва':'белильне нужны 2 ткани')
+ if(d?d.cloth>=2:a.cloth>=2+(g.reserve?ceil(shore(a)/4):0)){if(d)d.cloth-=2;else a.cloth-=2;g.canvas+=2}
+ else w.push(!d&&g.reserve?'белильня ждёт ткань сверх резерва':'белильне нужны 2 ткани')
  }
  if(g.jobs[3]){
- if(g.canvas>=2&&a.wood){g.canvas-=2;a.wood--;g.sails++}
+ if(g.canvas>=2&&(d?d.isle:a.wood)){g.canvas-=2;if(d)d.isle--;else a.wood--;g.sails++}
  else w.push('парусная ждёт полотно или дерево')
  }
  if(g.storm){g.storm--;w.push('ледостав · судно ждёт')}
  else if(g.eta&&!--g.eta){
- let i=g.route;g.route=-1;g.sent[i]++;a.coin+=needs[i][4];w.push(ports[i]+' +'+needs[i][4]+' мон.')
+ unload(a,w)
  }
 }
 function league(a){
@@ -171,7 +274,9 @@ function guildPanel(){
  let col=i<0||g.sites[i]?'#a2cb81':'#697b82'
  map+='<g transform="translate('+x+' '+y+')"><ellipse rx="40" ry="18" fill="#55adb6"/><ellipse rx="36" ry="15" stroke="#ffdf9c" stroke-width="3"  fill="'+col+'"/><path d="M-11 4V-8H10V4" fill="#ffde99"/><path d="M-16 -7L0 -21L16 -7Z" fill="#cc6953"/><path d="M-31 0l9 -20 8 20M14 2l7 -25 10 25" fill="#245e48"/><path d="M-6 0h6v7h-6M12 7h16v4H12" fill="#774324"/><text stroke="#15465c" stroke-width="5" paint-order="stroke" y="35"  fill="white" text-anchor="middle" font-size="15" font-weight="bold">'+title+'</text></g>'
  }
- if(g.eta)map+='<g transform="translate('+(g.route?178:101)+' '+(g.route?72:45)+')"><path d="M-11 1H12L6 7H-6Z" fill="#ffa84f"/><path d="M0 -17L10 -1H0Z" fill="white"/></g>'
+ if(g.depots)map+='<path d="M185 46L247 77" stroke="#ffe590" stroke-width="2" stroke-dasharray="4 4"/>'
+ if(g.depots?.cargo?.lane===2)map+='<g transform="translate(220 61)"><path d="M-14 0H14L8 8H-8Z" fill="#f98643"/><path d="M0 -20V0H13Z" fill="#fff4bd"/></g>'
+ else if(g.eta)map+='<g transform="translate('+(g.route?178:101)+' '+(g.route?72:45)+')"><path d="M-11 1H12L6 7H-6Z" fill="#ffa84f"/><path d="M0 -17L10 -1H0Z" fill="white"/></g>'
  let h='<h2>Союз · день '+g.age+'</h2>'+map+'</svg><b>Руда '+g.ore+' · инструменты '+g.tools+' · полотно '+g.canvas+' · паруса '+g.sails+'</b><p>Свободны '+free(s)+' · содержание −'+g.sites.filter(Boolean).length+'/день. '+(g.eta?'В море · '+ports[g.route]+' · ещё '+g.eta+' дн.':'Судно готово · нужен 1 свободный житель')+(g.storm?' · ледостав '+g.storm+' дн.':'')+'</p>'
  for(let i=0;i<2;i++){
  h+='<h3>'+ports[i]+' · рейсов '+g.sent[i]+'</h3>'
@@ -184,6 +289,7 @@ function guildPanel(){
  }
  $('panel').innerHTML=h+button('portDay','+ День · казна '+s.coin+' · хлеб '+s.bread,!playable(s),'gold')
  click('portDay',()=>{stop();day();if(!playable(s))$('banner').scrollIntoView()})
+ freightUI()
  for(let id of ids)click(id,()=>commit(order(s,id)))
 }
 function fresh(){
@@ -209,12 +315,12 @@ function valid(a){
  return true
 }
 function read(k){try{let a=JSON.parse(localStorage.getItem(k));if(a?.v===1){a.v=2;a.guild=null}return valid(a)?a:null}catch{return null}}
-s=read(key)||read(key+'.bak')||read('grain.sail.01')||read('grain.sail.01.bak')||fresh()
+s=read(key)||read(key+'.bak')||read('grain.sail.02')||read('grain.sail.02.bak')||read('grain.sail.01')||read('grain.sail.01.bak')||fresh()
 function save(){
  try{
  let old=read(key),raw=JSON.stringify(s)
  if(old&&JSON.stringify(old)!==raw)localStorage.setItem(key+'.bak',JSON.stringify(old))
- localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.2.2'
+ localStorage.setItem(key,raw);$('saved').textContent='Автосохранение · 0.3.0'
  }catch{$('saved').textContent='Без локального сохранения'}
 }
 function log(a,t){a.log.unshift('День '+a.day+' · '+t);a.log.length=min(a.log.length,12)}
@@ -492,7 +598,7 @@ for(let i=0;i<35;i++){
 for(let id of ['build','trade','voyage','league'])click(id,()=>{tab=id;message='';render()})
 click('day',()=>{stop();day()});click('auto',()=>auto(1));click('fast',()=>auto(3))
 click('manual',()=>{stop();render();try{localStorage.setItem(key+'.manual',JSON.stringify(s));$('saved').textContent='Копия · день '+s.day}catch{$('saved').textContent='Ошибка записи'}})
-click('restore',()=>{stop();let a=read(key+'.manual')||read('grain.sail.01.manual');if(a&&confirm('Загрузить копию за день '+a.day+'?')){s=a;message='Копия загружена';save()}else if(!a)message='Нет исправной копии';render()})
+click('restore',()=>{stop();let a=read(key+'.manual')||read('grain.sail.02.manual')||read('grain.sail.01.manual');if(a&&confirm('Загрузить копию за день '+a.day+'?')){s=a;message='Копия загружена';save()}else if(!a)message='Нет исправной копии';render()})
 click('restart',()=>{stop();if(confirm('Начать новое поселение? Ручная копия сохранится.'))restart();else render()})
 onblur=()=>{stop();render()};onpagehide=()=>{stop();save()}
 onkeydown=e=>{if(e.code==='Space'&&e.target.tagName!=='SELECT'){e.preventDefault();if(!e.repeat&&playable(s)){stop();day()}}}
@@ -506,11 +612,12 @@ function local(){
  let w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT)
  while(w.nextNode()){
  let n=w.currentNode
- if(n.parentElement.closest('#help'))continue
+ if(n.parentElement.closest('#help,#depots'))continue
  if(/[А-Яа-яЁё]/.test(n.data))cache.set(n,n.data)
  if(cache.has(n))n.data=tr(cache.get(n))
  }
  for(let n of document.querySelectorAll('[aria-label]')){
+ if(n.closest('#depots'))continue
  let v=n.getAttribute('aria-label')
  if(/[А-Яа-яЁё]/.test(v))cache.set(n,v)
  if(cache.has(n))n.setAttribute('aria-label',tr(cache.get(n)))
