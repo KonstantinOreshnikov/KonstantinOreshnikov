@@ -57,3 +57,7 @@ Each game README has a **How the project changed** section with linked milestone
 ## Night Viaduct 1.1.1
 
 [Изменения](games/night-viaduct/CHANGELOG.md). [QA](games/night-viaduct/STATUS.md). SHA-256 3a4f0e25d92f310d8bda02470ed7f6f9ef942218848759b27561b878fb77676f
+
+## Night Viaduct 1.1.2
+
+[Сохранение языка](games/night-viaduct/CHANGELOG.md). [QA](games/night-viaduct/STATUS.md). SHA-256 631394643cd815067deb2e0748d7b55c9e49c22805342c9350811a690ad07e23

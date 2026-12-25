@@ -140,7 +140,7 @@
       "release_backlog_path": "projects/independent-game-studio/games/genesis-of-worlds/docs/V1_0_RELEASE_BACKLOG.md",
       "owner_playtest": "v0.9 Mars Beginner victory; 8/8 goals, 5/5 stable at year 480; scoped owner evidence only"
     },
-    {"id": "night-viaduct", "canonical_path": "projects/independent-game-studio/games/night-viaduct", "current_verified_release": null, "latest_development_candidate": "1.1.1", "source_path": "projects/independent-game-studio/games/night-viaduct/NightViaduct.html", "sha256": "3a4f0e25d92f310d8bda02470ed7f6f9ef942218848759b27561b878fb77676f", "qa_status": "Offline Chromium PASS, physical devices untested"}
+    {"id": "night-viaduct", "canonical_path": "projects/independent-game-studio/games/night-viaduct", "current_verified_release": null, "latest_development_candidate": "1.1.2", "source_path": "projects/independent-game-studio/games/night-viaduct/NightViaduct.html", "sha256": "631394643cd815067deb2e0748d7b55c9e49c22805342c9350811a690ad07e23", "qa_status": "Offline Chromium PASS, physical devices untested"}
   ],
   "latest_update": "2026-11-26 Genesis of Worlds v0.1 verified local technical candidate; other four game records unchanged"
 }
